@@ -9,3 +9,13 @@ body { background:var(--bg); color:var(--text); font-family:'IBM Plex Sans',syst
 .grid-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; }
 a:focus-visible,button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+/* custom cursor (mouse only; see CustomCursor.tsx) */
+.nc-dot,.nc-ring{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;display:none;border-radius:50%}
+html.nc .nc-dot,html.nc .nc-ring{display:block}
+html.nc, html.nc *:not(input):not(textarea):not(select):not([contenteditable]){cursor:none!important}
+.nc-dot{width:6px;height:6px;background:#48D6C1;box-shadow:0 0 10px 2px rgba(72,214,193,.8)}
+.nc-ring{width:34px;height:34px;border:1px solid rgba(72,214,193,.7);box-shadow:0 0 14px rgba(124,140,255,.45);transition:border-color .2s,box-shadow .2s,background .2s}
+.nc-ring[data-mode='link']{border-color:#7C8CFF;background:rgba(124,140,255,.08)}
+.nc-ring[data-mode='planet']{border-color:#fff;background:rgba(255,255,255,.06);box-shadow:0 0 22px rgba(72,214,193,.8)}
+.scene-wrap{position:relative;height:min(68vh,620px);min-height:360px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#03101b}
+.glass{background:rgba(10,30,48,.72);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px}

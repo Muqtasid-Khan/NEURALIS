@@ -1,0 +1,22 @@
+import { Link, Navigate, useParams } from 'react-router-dom'
+import { galaxyById, planetPath } from '../data/universe'
+import { LABS } from './labs'
+import { StatusBadge } from './GalaxyPage'
+export default function PlanetPage() {
+  const { gid = '', pid = '' } = useParams(), g = galaxyById(gid), i = g ? g.planets.findIndex(p => p.id === pid) : -1
+  if (!g || i < 0) return <Navigate to={g ? `/galaxy/${g.id}` : '/'} replace />
+  const p = g.planets[i], Lab = p.lab ? LABS[p.lab] : undefined, prev = g.planets[(i + g.planets.length - 1) % g.planets.length], next = g.planets[(i + 1) % g.planets.length]
+  return (
+    <div>
+      <div className="max-w-6xl mx-auto px-6 pt-6"><nav aria-label="Breadcrumb" className="text-sm" style={{ color: 'var(--muted)' }}>
+        <Link to="/" className="underline">Universe</Link> › <Link to={`/galaxy/${g.id}`} className="underline">{g.title}</Link> › {p.title} <span className="ml-2"><StatusBadge s={p.status} /></span></nav></div>
+      {Lab ? <Lab /> : (
+        <section className="max-w-3xl mx-auto px-6 py-12">
+          <h1 className="font-display text-4xl mb-3" style={{ color: g.color }}>{p.title}</h1><p style={{ color: 'var(--muted)' }}>{p.blurb}</p>
+          <p className="mt-6 border rounded p-4" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>This planet has not been built yet. It is tracked on the <Link className="underline" to="/readiness">build status</Link> page and will not be counted as complete until its content and computations exist and are tested.</p>
+        </section>)}
+      <div className="max-w-6xl mx-auto px-6 pb-10 flex justify-between text-sm">
+        <Link className="underline" to={planetPath(g.id, prev.id)}>← {prev.title}</Link><Link className="underline" to={`/galaxy/${g.id}`}>Back to {g.short}</Link><Link className="underline" to={planetPath(g.id, next.id)}>{next.title} →</Link></div>
+    </div>
+  )
+}
