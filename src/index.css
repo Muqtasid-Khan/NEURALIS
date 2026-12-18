@@ -19,3 +19,9 @@ html.nc, html.nc *:not(input):not(textarea):not(select):not([contenteditable]){c
 .nc-ring[data-mode='planet']{border-color:#fff;background:rgba(255,255,255,.06);box-shadow:0 0 22px rgba(72,214,193,.8)}
 .scene-wrap{position:relative;height:min(68vh,620px);min-height:360px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#03101b}
 .glass{background:rgba(10,30,48,.72);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:10px}
+/* immersive stage: universe and galaxy views */
+.stage{position:fixed;inset:0;background:#02060d;overflow:hidden}
+.hud-text{text-shadow:0 1px 10px rgba(0,0,0,.95),0 0 2px rgba(0,0,0,.9)}
+.hud-btn{padding:.3rem .7rem;border-radius:6px;background:rgba(3,8,15,.55);border:1px solid rgba(160,185,210,.22);color:var(--text);letter-spacing:.05em}
+.hud-btn:hover{background:rgba(255,255,255,.1)}
+.info-fade{padding:1rem 1.25rem 0 0;background:radial-gradient(120% 140% at 0% 100%,rgba(2,6,13,.78),rgba(2,6,13,0) 70%)}

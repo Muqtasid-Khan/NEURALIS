@@ -1,11 +1,11 @@
 import { ReactNode, Suspense } from 'react'
 import { hasWebGL } from '../state/prefs'
 import { SceneBoundary } from '../three/light'
-// Lazy 3D scene with loading, no-WebGL and error fallbacks. The accessible list always lives next to it on the page.
+// Full-stage lazy 3D scene with loading and error fallbacks. Pages decide what to render when WebGL is missing (see hasWebGL).
 export default function SceneHost({ children }: { children: ReactNode }) {
-  const note = (t: string) => <div className="scene-wrap grid place-items-center text-sm p-6 text-center" style={{ color: 'var(--muted)' }}>{t}</div>
-  if (!hasWebGL()) return note('3D view unavailable: WebGL is not supported on this device. Use the list below to navigate.')
-  return <SceneBoundary fallback={note('The 3D view failed to load. Use the list below to navigate.')}>
-    <div className="scene-wrap"><Suspense fallback={<div className="absolute inset-0 grid place-items-center text-sm" style={{ color: 'var(--muted)' }}>Loading 3D scene…</div>}>{children}</Suspense></div>
+  const note = (t: string) => <div className="absolute inset-0 grid place-items-center text-sm p-6 text-center hud-text" style={{ color: 'var(--muted)' }}>{t}</div>
+  if (!hasWebGL()) return note('3D view unavailable on this device.')
+  return <SceneBoundary fallback={note('The 3D view failed to load. Use the index (top right) to navigate.')}>
+    <div className="absolute inset-0"><Suspense fallback={<div className="absolute inset-0 grid place-items-center text-xs tracking-[.3em] uppercase hud-text" style={{ color: 'var(--muted)' }}>Entering the universe…</div>}>{children}</Suspense></div>
   </SceneBoundary>
 }

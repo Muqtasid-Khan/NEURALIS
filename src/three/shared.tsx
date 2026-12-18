@@ -32,15 +32,15 @@ export function planetTexture(color: THREE.Color, seed: number) {
 }
 
 /** Eases the camera toward a selected object (or home), without fighting manual zoom afterwards. */
-export function CameraRig({ targets, selected, focus, home }: { targets: MutableRefObject<Map<string, THREE.Object3D>>; selected: string | null; focus: number; home: number }) {
+export function CameraRig({ targets, selected, focus, home, intro = false, speed = 3 }: { targets: MutableRefObject<Map<string, THREE.Object3D>>; selected: string | null; focus: number; home: number; intro?: boolean; speed?: number }) {
   const controls = useThree(s => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null
   const camera = useThree(s => s.camera)
-  const back = useRef(0)
+  const back = useRef(intro ? 3.6 : 0)
   const v = useMemo(() => new THREE.Vector3(), []), d = useMemo(() => new THREE.Vector3(), []), zero = useMemo(() => new THREE.Vector3(), [])
   useEffect(() => { if (!selected) back.current = 1.8 }, [selected])
   useFrame((_, dt) => {
     if (!controls) return
-    const k = 1 - Math.exp(-dt * 3)
+    const k = 1 - Math.exp(-dt * speed)
     const move = (to: THREE.Vector3, dist: number) => {
       controls.target.lerp(to, k); d.copy(camera.position).sub(controls.target)
       d.setLength(THREE.MathUtils.lerp(d.length(), dist, k)); camera.position.copy(controls.target).add(d); controls.update()

@@ -1,13 +1,16 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { motion } from 'framer-motion'
+import { useReducedMotion } from '../state/prefs'
 import { galaxyById, planetPath } from '../data/universe'
 import { LABS } from './labs'
 import { StatusBadge } from './GalaxyPage'
 export default function PlanetPage() {
+  const reduced = useReducedMotion()
   const { gid = '', pid = '' } = useParams(), g = galaxyById(gid), i = g ? g.planets.findIndex(p => p.id === pid) : -1
   if (!g || i < 0) return <Navigate to={g ? `/galaxy/${g.id}` : '/'} replace />
   const p = g.planets[i], Lab = p.lab ? LABS[p.lab] : undefined, prev = g.planets[(i + g.planets.length - 1) % g.planets.length], next = g.planets[(i + 1) % g.planets.length]
   return (
-    <div>
+    <motion.div key={g.id + p.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.7 }}>
       <div className="max-w-6xl mx-auto px-6 pt-6"><nav aria-label="Breadcrumb" className="text-sm" style={{ color: 'var(--muted)' }}>
         <Link to="/" className="underline">Universe</Link> › <Link to={`/galaxy/${g.id}`} className="underline">{g.title}</Link> › {p.title} <span className="ml-2"><StatusBadge s={p.status} /></span></nav></div>
       {Lab ? <Lab /> : (
@@ -17,6 +20,6 @@ export default function PlanetPage() {
         </section>)}
       <div className="max-w-6xl mx-auto px-6 pb-10 flex justify-between text-sm">
         <Link className="underline" to={planetPath(g.id, prev.id)}>← {prev.title}</Link><Link className="underline" to={`/galaxy/${g.id}`}>Back to {g.short}</Link><Link className="underline" to={planetPath(g.id, next.id)}>{next.title} →</Link></div>
-    </div>
+    </motion.div>
   )
 }

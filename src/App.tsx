@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import UniverseHome from './pages/UniverseHome'
 import GalaxyPage from './pages/GalaxyPage'
 import PlanetPage from './pages/PlanetPage'
@@ -13,14 +13,16 @@ import KMeansLab from './pages/KMeansLab'
 import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab, PcaLab } from './pages/Labs2'
 import { SECTIONS } from './data/sections'
 export default function App() {
-  const reduced = useReducedMotion()
+  const reduced = useReducedMotion(), { pathname } = useLocation()
+  // The universe and galaxy views are full-screen stages with their own minimal HUD; every other page keeps the standard bar.
+  const immersive = pathname === '/' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   const link = ({isActive}:{isActive:boolean}) => 'px-2 py-1 rounded text-sm whitespace-nowrap ' + (isActive ? 'bg-teal text-midnight' : '')
   return (
     <>
       <CustomCursor />
-      <nav className="sticky top-0 z-10 border-b backdrop-blur" style={{background:'var(--bg)',borderColor:'var(--line)'}}>
+      {!immersive && <nav className="sticky top-0 z-10 border-b backdrop-blur" style={{background:'var(--bg)',borderColor:'var(--line)'}}>
         <div className="flex items-center gap-2 px-4 py-2 overflow-x-auto">
           <NavLink to="/" end className="font-display text-xl mr-3">NEURALIS</NavLink>
           {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/'+g.id} className={link}>{g.short}</NavLink>)}
@@ -30,7 +32,7 @@ export default function App() {
           <button className="px-2 py-1 border rounded text-sm whitespace-nowrap" style={{borderColor:'var(--line)'}}
             onClick={() => setTheme(t => t==='dark'?'light':'dark')}>{theme==='dark'?'Light':'Dark'} theme</button>
         </div>
-      </nav>
+      </nav>}
       <Routes>
         <Route path="/" element={<UniverseHome />} />
         <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
