@@ -3,43 +3,49 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Stars, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
-import { CameraRig, announce, planetTexture, usePulse } from './shared'
-import { DeepField, Nebula, galaxyGeometry, glowGeometry, makeAtmosphere, useSpriteMaterial } from './cosmos'
-import { galaxyShape } from './layout'
+import { CameraRig, DebugProbe, announce, usePulse } from './shared'
+import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, galaxyGeometry, glowGeometry, useSpriteMaterial } from './cosmos'
+import { GALAXY_POINTS, galaxyKind } from './layout'
+import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
 
-interface PlanetProps { planet: Planet; index: number; orbit: Orbit; color: THREE.Color; selected: boolean; reduced: boolean; onSelect: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
-function PlanetBody({ planet, index, orbit, color, selected, reduced, onSelect, onHover, targets }: PlanetProps) {
+interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
+function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, onSelect, onEnter, onHover, targets }: PlanetProps) {
   const [hovered, setHovered] = useState(false)
-  const mover = useRef<THREE.Group | null>(null), body = useRef<THREE.Group>(null), ring = useRef<THREE.MeshBasicMaterial>(null)
+  const mover = useRef<THREE.Group | null>(null), body = useRef<THREE.Group>(null), spinner = useRef<THREE.Mesh>(null), cloudMesh = useRef<THREE.Mesh>(null)
   const pulse = usePulse(hovered, reduced), ang = useRef(orbit.phase), rate = useRef(1)
-  const tex = useMemo(() => planetTexture(color, orbit.phase * 100), [color, orbit.phase]), atm = useMemo(() => makeAtmosphere(color), [color])
-  const ringed = index % 4 === 1 // a quarter of the planets carry a ring system
-  useFrame((_, dt) => {
-    // the orbit eases almost to a stop under the cursor / when selected, so planets are easy to click
-    rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))
+  const kind = kindFor(gIndex, index), variant = index + gIndex, st = styleFor(kind, variant), size = Math.min(0.62, orbit.size * SIZE_FACTOR[kind]), seed = orbit.phase * 10 + index * 1.7
+  const mat = useMemo(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, lowPower), [kind, variant, galaxyColor, seed, sun, lowPower])
+  const halo = useMemo(() => makeHalo(kind, variant, 1.28), [kind, variant])
+  const cloud = useMemo(() => kind === 'terran' ? makeCloudMaterial(seed, sun, lowPower) : null, [kind, seed, sun, lowPower])
+  const ringed = hasRing(kind, index), ring = useMemo(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
+  const tilt = 0.12 + orbit.hue * 0.55, seg = lowPower ? 32 : 64
+  useFrame(({ clock }, dt) => {
+    rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))          // orbits ease to a near stop under the cursor
     if (!reduced) ang.current += orbit.speed * Math.min(dt, 0.05) * rate.current
-    const a = ang.current
-    mover.current?.position.set(Math.cos(a) * orbit.radius, 0, Math.sin(a) * orbit.radius)
-    const o = pulse(Math.min(dt, 0.05), selected ? 1.1 : 1)
-    body.current?.scale.setScalar(o.s)
-    if (body.current && !reduced) body.current.rotation.y += dt * 0.3
-    atm.uniforms.uStrength.value = 0.45 + (o.glow - 0.16) * 1.6
-    if (ring.current) ring.current.opacity = o.ring
+    const a = ang.current; mover.current?.position.set(Math.cos(a) * orbit.radius, 0, Math.sin(a) * orbit.radius)
+    const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1); body.current?.scale.setScalar(o.s)
+    const t = reduced ? 0 : clock.elapsedTime; mat.uniforms.uTime.value = t; if (cloud) cloud.uniforms.uTime.value = t
+    if (!reduced) { if (spinner.current) spinner.current.rotation.y += dt * st.spin; if (cloudMesh.current) cloudMesh.current.rotation.y += dt * st.spin * 1.35 }
   })
+  const active = hovered || selected
   return (
     <group rotation={[orbit.incl, orbit.node, 0]}>
-      <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.radius - 0.01, orbit.radius + 0.01, 192]} /><meshBasicMaterial color={color} transparent opacity={selected ? 0.45 : 0.13} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+      <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.radius - 0.008, orbit.radius + 0.008, 192]} /><meshBasicMaterial color={galaxyColor} transparent opacity={selected ? 0.4 : 0.1} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       <group ref={g => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }}>
         <group ref={body}
           onPointerOver={e => { e.stopPropagation(); setHovered(true); onHover(planet.id); announce('planet') }}
           onPointerOut={() => { setHovered(false); onHover(null); announce('none') }}
-          onClick={e => { e.stopPropagation(); onSelect(planet.id) }}>
-          <mesh><sphereGeometry args={[orbit.size, 64, 48]} /><meshStandardMaterial map={tex} roughness={0.85} metalness={0.05} emissive={color} emissiveIntensity={hovered ? 0.3 : 0.06} /></mesh>
-          <mesh scale={1.32}><sphereGeometry args={[orbit.size, 48, 32]} /><primitive object={atm} attach="material" /></mesh>
-          {ringed && <mesh rotation={[Math.PI / 2 - 0.45, 0, 0.2]}><ringGeometry args={[orbit.size * 1.55, orbit.size * 2.5, 128]} /><meshBasicMaterial color={color.clone().lerp(new THREE.Color('#e9dcc2'), 0.5)} transparent opacity={0.42} side={THREE.DoubleSide} depthWrite={false} /></mesh>}
-          <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.size * 1.5, orbit.size * 1.56, 96]} /><meshBasicMaterial ref={ring} color="#ffffff" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
-          <Html center position={[0, orbit.size * 2.1, 0]} distanceFactor={12} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-            <span style={{ whiteSpace: 'nowrap', fontSize: hovered || selected ? 14 : 10.5, opacity: hovered || selected ? 1 : 0.5, transition: 'all .3s', color: '#E9EEF5', textShadow: '0 0 8px #000, 0 0 2px #000', fontWeight: hovered || selected ? 600 : 400 }}>{planet.title}</span>
+          onClick={e => { e.stopPropagation(); onSelect(planet.id) }} onDoubleClick={e => { e.stopPropagation(); onEnter(planet.id) }}>
+          <group rotation={[0, 0, tilt]}>
+            <mesh ref={spinner}><sphereGeometry args={[size, seg, Math.round(seg * 0.75)]} /><primitive object={mat} attach="material" /></mesh>
+            {cloud && <mesh ref={cloudMesh} scale={1.014}><sphereGeometry args={[size, seg, Math.round(seg * 0.75)]} /><primitive object={cloud} attach="material" /></mesh>}
+            {ring && <mesh rotation-x={Math.PI / 2}><ringGeometry args={[size * 1.5, size * 2.65, 128, 1]} /><primitive object={ring} attach="material" /></mesh>}
+          </group>
+          {st.atmK > 0 && <mesh scale={1.28}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
+          <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
+          <Reticle radius={size * 2.1 + (ring ? size * 0.7 : 0)} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
+          <Html center position={[0, size * 2.2 + (ring ? size * 0.9 : 0), 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+            <span className="scene-label" data-active={active}>{planet.title}</span>
           </Html>
         </group>
       </group>
@@ -47,41 +53,41 @@ function PlanetBody({ planet, index, orbit, color, selected, reduced, onSelect, 
   )
 }
 
-/** The galaxy's own sun with a bright sprite core, plus the host galaxy's spiral rendered faintly far below the plane. */
+/** The galaxy's own sun: a granulated photosphere, a soft corona sprite, and a pulsing core. */
 function Star({ color, reduced }: { color: THREE.Color; reduced: boolean }) {
-  const core = useRef<THREE.Mesh>(null), glow = useMemo(() => glowGeometry('#' + color.getHexString(), 22), [color]), mat = useSpriteMaterial(0.8)
-  useFrame(({ clock }) => { core.current?.scale.setScalar(1 + (reduced ? 0 : Math.sin(clock.elapsedTime * 1.4) * 0.03)) })
-  return (<group>
-    <mesh ref={core}><sphereGeometry args={[0.6, 48, 32]} /><meshBasicMaterial color={color.clone().lerp(new THREE.Color('#ffffff'), 0.55)} /></mesh>
-    <points geometry={glow} material={mat} frustumCulled={false} />
-    <pointLight color={color.clone().lerp(new THREE.Color('#ffffff'), 0.4)} intensity={260} decay={1.6} />
-  </group>)
+  const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uC: { value: color.clone().lerp(new THREE.Color('#ffffff'), 0.5) }, uD: { value: color.clone().multiplyScalar(0.9) } },
+    vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vP; uniform float uTime; uniform vec3 uC, uD; ${NOISE_GLSL}
+      void main(){ float g = fbm(vP * 6.0 + uTime * 0.05); vec3 col = mix(uD, uC, smoothstep(0.3, 0.8, g)) * (1.1 + 0.5 * g); gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
+      }` }), [color])
+  const glow = useMemo(() => glowGeometry('#' + color.getHexString(), 24), [color]), sprite = useSpriteMaterial(0.8, reduced)
+  useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
+  return <group><mesh><sphereGeometry args={[0.6, 48, 32]} /><primitive object={mat} attach="material" /></mesh><points geometry={glow} material={sprite} frustumCulled={false} /></group>
 }
-function HostGalaxy({ galaxy, index, lowPower }: { galaxy: Galaxy; index: number; lowPower: boolean }) {
-  const geo = useMemo(() => galaxyGeometry(galaxy.color, index, galaxyShape(index), lowPower ? 3500 : 9000), [galaxy.color, index, lowPower]), mat = useSpriteMaterial(0.5)
-  return <points geometry={geo} material={mat} position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9} frustumCulled={false} />
+function HostGalaxy({ galaxy, index, lowPower, reduced }: { galaxy: Galaxy; index: number; lowPower: boolean; reduced: boolean }) {
+  const kind = galaxyKind(index), geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? GALAXY_POINTS.low : 9000), [kind, galaxy.color, index, lowPower])
+  const core = useMemo(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.5, reduced), coreMat = useSpriteMaterial(0.35, reduced)
+  return <group position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9}><points geometry={geo} material={mat} frustumCulled={false} /><points geometry={core} material={coreMat} frustumCulled={false} /></group>
 }
 
-export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; reduced: boolean; entering: boolean; lowPower: boolean }
-export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, reduced, entering, lowPower }: GalaxySceneProps) {
+export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; lowPower: boolean }
+export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, lowPower }: GalaxySceneProps) {
   const targets = useRef(new Map<string, THREE.Object3D>())
-  const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), n = galaxy.planets.length
+  const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
   return (
-    <Canvas dpr={[1, lowPower ? 1 : 1.5]} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+    <Canvas dpr={[1, lowPower ? 1.25 : 1.75]} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
       gl={{ antialias: !lowPower, powerPreference: 'high-performance' }} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
       <Nebula a={galaxy.color} b={second} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} />
-      <ambientLight intensity={0.4} />
       <Stars radius={90} depth={50} count={reduced || lowPower ? 1500 : 3500} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
-      <DeepField colors={deep} /><HostGalaxy galaxy={galaxy} index={index} lowPower={lowPower} />
+      <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} lowPower={lowPower} reduced={reduced} />
       <Star color={color} reduced={reduced} />
-      {galaxy.planets.map((p, i) => {
-        const orbit = orbitFor(i, n), c = color.clone().offsetHSL((orbit.hue - 0.5) * 0.3, -0.05, 0.02)
-        return <PlanetBody key={p.id} planet={p} index={i} orbit={orbit} color={c} selected={selected === p.id} reduced={reduced} onSelect={onSelect} onHover={onHover} targets={targets} />
-      })}
-      <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={30} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
-      <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.6} home={14} intro={!reduced} speed={entering ? 4.2 : 3} />
+      {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+      <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
+      <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+      <DebugProbe targets={targets} />
     </Canvas>
   )
 }

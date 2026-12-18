@@ -1,0 +1,1118 @@
+From c3ca12d5b4632ea8d381c579ab59ec67db054405 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 15:00:49 +0000
+Subject: [PATCH 2/2] Cinematic universe: ten distinct galaxies, procedural
+ planets, exploration state machine, responsive HUD
+
+---
+ src/components/Hud.tsx      |  38 ++++--
+ src/index.css               |  12 ++
+ src/pages/GalaxyPage.tsx    |  44 +++----
+ src/pages/UniverseHome.tsx  |  53 ++++-----
+ src/state/exploration.ts    |  62 ++++++++++
+ src/state/prefs.ts          |   2 +-
+ src/three/GalaxyScene.tsx   | 104 ++++++++--------
+ src/three/UniverseScene.tsx |  51 ++++----
+ src/three/cosmos.tsx        | 228 ++++++++++++++++++++++++++----------
+ src/three/layout.test.ts    |  10 +-
+ src/three/layout.ts         |  14 ++-
+ src/three/planets.tsx       | 127 ++++++++++++++++++++
+ src/three/shared.tsx        |  46 +++++---
+ 13 files changed, 553 insertions(+), 238 deletions(-)
+ create mode 100644 src/state/exploration.ts
+ create mode 100644 src/three/planets.tsx
+
+diff --git a/src/components/Hud.tsx b/src/components/Hud.tsx
+index 7e80ce2..e66d417 100644
+--- a/src/components/Hud.tsx
++++ b/src/components/Hud.tsx
+@@ -4,31 +4,49 @@ import { AnimatePresence, motion } from 'framer-motion'
+ import { setReducedMotion } from '../state/prefs'
+ export interface HudItem { id: string; label: string; color?: string; note?: string }
+ interface Props { crumbs: ReactNode; indexTitle: string; items: HudItem[]; activeId: string | null; onItem: (id: string) => void; reduced: boolean; hint?: string }
++const blurAfterPointer = (e: React.PointerEvent<HTMLElement>) => { if (e.pointerType !== 'mouse' || e.detail > 0) e.currentTarget.blur() } // after a mouse/touch click, hand Enter back to the scene
+ // Minimal contextual chrome over the full-screen scene: where you are, an index of destinations, motion toggle, interaction hint.
+ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduced, hint }: Props) {
+   const [open, setOpen] = useState(false)
+   return (
+     <>
+-      <div className="absolute left-5 top-4 z-10 hud-text pointer-events-none">
+-        <Link to="/" className="pointer-events-auto font-display text-lg tracking-[.38em]">NEURALIS</Link>
+-        <nav aria-label="Location" className="mt-1 text-[11px] tracking-[.12em] uppercase font-mono pointer-events-auto" style={{ color: 'var(--muted)' }}>{crumbs}</nav>
++      <div className="absolute left-4 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-12.5rem)] sm:max-w-none" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
++        <Link to="/" className="pointer-events-auto font-display text-base sm:text-lg tracking-[.32em] sm:tracking-[.38em]">NEURALIS</Link>
++        <nav aria-label="Location" className="mt-1 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto truncate" style={{ color: 'var(--muted)' }}>{crumbs}</nav>
+       </div>
+-      <div className="absolute right-4 top-4 z-10 flex gap-2 text-xs hud-text">
+-        <button className="hud-btn" aria-pressed={reduced} onClick={() => setReducedMotion(!reduced)}>{reduced ? 'Motion off' : 'Motion on'}</button>
+-        <button className="hud-btn" aria-expanded={open} aria-controls="hud-index" onClick={() => setOpen(o => !o)}>{open ? 'Close' : indexTitle}</button>
++      <div className="absolute right-3 sm:right-4 z-10 flex gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
++        <button className="hud-btn" aria-pressed={reduced} onPointerUp={blurAfterPointer} onClick={() => setReducedMotion(!reduced)}>{reduced ? 'Motion off' : 'Motion on'}</button>
++        <button className="hud-btn" aria-expanded={open} aria-controls="hud-index" onPointerUp={blurAfterPointer} onClick={() => setOpen(o => !o)}>{open ? 'Close' : indexTitle}</button>
+       </div>
+       <AnimatePresence>{open && (
+-        <motion.aside id="hud-index" key="idx" initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 16 }} transition={{ duration: reduced ? 0 : 0.25 }}
+-          className="absolute right-4 top-14 z-10 w-72 max-h-[68vh] overflow-y-auto rounded-md p-2 text-sm" style={{ background: 'rgba(3,8,15,.78)', border: '1px solid rgba(160,185,210,.18)' }}>
++        <motion.aside id="hud-index" key="idx" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: reduced ? 0 : 0.22 }}
++          className="absolute right-3 sm:right-4 z-20 w-[min(18rem,calc(100vw-1.5rem))] max-h-[62vh] overflow-y-auto rounded-md p-2 text-sm" style={{ top: 'calc(max(0.9rem, env(safe-area-inset-top)) + 2.6rem)', background: 'rgba(3,8,15,.86)', border: '1px solid rgba(160,185,210,.18)' }}>
+           <ul>{items.map(it => (
+             <li key={it.id}><button onClick={() => { onItem(it.id); setOpen(false) }} aria-current={activeId === it.id}
+-              className="w-full text-left px-2 py-1.5 rounded flex items-baseline gap-2 hover:bg-white/10" style={activeId === it.id ? { background: 'rgba(255,255,255,.08)' } : undefined}>
++              className="w-full text-left px-2 py-2.5 sm:py-1.5 rounded flex items-baseline gap-2 hover:bg-white/10" style={activeId === it.id ? { background: 'rgba(255,255,255,.08)' } : undefined}>
+               <span aria-hidden className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: it.color ?? '#9fb4c8' }} />
+               <span className="flex-1">{it.label}</span>{it.note && <span className="text-[10px] font-mono" style={{ color: 'var(--muted)' }}>{it.note}</span>}</button></li>))}</ul>
+           <Link to="/readiness" className="block px-2 pt-2 mt-1 border-t text-xs underline" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Build status</Link>
+         </motion.aside>)}</AnimatePresence>
+       {hint && <motion.p aria-hidden initial={{ opacity: 0 }} animate={{ opacity: reduced ? 0.8 : [0, 0, 0.85, 0.85, 0] }} transition={{ duration: reduced ? 0 : 9, times: [0, 0.3, 0.4, 0.85, 1] }}
+-        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 text-[11px] tracking-[.22em] uppercase hud-text pointer-events-none text-center px-4" style={{ color: 'var(--muted)' }}>{hint}</motion.p>}
++        className="absolute left-1/2 -translate-x-1/2 z-10 text-[10px] sm:text-[11px] tracking-[.18em] sm:tracking-[.22em] uppercase hud-text pointer-events-none text-center px-4 w-full max-w-md top-20 sm:top-auto sm:bottom-6" style={{ color: 'var(--muted)' }}>{hint}</motion.p>}
+     </>
+   )
+ }
++
++interface PanelProps { id: string; eyebrow: ReactNode; title: string; color?: string; text: string; chosen: boolean; action: string; onAction: () => void; idle: string; reduced: boolean }
++/** Contextual info on hover, with the Enter control once selected. Bottom sheet on phones, floating panel from `sm` up. */
++export function InfoPanel({ id, eyebrow, title, color, text, chosen, action, onAction, idle, reduced }: PanelProps) {
++  return (
++    <motion.section key={id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.28 }}
++      className="absolute z-10 inset-x-0 bottom-0 sm:inset-x-auto sm:left-6 sm:bottom-6 sm:max-w-sm info-fade pointer-events-auto" role="status" aria-live="polite"
++      style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
++      <div className="text-[10px] sm:text-[11px] font-mono tracking-[.18em] uppercase" style={{ color: 'var(--muted)' }}>{eyebrow}</div>
++      <h2 className="font-display text-2xl sm:text-3xl mt-1 hud-text" style={color ? { color } : undefined}>{title}</h2>
++      <p className="text-sm mt-1 hud-text line-clamp-3 sm:line-clamp-none">{text}</p>
++      {chosen
++        ? <button onClick={onAction} className="enter-btn mt-3" style={{ borderColor: color ?? 'rgba(255,255,255,.5)' }}>{action}<span aria-hidden className="kbd">Enter ↵</span></button>
++        : <p className="text-xs mt-2 hud-text" style={{ color: 'var(--muted)' }}>{idle}</p>}
++    </motion.section>
++  )
++}
+diff --git a/src/index.css b/src/index.css
+index 45921aa..d92176d 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -25,3 +25,15 @@ html.nc, html.nc *:not(input):not(textarea):not(select):not([contenteditable]){c
+ .hud-btn{padding:.3rem .7rem;border-radius:6px;background:rgba(3,8,15,.55);border:1px solid rgba(160,185,210,.22);color:var(--text);letter-spacing:.05em}
+ .hud-btn:hover{background:rgba(255,255,255,.1)}
+ .info-fade{padding:1rem 1.25rem 0 0;background:radial-gradient(120% 140% at 0% 100%,rgba(2,6,13,.78),rgba(2,6,13,0) 70%)}
++.scene-label{white-space:nowrap;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#E9EEF5;opacity:.5;font-weight:400;text-shadow:0 0 8px #000,0 0 2px #000;transition:opacity .3s,font-size .3s}
++.scene-label[data-active="true"]{opacity:1;font-size:13px;font-weight:600}
++@media (max-width:640px){.scene-label{font-size:9.5px;letter-spacing:.1em}.scene-label[data-active="true"]{font-size:11.5px}}
++.enter-btn{display:inline-flex;align-items:center;justify-content:center;gap:.9rem;min-height:44px;width:100%;padding:.55rem 1rem;border:1px solid;border-radius:6px;color:#F5F3EC;letter-spacing:.04em;font-size:.9rem;background:rgba(255,255,255,.04)}
++.enter-btn:hover,.enter-btn:focus-visible{background:rgba(255,255,255,.12)}
++.kbd{display:none;font-family:'IBM Plex Mono',monospace;font-size:.68rem;opacity:.6;letter-spacing:.08em}
++@media (min-width:640px){.enter-btn{width:auto}.kbd{display:inline}}
++.info-fade{padding:1.2rem 1rem 0;background:linear-gradient(to top,rgba(2,6,13,.92),rgba(2,6,13,.6) 70%,rgba(2,6,13,0))}
++@media (min-width:640px){.info-fade{padding:1rem 1.25rem 0 0;background:radial-gradient(120% 140% at 0% 100%,rgba(2,6,13,.78),rgba(2,6,13,0) 70%)}}
++/* cinematic finishing: vignette and fine film grain over the stage */
++.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5) 100%)}
++.stage canvas{touch-action:none}
+diff --git a/src/pages/GalaxyPage.tsx b/src/pages/GalaxyPage.tsx
+index d5f296d..dabf44e 100644
+--- a/src/pages/GalaxyPage.tsx
++++ b/src/pages/GalaxyPage.tsx
+@@ -1,11 +1,12 @@
+-import { lazy, useCallback, useEffect, useRef, useState } from 'react'
++import { lazy, useRef } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+-import { AnimatePresence, motion } from 'framer-motion'
++import { AnimatePresence } from 'framer-motion'
+ import SceneHost from '../components/SceneHost'
+-import Hud from '../components/Hud'
++import Hud, { InfoPanel } from '../components/Hud'
+ import { Fade } from './UniverseHome'
+ import { galaxyById, planetPath, GALAXIES } from '../data/universe'
+ import { hasWebGL, isLowPower, useReducedMotion } from '../state/prefs'
++import { useExploration } from '../state/exploration'
+ const GalaxyScene = lazy(() => import('../three/GalaxyScene'))
+ export const StatusBadge = ({ s }: { s: string }) => <span className="text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: 'var(--line)', color: s === 'planned' ? 'var(--muted)' : '#48D6C1' }}>{s === 'planned' ? 'planned' : s === 'partial' ? 'lab available' : 'complete'}</span>
+ 
+@@ -16,31 +17,20 @@ export default function GalaxyPage() {
+ }
+ 
+ function Stage({ gid }: { gid: string }) {
+-  const g = galaxyById(gid)!, index = GALAXIES.indexOf(g), nav = useNavigate(), reduced = useReducedMotion(), timer = useRef(0), lowPower = useRef(isLowPower()).current
+-  const [sel, setSel] = useState<string | null>(null), [hov, setHov] = useState<string | null>(null), [entering, setEntering] = useState(false)
+-  useEffect(() => () => clearTimeout(timer.current), [])
+-  const open = useCallback((pid: string) => {
+-    const go = () => nav(planetPath(gid, pid)); if (reduced) { go(); return }
+-    setEntering(true); timer.current = window.setTimeout(go, 1100)
+-  }, [gid, reduced, nav])
+-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key !== 'Escape' || entering) return; if (sel) setSel(null); else nav('/') }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [sel, entering, nav])
+-  const shown = g.planets.find(p => p.id === (hov ?? sel)), chosen = !!shown && shown.id === sel
++  const g = galaxyById(gid)!, index = GALAXIES.indexOf(g), nav = useNavigate(), reduced = useReducedMotion(), lowPower = useRef(isLowPower()).current
++  const ex = useExploration({ reduced, go: pid => nav(planetPath(gid, pid)), back: () => nav('/') })
++  const shown = g.planets.find(p => p.id === (ex.hovered ?? ex.selected)), chosen = !!shown && shown.id === ex.selected
+   return (
+     <main className="stage" aria-label={g.title}>
+-      <SceneHost><GalaxyScene galaxy={g} index={index} selected={sel} onSelect={setSel} onHover={setHov} reduced={reduced} entering={entering} lowPower={lowPower} /></SceneHost>
+-      <Hud crumbs={<><Link to="/" className="underline">Universe</Link> › <span style={{ color: g.color }}>{g.short}</span>{shown ? <> › {shown.title}</> : null}</>} indexTitle="Planets" activeId={sel} onItem={setSel} reduced={reduced}
+-        items={g.planets.map(p => ({ id: p.id, label: p.title, color: g.color, note: p.lab ? 'lab' : undefined }))} hint="Drag to orbit · scroll to zoom · select a planet" />
+-      <div className="absolute left-6 top-20 z-10 hud-text pointer-events-none"><h1 className="font-display text-2xl" style={{ color: g.color }}>{g.title}</h1></div>
+-      <AnimatePresence mode="wait">{shown && !entering && (
+-        <motion.section key={shown.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.3 }}
+-          className="absolute left-6 bottom-6 z-10 max-w-sm pointer-events-auto info-fade" role="status" aria-live="polite">
+-          <div className="flex items-center gap-2"><StatusBadge s={shown.status} /></div>
+-          <h2 className="font-display text-3xl mt-1 hud-text">{shown.title}</h2><p className="text-sm mt-1 hud-text">{shown.blurb}</p>
+-          {chosen ? <button onClick={() => open(shown.id)} className="mt-3 px-4 py-2 rounded text-sm tracking-wide border hover:bg-white/10" style={{ borderColor: g.color, color: '#F5F3EC' }}>{shown.lab ? 'Land on planet →' : 'Open planet →'}</button>
+-            : <p className="text-xs mt-2 hud-text" style={{ color: 'var(--muted)' }}>Select to approach</p>}
+-        </motion.section>)}</AnimatePresence>
+-      <Link to="/" className="hud-btn absolute right-5 bottom-4 z-10 text-xs hud-text">← Universe</Link>
+-      <Fade entering={entering} reduced={reduced} />
++      <SceneHost><GalaxyScene galaxy={g} index={index} selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} lowPower={lowPower} /></SceneHost>
++      <Hud crumbs={<><Link to="/" className="underline">Universe</Link> › <span style={{ color: g.color }}>{g.short}</span>{shown ? <> › {shown.title}</> : null}</>} indexTitle="Planets" activeId={ex.selected} onItem={ex.select} reduced={reduced}
++        items={g.planets.map(p => ({ id: p.id, label: p.title, color: g.color, note: p.lab ? 'lab' : undefined }))} hint="Drag to orbit · pinch or scroll to zoom · tap a planet" />
++      <div className="hidden md:block absolute left-6 top-20 z-10 hud-text pointer-events-none"><h1 className="font-display text-2xl" style={{ color: g.color }}>{g.title}</h1></div>
++      <AnimatePresence mode="wait">{shown && !ex.entering && (
++        <InfoPanel id={shown.id} reduced={reduced} title={shown.title} color={g.color} text={shown.blurb} chosen={chosen} action={shown.lab ? 'Land on planet →' : 'Open planet →'} onAction={() => ex.enter(shown.id)} idle="Select to approach"
++          eyebrow={<StatusBadge s={shown.status} />} />)}</AnimatePresence>
++      <Link to="/" className="hud-btn hidden sm:inline-block absolute right-5 bottom-4 z-10 text-xs hud-text">← Universe</Link>
++      <Fade entering={ex.entering} reduced={reduced} />
+     </main>
+   )
+ }
+@@ -49,7 +39,7 @@ function Stage({ gid }: { gid: string }) {
+ function ListView({ gid }: { gid: string }) {
+   const g = galaxyById(gid)!, idx = GALAXIES.indexOf(g), prev = GALAXIES[(idx + GALAXIES.length - 1) % GALAXIES.length], next = GALAXIES[(idx + 1) % GALAXIES.length]
+   return (
+-    <div className="max-w-6xl mx-auto px-6 py-8">
++    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+       <nav aria-label="Breadcrumb" className="text-sm mb-3" style={{ color: 'var(--muted)' }}><Link to="/" className="underline">Universe</Link> › {g.title}</nav>
+       <h1 className="font-display text-4xl" style={{ color: g.color }}>{g.title}</h1><p className="mt-2 max-w-2xl" style={{ color: 'var(--muted)' }}>{g.purpose}</p>
+       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">{g.planets.map(x => (
+diff --git a/src/pages/UniverseHome.tsx b/src/pages/UniverseHome.tsx
+index dfeee38..662b578 100644
+--- a/src/pages/UniverseHome.tsx
++++ b/src/pages/UniverseHome.tsx
+@@ -1,64 +1,53 @@
+-import { lazy, useCallback, useEffect, useRef, useState } from 'react'
++import { lazy, useRef } from 'react'
+ import { Link, useNavigate } from 'react-router-dom'
+ import { AnimatePresence, motion } from 'framer-motion'
+ import SceneHost from '../components/SceneHost'
+-import Hud from '../components/Hud'
++import Hud, { InfoPanel } from '../components/Hud'
+ import { GALAXIES, galaxyById } from '../data/universe'
+ import { hasWebGL, isLowPower, useReducedMotion } from '../state/prefs'
++import { useExploration } from '../state/exploration'
+ import { TOPICS, GROUPS } from '../data/topics'
+ const UniverseScene = lazy(() => import('../three/UniverseScene'))
+ 
+ // The universe is the page: a full-screen scene, minimal chrome, contextual info on hover/selection, a dive into the chosen galaxy.
+ export default function UniverseHome() {
+-  const [sel, setSel] = useState<string | null>(null), [hov, setHov] = useState<string | null>(null), [entering, setEntering] = useState(false)
+-  const reduced = useReducedMotion(), nav = useNavigate(), timer = useRef(0), lowPower = useRef(isLowPower()).current
+-  useEffect(() => () => clearTimeout(timer.current), [])
+-  const enter = useCallback((id: string) => {
+-    if (reduced) { nav(`/galaxy/${id}`); return }
+-    setEntering(true); timer.current = window.setTimeout(() => nav(`/galaxy/${id}`), 1100)
+-  }, [reduced, nav])
+-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === 'Escape' && !entering) setSel(null); if (e.key === 'Enter' && sel && !entering && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) enter(sel) }; addEventListener('keydown', k); return () => removeEventListener('keydown', k) }, [sel, entering, enter])
++  const reduced = useReducedMotion(), nav = useNavigate(), lowPower = useRef(isLowPower()).current
++  const ex = useExploration({ reduced, go: id => nav(`/galaxy/${id}`), back: () => {} })
+   if (!hasWebGL()) return <ListHome />
+-  const shown = galaxyById(hov ?? sel ?? ''), chosen = sel === shown?.id
++  const shown = galaxyById(ex.hovered ?? ex.selected ?? ''), chosen = ex.selected === shown?.id
+   return (
+     <main className="stage" aria-label="NEURALIS universe">
+-      <SceneHost><UniverseScene selected={sel} onSelect={setSel} onHover={setHov} reduced={reduced} entering={entering} lowPower={lowPower} /></SceneHost>
+-      <Hud crumbs={<>Universe{shown ? <> › {shown.short}</> : null}</>} indexTitle="Galaxies" activeId={sel} onItem={id => setSel(id)} reduced={reduced}
+-        items={GALAXIES.map(g => ({ id: g.id, label: `${g.n}. ${g.short}`, color: g.color, note: `${g.planets.length}` }))} hint="Drag to look around · scroll to travel · select a galaxy" />
+-      <AnimatePresence mode="wait">{shown && !entering && (
+-        <motion.section key={shown.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.3 }}
+-          className="absolute left-6 bottom-6 z-10 max-w-sm pointer-events-auto info-fade" role="status" aria-live="polite">
+-          <div className="text-[11px] font-mono tracking-[.2em] uppercase" style={{ color: 'var(--muted)' }}>Galaxy {String(shown.n).padStart(2, '0')} · {shown.planets.length} planets · {shown.planets.filter(p => p.lab).length} labs live</div>
+-          <h2 className="font-display text-3xl mt-1 hud-text" style={{ color: shown.color }}>{shown.title}</h2>
+-          <p className="text-sm mt-1 hud-text">{shown.purpose}</p>
+-          {chosen ? <button onClick={() => enter(shown.id)} className="mt-3 px-4 py-2 rounded text-sm tracking-wide border hover:bg-white/10" style={{ borderColor: shown.color, color: '#F5F3EC' }}>Enter galaxy →</button>
+-            : <p className="text-xs mt-2 hud-text" style={{ color: 'var(--muted)' }}>Select to travel toward it</p>}
+-        </motion.section>)}</AnimatePresence>
+-      <p className="absolute right-5 bottom-4 z-10 text-[10px] font-mono hud-text" style={{ color: 'var(--muted)' }}>MATH 461 · CASPAM, BZU Multan · Muqtasid Khan</p>
+-      <Fade entering={entering} reduced={reduced} />
++      <SceneHost><UniverseScene selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} lowPower={lowPower} /></SceneHost>
++      <Hud crumbs={<>Universe{shown ? <> › {shown.short}</> : null}</>} indexTitle="Galaxies" activeId={ex.selected} onItem={id => ex.select(id)} reduced={reduced}
++        items={GALAXIES.map(g => ({ id: g.id, label: `${g.n}. ${g.short}`, color: g.color, note: `${g.planets.length}` }))} hint="Drag to look · pinch or scroll to travel · tap a galaxy" />
++      <AnimatePresence mode="wait">{shown && !ex.entering && (
++        <InfoPanel id={shown.id} reduced={reduced} color={shown.color} title={shown.title} text={shown.purpose} chosen={chosen} action="Enter galaxy →" onAction={() => ex.enter(shown.id)} idle="Select to travel toward it"
++          eyebrow={<>Galaxy {String(shown.n).padStart(2, '0')} · {shown.planets.length} planets · {shown.planets.filter(p => p.lab).length} labs live</>} />)}</AnimatePresence>
++      <p className="hidden sm:block absolute right-5 bottom-4 z-10 text-[10px] font-mono hud-text" style={{ color: 'var(--muted)' }}>MATH 461 · CASPAM, BZU Multan · Muqtasid Khan</p>
++      <Fade entering={ex.entering} reduced={reduced} />
+     </main>
+   )
+ }
+ export function Fade({ entering, reduced }: { entering: boolean; reduced: boolean }) {
+-  return <motion.div aria-hidden className="absolute inset-0 z-20 pointer-events-none" style={{ background: '#02060d' }} initial={{ opacity: reduced ? 0 : 1 }} animate={{ opacity: entering ? 1 : 0 }} transition={{ duration: reduced ? 0 : entering ? 0.9 : 1.6, delay: entering ? 0.25 : 0.1 }} />
++  return <motion.div aria-hidden className="absolute inset-0 z-30 pointer-events-none" style={{ background: '#02060d' }} initial={{ opacity: reduced ? 0 : 1 }} animate={{ opacity: entering ? 1 : 0 }} transition={{ duration: reduced ? 0 : entering ? 0.9 : 1.6, delay: entering ? 0.25 : 0.1 }} />
+ }
+ 
+ // Fallback for devices without WebGL: the same destinations as plain, accessible lists.
+ function ListHome() {
+   return (
+     <div>
+-      <header className="max-w-6xl mx-auto px-6 pt-12 pb-6">
+-        <h1 className="font-display text-5xl md:text-7xl leading-tight">NEURALIS</h1>
+-        <p className="font-display text-xl md:text-2xl mt-1" style={{ color: 'var(--muted)' }}>The Machine Learning Universe</p>
++      <header className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 pb-6">
++        <h1 className="font-display text-4xl sm:text-5xl md:text-7xl leading-tight">NEURALIS</h1>
++        <p className="font-display text-lg sm:text-xl md:text-2xl mt-1" style={{ color: 'var(--muted)' }}>The Machine Learning Universe</p>
+         <p className="mt-4 max-w-2xl" style={{ color: 'var(--muted)' }}>Ten galaxies covering the 19 topics of MATH 461. The 3D universe needs WebGL, which is unavailable here, so every galaxy is listed below.</p>
+         <p className="mt-2 text-sm font-mono">Developed by Muqtasid Khan · BS Mathematics, Semester VII · CASPAM, Bahauddin Zakariya University, Multan</p>
+       </header>
+-      <section className="max-w-6xl mx-auto px-6 py-6" aria-label="Galaxies"><ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">{GALAXIES.map(x => (
++      <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6" aria-label="Galaxies"><ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">{GALAXIES.map(x => (
+         <li key={x.id}><Link to={`/galaxy/${x.id}`} className="block glass p-4 h-full" style={{ borderColor: x.color + '66' }}>
+           <div className="font-semibold" style={{ color: x.color }}>{x.n}. {x.title}</div><p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>{x.purpose}</p></Link></li>))}</ul></section>
+-      <section className="max-w-6xl mx-auto px-6 pb-12 grid md:grid-cols-2 gap-8">{Object.entries(GROUPS).map(([k, label]) => (<div key={k}><h2 className="font-display text-xl mb-2">{label}</h2>
++      <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 grid md:grid-cols-2 gap-8">{Object.entries(GROUPS).map(([k, label]) => (<div key={k}><h2 className="font-display text-xl mb-2">{label}</h2>
+         <ul className="space-y-1 text-sm" style={{ color: 'var(--muted)' }}>{TOPICS.filter(t => t[0] === k).map(t => <li key={t[1]}>{t[1]}</li>)}</ul></div>))}</section>
+-      <footer className="max-w-6xl mx-auto px-6 pb-10 text-sm" style={{ color: 'var(--muted)' }}>MATH 461, Fundamentals of Machine Learning. Instructor: Prof. Dr. Imran Javaid. <Link className="underline" to="/readiness">Build status</Link></footer>
++      <footer className="max-w-6xl mx-auto px-4 sm:px-6 pb-10 text-sm" style={{ color: 'var(--muted)' }}>MATH 461, Fundamentals of Machine Learning. Instructor: Prof. Dr. Imran Javaid. <Link className="underline" to="/readiness">Build status</Link></footer>
+     </div>
+   )
+ }
+diff --git a/src/state/exploration.ts b/src/state/exploration.ts
+new file mode 100644
+index 0000000..63b60b1
+--- /dev/null
++++ b/src/state/exploration.ts
+@@ -0,0 +1,62 @@
++import { useCallback, useEffect, useReducer, useRef } from 'react'
++
++interface State { selected: string | null; hovered: string | null; entering: string | null }
++type Action = { type: 'select'; id: string | null } | { type: 'hover'; id: string | null } | { type: 'begin'; id: string }
++function reduce(s: State, a: Action): State {
++  if (s.entering) return s                                   // a transition is running: ignore everything until the page changes
++  switch (a.type) {
++    case 'select': return { ...s, selected: a.id }
++    case 'hover': return s.hovered === a.id ? s : { ...s, hovered: a.id }
++    case 'begin': return { selected: a.id, hovered: null, entering: a.id }
++  }
++}
++interface Options { reduced: boolean; go: (id: string) => void; back: () => void; delay?: number }
++
++/**
++ * One selection/navigation state machine for every exploration level.
++ * - exactly one thing can be selected; `enter(id)` always opens the id it is given (or the current selection)
++ * - the transition is locked synchronously, so Enter / double-click / button can never start two transitions
++ * - Enter opens the selection, Escape clears it and then goes back a level
++ */
++export function useExploration({ reduced, go, back, delay = 1100 }: Options) {
++  const [state, dispatch] = useReducer(reduce, { selected: null, hovered: null, entering: null })
++  const live = useRef({ state, go, back, reduced, delay }); live.current = { state, go, back, reduced, delay }
++  const lock = useRef(false), timer = useRef(0), lastSel = useRef(0)
++  const DOUBLE_MS = 700                                           // a second tap within this window opens the selection (touch + mouse double-tap)
++  useEffect(() => () => window.clearTimeout(timer.current), [])
++
++  const enter = useCallback((id?: string | null) => {
++    const target = id ?? live.current.state.selected
++    if (!target || lock.current) return
++    lock.current = true; dispatch({ type: 'begin', id: target })
++    if (live.current.reduced) live.current.go(target)
++    else timer.current = window.setTimeout(() => live.current.go(target), live.current.delay)
++  }, [])
++  const select = useCallback((id: string | null) => {
++    if (lock.current) return
++    const now = performance.now(), cur = live.current.state.selected
++    if (id === null) { if (now - lastSel.current < DOUBLE_MS) return; dispatch({ type: 'select', id }); return }   // a "miss" right after selecting is the 2nd click of a double-click: the camera already moved the target
++    if (id === cur) { if (now - lastSel.current < DOUBLE_MS) enter(id); return }                                    // quick second tap on the selection opens it
++    if (cur !== null && now - lastSel.current < 350) return                                                        // camera is still flying: ignore re-targeting clicks
++    lastSel.current = now; dispatch({ type: 'select', id })
++  }, [enter])
++  const hover = useCallback((id: string | null) => { if (!lock.current) dispatch({ type: 'hover', id }) }, [])
++
++  useEffect(() => {
++    const onKey = (e: KeyboardEvent) => {
++      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || lock.current) return
++      const t = e.target as HTMLElement | null
++      if (t?.closest('input,textarea,select,[contenteditable="true"]')) return
++      if (e.key === 'Enter') {
++        if (t?.closest('button,a,[role="button"]')) return          // a focused control handles its own Enter
++        if (live.current.state.selected) { e.preventDefault(); enter() }
++      } else if (e.key === 'Escape') {
++        if (live.current.state.selected) dispatch({ type: 'select', id: null }); else live.current.back()
++      }
++    }
++    const onDbl = (e: MouseEvent) => { if (e.target instanceof HTMLCanvasElement && !lock.current && live.current.state.selected && performance.now() - lastSel.current < 1200) enter() }
++    window.addEventListener('keydown', onKey); window.addEventListener('dblclick', onDbl)
++    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('dblclick', onDbl) }
++  }, [enter])
++  return { selected: state.selected, hovered: state.hovered, entering: !!state.entering, select, hover, enter }
++}
+diff --git a/src/state/prefs.ts b/src/state/prefs.ts
+index a409966..13032dd 100644
+--- a/src/state/prefs.ts
++++ b/src/state/prefs.ts
+@@ -12,5 +12,5 @@ export function hasWebGL() { try { const c = document.createElement('canvas'); r
+ /** Heuristic for modest hardware: fewer particles and a capped pixel ratio keep the scene smooth on student laptops. */
+ export function isLowPower() {
+   const n = navigator as Navigator & { deviceMemory?: number }
+-  return (n.hardwareConcurrency ?? 8) <= 4 || (n.deviceMemory ?? 8) <= 4
++  return (n.hardwareConcurrency ?? 8) <= 4 || (n.deviceMemory ?? 8) <= 4 || matchMedia('(pointer: coarse)').matches
+ }
+diff --git a/src/three/GalaxyScene.tsx b/src/three/GalaxyScene.tsx
+index 06650f8..5cfd965 100644
+--- a/src/three/GalaxyScene.tsx
++++ b/src/three/GalaxyScene.tsx
+@@ -3,43 +3,49 @@ import { Canvas, useFrame } from '@react-three/fiber'
+ import { OrbitControls, Stars, Html } from '@react-three/drei'
+ import * as THREE from 'three'
+ import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
+-import { CameraRig, announce, planetTexture, usePulse } from './shared'
+-import { DeepField, Nebula, galaxyGeometry, glowGeometry, makeAtmosphere, useSpriteMaterial } from './cosmos'
+-import { galaxyShape } from './layout'
++import { CameraRig, DebugProbe, announce, usePulse } from './shared'
++import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, galaxyGeometry, glowGeometry, useSpriteMaterial } from './cosmos'
++import { GALAXY_POINTS, galaxyKind } from './layout'
++import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
+ 
+-interface PlanetProps { planet: Planet; index: number; orbit: Orbit; color: THREE.Color; selected: boolean; reduced: boolean; onSelect: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
+-function PlanetBody({ planet, index, orbit, color, selected, reduced, onSelect, onHover, targets }: PlanetProps) {
++interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
++function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, onSelect, onEnter, onHover, targets }: PlanetProps) {
+   const [hovered, setHovered] = useState(false)
+-  const mover = useRef<THREE.Group | null>(null), body = useRef<THREE.Group>(null), ring = useRef<THREE.MeshBasicMaterial>(null)
++  const mover = useRef<THREE.Group | null>(null), body = useRef<THREE.Group>(null), spinner = useRef<THREE.Mesh>(null), cloudMesh = useRef<THREE.Mesh>(null)
+   const pulse = usePulse(hovered, reduced), ang = useRef(orbit.phase), rate = useRef(1)
+-  const tex = useMemo(() => planetTexture(color, orbit.phase * 100), [color, orbit.phase]), atm = useMemo(() => makeAtmosphere(color), [color])
+-  const ringed = index % 4 === 1 // a quarter of the planets carry a ring system
+-  useFrame((_, dt) => {
+-    // the orbit eases almost to a stop under the cursor / when selected, so planets are easy to click
+-    rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))
++  const kind = kindFor(gIndex, index), variant = index + gIndex, st = styleFor(kind, variant), size = Math.min(0.62, orbit.size * SIZE_FACTOR[kind]), seed = orbit.phase * 10 + index * 1.7
++  const mat = useMemo(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, lowPower), [kind, variant, galaxyColor, seed, sun, lowPower])
++  const halo = useMemo(() => makeHalo(kind, variant, 1.28), [kind, variant])
++  const cloud = useMemo(() => kind === 'terran' ? makeCloudMaterial(seed, sun, lowPower) : null, [kind, seed, sun, lowPower])
++  const ringed = hasRing(kind, index), ring = useMemo(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
++  const tilt = 0.12 + orbit.hue * 0.55, seg = lowPower ? 32 : 64
++  useFrame(({ clock }, dt) => {
++    rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))          // orbits ease to a near stop under the cursor
+     if (!reduced) ang.current += orbit.speed * Math.min(dt, 0.05) * rate.current
+-    const a = ang.current
+-    mover.current?.position.set(Math.cos(a) * orbit.radius, 0, Math.sin(a) * orbit.radius)
+-    const o = pulse(Math.min(dt, 0.05), selected ? 1.1 : 1)
+-    body.current?.scale.setScalar(o.s)
+-    if (body.current && !reduced) body.current.rotation.y += dt * 0.3
+-    atm.uniforms.uStrength.value = 0.45 + (o.glow - 0.16) * 1.6
+-    if (ring.current) ring.current.opacity = o.ring
++    const a = ang.current; mover.current?.position.set(Math.cos(a) * orbit.radius, 0, Math.sin(a) * orbit.radius)
++    const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1); body.current?.scale.setScalar(o.s)
++    const t = reduced ? 0 : clock.elapsedTime; mat.uniforms.uTime.value = t; if (cloud) cloud.uniforms.uTime.value = t
++    if (!reduced) { if (spinner.current) spinner.current.rotation.y += dt * st.spin; if (cloudMesh.current) cloudMesh.current.rotation.y += dt * st.spin * 1.35 }
+   })
++  const active = hovered || selected
+   return (
+     <group rotation={[orbit.incl, orbit.node, 0]}>
+-      <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.radius - 0.01, orbit.radius + 0.01, 192]} /><meshBasicMaterial color={color} transparent opacity={selected ? 0.45 : 0.13} side={THREE.DoubleSide} depthWrite={false} /></mesh>
++      <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.radius - 0.008, orbit.radius + 0.008, 192]} /><meshBasicMaterial color={galaxyColor} transparent opacity={selected ? 0.4 : 0.1} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+       <group ref={g => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }}>
+         <group ref={body}
+           onPointerOver={e => { e.stopPropagation(); setHovered(true); onHover(planet.id); announce('planet') }}
+           onPointerOut={() => { setHovered(false); onHover(null); announce('none') }}
+-          onClick={e => { e.stopPropagation(); onSelect(planet.id) }}>
+-          <mesh><sphereGeometry args={[orbit.size, 64, 48]} /><meshStandardMaterial map={tex} roughness={0.85} metalness={0.05} emissive={color} emissiveIntensity={hovered ? 0.3 : 0.06} /></mesh>
+-          <mesh scale={1.32}><sphereGeometry args={[orbit.size, 48, 32]} /><primitive object={atm} attach="material" /></mesh>
+-          {ringed && <mesh rotation={[Math.PI / 2 - 0.45, 0, 0.2]}><ringGeometry args={[orbit.size * 1.55, orbit.size * 2.5, 128]} /><meshBasicMaterial color={color.clone().lerp(new THREE.Color('#e9dcc2'), 0.5)} transparent opacity={0.42} side={THREE.DoubleSide} depthWrite={false} /></mesh>}
+-          <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.size * 1.5, orbit.size * 1.56, 96]} /><meshBasicMaterial ref={ring} color="#ffffff" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
+-          <Html center position={[0, orbit.size * 2.1, 0]} distanceFactor={12} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+-            <span style={{ whiteSpace: 'nowrap', fontSize: hovered || selected ? 14 : 10.5, opacity: hovered || selected ? 1 : 0.5, transition: 'all .3s', color: '#E9EEF5', textShadow: '0 0 8px #000, 0 0 2px #000', fontWeight: hovered || selected ? 600 : 400 }}>{planet.title}</span>
++          onClick={e => { e.stopPropagation(); onSelect(planet.id) }} onDoubleClick={e => { e.stopPropagation(); onEnter(planet.id) }}>
++          <group rotation={[0, 0, tilt]}>
++            <mesh ref={spinner}><sphereGeometry args={[size, seg, Math.round(seg * 0.75)]} /><primitive object={mat} attach="material" /></mesh>
++            {cloud && <mesh ref={cloudMesh} scale={1.014}><sphereGeometry args={[size, seg, Math.round(seg * 0.75)]} /><primitive object={cloud} attach="material" /></mesh>}
++            {ring && <mesh rotation-x={Math.PI / 2}><ringGeometry args={[size * 1.5, size * 2.65, 128, 1]} /><primitive object={ring} attach="material" /></mesh>}
++          </group>
++          {st.atmK > 0 && <mesh scale={1.28}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
++          <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
++          <Reticle radius={size * 2.1 + (ring ? size * 0.7 : 0)} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
++          <Html center position={[0, size * 2.2 + (ring ? size * 0.9 : 0), 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
++            <span className="scene-label" data-active={active}>{planet.title}</span>
+           </Html>
+         </group>
+       </group>
+@@ -47,41 +53,41 @@ function PlanetBody({ planet, index, orbit, color, selected, reduced, onSelect,
+   )
+ }
+ 
+-/** The galaxy's own sun with a bright sprite core, plus the host galaxy's spiral rendered faintly far below the plane. */
++/** The galaxy's own sun: a granulated photosphere, a soft corona sprite, and a pulsing core. */
+ function Star({ color, reduced }: { color: THREE.Color; reduced: boolean }) {
+-  const core = useRef<THREE.Mesh>(null), glow = useMemo(() => glowGeometry('#' + color.getHexString(), 22), [color]), mat = useSpriteMaterial(0.8)
+-  useFrame(({ clock }) => { core.current?.scale.setScalar(1 + (reduced ? 0 : Math.sin(clock.elapsedTime * 1.4) * 0.03)) })
+-  return (<group>
+-    <mesh ref={core}><sphereGeometry args={[0.6, 48, 32]} /><meshBasicMaterial color={color.clone().lerp(new THREE.Color('#ffffff'), 0.55)} /></mesh>
+-    <points geometry={glow} material={mat} frustumCulled={false} />
+-    <pointLight color={color.clone().lerp(new THREE.Color('#ffffff'), 0.4)} intensity={260} decay={1.6} />
+-  </group>)
++  const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uC: { value: color.clone().lerp(new THREE.Color('#ffffff'), 0.5) }, uD: { value: color.clone().multiplyScalar(0.9) } },
++    vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
++    fragmentShader: `varying vec3 vP; uniform float uTime; uniform vec3 uC, uD; ${NOISE_GLSL}
++      void main(){ float g = fbm(vP * 6.0 + uTime * 0.05); vec3 col = mix(uD, uC, smoothstep(0.3, 0.8, g)) * (1.1 + 0.5 * g); gl_FragColor = vec4(col, 1.0);
++      #include <colorspace_fragment>
++      }` }), [color])
++  const glow = useMemo(() => glowGeometry('#' + color.getHexString(), 24), [color]), sprite = useSpriteMaterial(0.8, reduced)
++  useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
++  return <group><mesh><sphereGeometry args={[0.6, 48, 32]} /><primitive object={mat} attach="material" /></mesh><points geometry={glow} material={sprite} frustumCulled={false} /></group>
+ }
+-function HostGalaxy({ galaxy, index, lowPower }: { galaxy: Galaxy; index: number; lowPower: boolean }) {
+-  const geo = useMemo(() => galaxyGeometry(galaxy.color, index, galaxyShape(index), lowPower ? 3500 : 9000), [galaxy.color, index, lowPower]), mat = useSpriteMaterial(0.5)
+-  return <points geometry={geo} material={mat} position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9} frustumCulled={false} />
++function HostGalaxy({ galaxy, index, lowPower, reduced }: { galaxy: Galaxy; index: number; lowPower: boolean; reduced: boolean }) {
++  const kind = galaxyKind(index), geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? GALAXY_POINTS.low : 9000), [kind, galaxy.color, index, lowPower])
++  const core = useMemo(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.5, reduced), coreMat = useSpriteMaterial(0.35, reduced)
++  return <group position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9}><points geometry={geo} material={mat} frustumCulled={false} /><points geometry={core} material={coreMat} frustumCulled={false} /></group>
+ }
+ 
+-export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; reduced: boolean; entering: boolean; lowPower: boolean }
+-export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, reduced, entering, lowPower }: GalaxySceneProps) {
++export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; lowPower: boolean }
++export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, lowPower }: GalaxySceneProps) {
+   const targets = useRef(new Map<string, THREE.Object3D>())
+-  const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), n = galaxy.planets.length
++  const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
+   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
+   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
+   return (
+-    <Canvas dpr={[1, lowPower ? 1 : 1.5]} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
++    <Canvas dpr={[1, lowPower ? 1.25 : 1.75]} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+       gl={{ antialias: !lowPower, powerPreference: 'high-performance' }} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
+       <Nebula a={galaxy.color} b={second} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} />
+-      <ambientLight intensity={0.4} />
+       <Stars radius={90} depth={50} count={reduced || lowPower ? 1500 : 3500} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
+-      <DeepField colors={deep} /><HostGalaxy galaxy={galaxy} index={index} lowPower={lowPower} />
++      <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} lowPower={lowPower} reduced={reduced} />
+       <Star color={color} reduced={reduced} />
+-      {galaxy.planets.map((p, i) => {
+-        const orbit = orbitFor(i, n), c = color.clone().offsetHSL((orbit.hue - 0.5) * 0.3, -0.05, 0.02)
+-        return <PlanetBody key={p.id} planet={p} index={i} orbit={orbit} color={c} selected={selected === p.id} reduced={reduced} onSelect={onSelect} onHover={onHover} targets={targets} />
+-      })}
+-      <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={30} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
+-      <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.6} home={14} intro={!reduced} speed={entering ? 4.2 : 3} />
++      {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
++      <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
++      <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
++      <DebugProbe targets={targets} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/UniverseScene.tsx b/src/three/UniverseScene.tsx
+index 2fb3a46..b6c0604 100644
+--- a/src/three/UniverseScene.tsx
++++ b/src/three/UniverseScene.tsx
+@@ -3,54 +3,53 @@ import { Canvas, useFrame } from '@react-three/fiber'
+ import { OrbitControls, Stars, Html } from '@react-three/drei'
+ import * as THREE from 'three'
+ import { GALAXIES, Galaxy } from '../data/universe'
+-import { CameraRig, announce, usePulse } from './shared'
+-import { DeepField, Nebula, galaxyGeometry, glowGeometry, useSpriteMaterial } from './cosmos'
+-import { galaxyPlacement, galaxyShape } from './layout'
++import { CameraRig, DebugProbe, announce, usePulse } from './shared'
++import { DeepField, Nebula, Reticle, coreFor, galaxyGeometry, useSpriteMaterial } from './cosmos'
++import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
+ 
+-interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; reduceCount: boolean; onSelect: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
+-function Portal({ galaxy, index, selected, reduced, reduceCount, onSelect, onHover, targets }: PortalProps) {
+-  const [hovered, setHovered] = useState(false)
+-  const spin = useRef<THREE.Group>(null), body = useRef<THREE.Group>(null), ring = useRef<THREE.MeshBasicMaterial>(null)
+-  const pulse = usePulse(hovered, reduced), pl = galaxyPlacement(index), shape = galaxyShape(index)
+-  const geo = useMemo(() => galaxyGeometry(galaxy.color, index, shape, reduceCount ? 3200 : shape.count), [galaxy.color, index, reduceCount]) // eslint-disable-line react-hooks/exhaustive-deps
+-  const core = useMemo(() => glowGeometry(galaxy.color, 9), [galaxy.color]), mat = useSpriteMaterial(0.85), coreMat = useSpriteMaterial(0.7)
++interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; lowPower: boolean; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
++function Portal({ galaxy, index, selected, reduced, lowPower, onSelect, onEnter, onHover, targets }: PortalProps) {
++  const [hovered, setHovered] = useState(false), body = useRef<THREE.Group>(null)
++  const pulse = usePulse(hovered, reduced), pl = galaxyPlacement(index), kind = galaxyKind(index)
++  const geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? GALAXY_POINTS.low : GALAXY_POINTS.full), [kind, galaxy.color, index, lowPower])
++  const core = useMemo(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.85, reduced), coreMat = useSpriteMaterial(0.7, reduced)
+   useFrame((_, dt) => {
+-    if (spin.current && !reduced) spin.current.rotation.y += dt * pl.spin
+-    const o = pulse(Math.min(dt, 0.05), selected ? 1.1 : 1); body.current?.scale.setScalar(o.s)
+-    mat.uniforms.uOpacity.value = Math.min(1, 0.78 + (o.glow - 0.16) * 0.55); coreMat.uniforms.uOpacity.value = 0.55 + (o.glow - 0.16) * 0.9
+-    if (ring.current) ring.current.opacity = o.ring * 0.7
++    const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1); body.current?.scale.setScalar(o.s)
++    mat.uniforms.uOpacity.value = Math.min(1, 0.8 + (o.glow - 0.16) * 0.5); coreMat.uniforms.uOpacity.value = 0.55 + (o.glow - 0.16) * 0.9
+   })
+   const over = (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHovered(true); onHover(galaxy.id); announce('planet') }
+   const out = () => { setHovered(false); onHover(null); announce('none') }
++  const active = hovered || selected
+   return (
+     <group position={pl.pos} scale={pl.scale} ref={g => { if (g) targets.current.set(galaxy.id, g); else targets.current.delete(galaxy.id) }}>
+-      <group ref={body} onPointerOver={over} onPointerOut={out} onClick={e => { e.stopPropagation(); onSelect(galaxy.id) }}>
++      <group ref={body} onPointerOver={over} onPointerOut={out} onClick={e => { e.stopPropagation(); onSelect(galaxy.id) }} onDoubleClick={e => { e.stopPropagation(); onEnter(galaxy.id) }}>
+         <group rotation={[pl.tilt, 0, pl.roll]}>
+-          <group ref={spin}><points geometry={geo} material={mat} frustumCulled={false} /></group>
++          <points geometry={geo} material={mat} frustumCulled={false} />
+           <points geometry={core} material={coreMat} frustumCulled={false} />
+-          <mesh rotation-x={Math.PI / 2}><ringGeometry args={[2.45, 2.5, 128]} /><meshBasicMaterial ref={ring} color="#cfe6ff" transparent opacity={0} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
+         </group>
+         <mesh><sphereGeometry args={[2.3, 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
+-        <Html center position={[0, 2.9, 0]} distanceFactor={14} style={{ pointerEvents: 'none' }}>
+-          <span style={{ whiteSpace: 'nowrap', fontSize: hovered || selected ? 14 : 10.5, letterSpacing: '.14em', textTransform: 'uppercase', opacity: hovered || selected ? 1 : 0.5, transition: 'all .3s', color: '#E9EEF5', textShadow: '0 0 8px #000, 0 0 2px #000', fontWeight: hovered || selected ? 600 : 400 }}>{galaxy.short}</span>
++        <Reticle radius={2.3} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
++        <Html center position={[0, 2.95, 0]} zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
++          <span className="scene-label" data-active={active}>{galaxy.short}</span>
+         </Html>
+       </group>
+     </group>
+   )
+ }
+ 
+-export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; reduced: boolean; entering: boolean; lowPower: boolean }
+-export default function UniverseScene({ selected, onSelect, onHover, reduced, entering, lowPower }: UniverseSceneProps) {
++export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; lowPower: boolean }
++export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, lowPower }: UniverseSceneProps) {
+   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
+   return (
+-    <Canvas dpr={[1, lowPower ? 1 : 1.5]} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
++    <Canvas dpr={[1, lowPower ? 1.25 : 1.75]} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+       gl={{ antialias: !lowPower, powerPreference: 'high-performance' }} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
+       <Nebula a="#1b3d7a" b="#5a2a6e" seed={3.7} amount={0.22} reduced={reduced} />
+       <Stars radius={110} depth={60} count={reduced || lowPower ? 1800 : 5000} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
+-      <DeepField colors={colors} />
+-      {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} reduceCount={lowPower} onSelect={onSelect} onHover={onHover} targets={targets} />)}
+-      <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={42} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
+-      <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={26} intro={!reduced} speed={entering ? 4.2 : 3} />
++      <DeepField colors={colors} reduced={reduced} />
++      {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
++      <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
++      <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
++      <DebugProbe targets={targets} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/cosmos.tsx b/src/three/cosmos.tsx
+index 64f8728..a2f60ca 100644
+--- a/src/three/cosmos.tsx
++++ b/src/three/cosmos.tsx
+@@ -1,25 +1,32 @@
+ import { useMemo, useRef } from 'react'
+ import { useFrame, useThree } from '@react-three/fiber'
++import { Billboard } from '@react-three/drei'
+ import * as THREE from 'three'
+ import { rng, gauss } from '../ml/core'
+-import { GALAXY_RADIUS, Shape } from './layout'
++import { GALAXY_RADIUS as R, GalaxyKind, CORE_SIZE } from './layout'
+ 
+ const TAU = Math.PI * 2
++/** Shared depth-of-field state: sprites far from `focus` bloom and soften by `amount` (0..1). Driven by CameraRig. */
++export const dof = { focus: { value: 10 }, amount: { value: 0 } }
+ 
+ /* ---------- Nebula backdrop: a procedural fbm-noise sky that follows the camera (infinitely distant) ---------- */
++export const NOISE_GLSL = `
++#ifndef OCT
++#define OCT 5
++#endif
++float h31(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
++float vnoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
++  return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
++             mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
++float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < OCT; i++) { s += a * vnoise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }`
+ const NEB_V = `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`
+-const NEB_F = `
+-varying vec3 vDir; uniform float uTime, uSeed, uAmt; uniform vec3 uA, uB;
+-float h(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+-float n(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+-  return mix(mix(mix(h(i), h(i + vec3(1,0,0)), f.x), mix(h(i + vec3(0,1,0)), h(i + vec3(1,1,0)), f.x), f.y),
+-             mix(mix(h(i + vec3(0,0,1)), h(i + vec3(1,0,1)), f.x), mix(h(i + vec3(0,1,1)), h(i + vec3(1,1,1)), f.x), f.y), f.z); }
+-float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 4; i++) { s += a * n(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
++const NEB_F = `varying vec3 vDir; uniform float uTime, uSeed, uAmt; uniform vec3 uA, uB;
++${NOISE_GLSL}
+ void main(){
+   vec3 p = vDir * 2.2 + vec3(uSeed, uSeed * 0.37, uSeed * 0.71) + vec3(uTime * 0.004);
+   float d = fbm(p), d2 = fbm(p * 1.7 + 5.0);
+   float cloud = smoothstep(0.42, 0.86, d) * smoothstep(0.30, 0.80, d2);
+-  float band = exp(-pow(vDir.y * 2.2 + 0.15 * sin(vDir.x * 3.0), 2.0));        // faint galactic-plane haze
++  float band = exp(-pow(vDir.y * 2.2 + 0.15 * sin(vDir.x * 3.0), 2.0));
+   vec3 col = vec3(0.001, 0.003, 0.007) + uA * cloud * uAmt * (0.55 + 0.9 * band) + uB * pow(smoothstep(0.5, 0.9, d2), 2.0) * uAmt * 0.6;
+   gl_FragColor = vec4(col, 1.0);
+   #include <colorspace_fragment>
+@@ -31,78 +38,173 @@ export function Nebula({ a, b, seed, amount = 0.2, reduced }: { a: string; b: st
+     uniforms: { uTime: { value: 0 }, uSeed: { value: seed }, uAmt: { value: amount }, uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) } },
+   }), [a, b, seed, amount])
+   useFrame(({ camera, clock }) => { mesh.current?.position.copy(camera.position); if (!reduced) mat.uniforms.uTime.value = clock.elapsedTime })
+-  return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 40, 20]} /><primitive object={mat} attach="material" /></mesh>
++  return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 32, 16]} /><primitive object={mat} attach="material" /></mesh>
+ }
+ 
+-/* ---------- Soft round additive point sprites (stars, galaxies, glows) ---------- */
+-const PT_V = `attribute vec3 aColor; attribute float aSize; uniform float uPx; varying vec3 vC;
+-void main(){ vC = aColor; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = clamp(aSize * uPx / max(-mv.z, 0.1), 1.0, 160.0); gl_Position = projectionMatrix * mv; }`
+-const PT_F = `varying vec3 vC; uniform float uOpacity;
++/* ---------- Soft round additive sprites with per-point differential rotation, twinkle and depth-of-field ---------- */
++const PT_V = `attribute vec3 aColor; attribute float aSize; attribute float aOmega;
++uniform float uPx, uTime, uFocus, uDof; varying vec3 vC; varying float vBlur;
++void main(){
++  float a = uTime * aOmega, c = cos(a), s = sin(a);
++  vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
++  vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
++  float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.7;
++  float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
++  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, 170.0);
++  vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
++}`
++const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
+ void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = pow(1.0 - d, 2.2);
+-  gl_FragColor = vec4(vC * 1.25, a * uOpacity);
++  gl_FragColor = vec4(vC * 1.7, a * uOpacity / (1.0 + vBlur * vBlur * 1.6));
+   #include <colorspace_fragment>
+ }`
+-export function useSpriteMaterial(opacity = 0.9) {
+-  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F, uniforms: { uPx: { value: 60 }, uOpacity: { value: opacity } } }), [opacity])
++export function useSpriteMaterial(opacity = 0.9, reduced = false) {
++  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F,
++    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount } }), [opacity])
+   const h = useThree(s => s.size.height), dpr = useThree(s => s.viewport.dpr)
+-  mat.uniforms.uPx.value = h * dpr * 0.045
++  mat.uniforms.uPx.value = h * dpr * 0.058
++  useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
+   return mat
+ }
+-function sprites(pos: Float32Array, col: Float32Array, size: Float32Array) {
++
++interface Buf { p: number[]; c: number[]; s: number[]; o: number[] }
++const push = (b: Buf, x: number, y: number, z: number, col: THREE.Color, size: number, omega: number) => { b.p.push(x, y, z); b.c.push(col.r, col.g, col.b); b.s.push(size); b.o.push(omega) }
++function toGeometry(b: Buf) {
+   const g = new THREE.BufferGeometry()
+-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1))
++  g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('aColor', new THREE.Float32BufferAttribute(b.c, 3))
++  g.setAttribute('aSize', new THREE.Float32BufferAttribute(b.s, 1)); g.setAttribute('aOmega', new THREE.Float32BufferAttribute(b.o, 1))
+   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 400); return g
+ }
++const newBuf = (): Buf => ({ p: [], c: [], s: [], o: [] })
++const hsl = (c: THREE.Color) => { const o = { h: 0, s: 0, l: 0 }; c.getHSL(o); return o }
++const shift = (c: THREE.Color, dh: number, s = 0.7, l = 0.68) => new THREE.Color().setHSL((hsl(c).h + dh + 1) % 1, s, l)
++const unit = (r: () => number, out: THREE.Vector3) => out.set(gauss(r), gauss(r), gauss(r)).normalize()
+ 
+-/** A spiral galaxy: bulge, logarithmic arms with scatter, dust-warm core fading to the galaxy's hue, bright HII knots. */
+-export function galaxyGeometry(color: string, seed: number, s: Shape, count = s.count) {
+-  const r = rng(seed * 31 + 7), pos = new Float32Array(count * 3), col = new Float32Array(count * 3), size = new Float32Array(count)
+-  const base = new THREE.Color(color), warm = new THREE.Color('#ffe2b8'), knot = new THREE.Color('#bfe0ff'), c = new THREE.Color(), R = GALAXY_RADIUS
+-  for (let i = 0; i < count; i++) {
+-    const inBulge = r() < s.bulge
+-    let rad: number, ang: number, y: number
+-    if (inBulge) { rad = Math.abs(gauss(r)) * 0.26 * R; ang = r() * TAU; y = gauss(r) * 0.16 * R * Math.max(0.2, 1 - rad / R) }
+-    else {
+-      rad = (0.08 + Math.pow(r(), 0.65) * 0.92) * R; const t = rad / R
+-      ang = (i % s.arms) * (TAU / s.arms) + t * s.twist * Math.PI + gauss(r) * (0.26 - 0.16 * t); y = gauss(r) * s.thickness * R * (1 - 0.7 * t)
+-    }
+-    pos.set([Math.cos(ang) * rad, y, Math.sin(ang) * rad], i * 3)
+-    const t = Math.min(1, rad / R); c.copy(warm).lerp(base, Math.min(1, t * 1.5)); c.multiplyScalar(0.55 + 0.45 * (1 - t * 0.6))
+-    const isKnot = !inBulge && r() < 0.05; if (isKnot) c.lerp(knot, 0.65)
+-    col.set([c.r, c.g, c.b], i * 3); size[i] = inBulge ? 0.5 + r() * 0.7 : isKnot ? 1.6 + r() * 1.4 : 0.45 + r() * r() * 1.9
++interface SpiralOpts { count: number; radius: number; arms: number; twist: number; bulge: number; thick: number; center?: [number, number, number]; rx?: number; rz?: number; omega?: (rad: number) => number; base: THREE.Color; warm: THREE.Color; knot: THREE.Color; knots?: number }
++/** Logarithmic spiral disc with bulge; reused (with different parameters and transforms) by several galaxy kinds. */
++function spiral(b: Buf, r: () => number, o: SpiralOpts) {
++  const c = new THREE.Color(), e = new THREE.Euler(o.rx ?? 0, 0, o.rz ?? 0), v = new THREE.Vector3(), [cx, cy, cz] = o.center ?? [0, 0, 0]
++  for (let i = 0; i < o.count; i++) {
++    const inBulge = r() < o.bulge; let rad: number, ang: number, y: number
++    if (inBulge) { rad = Math.abs(gauss(r)) * 0.26 * o.radius; ang = r() * TAU; y = gauss(r) * 0.16 * o.radius * Math.max(0.2, 1 - rad / o.radius) }
++    else { rad = (0.08 + Math.pow(r(), 0.65) * 0.92) * o.radius; const t = rad / o.radius; ang = (o.arms > 0 ? (i % o.arms) * (TAU / o.arms) + t * o.twist * Math.PI : r() * TAU) + gauss(r) * (0.26 - 0.16 * t); y = gauss(r) * o.thick * o.radius * (1 - 0.7 * t) }
++    const t = Math.min(1, rad / o.radius); c.copy(o.warm).lerp(o.base, Math.min(1, t * 1.5)).multiplyScalar(0.55 + 0.45 * (1 - t * 0.6))
++    const knot = !inBulge && r() < (o.knots ?? 0.05); if (knot) c.lerp(o.knot, 0.65)
++    v.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad).applyEuler(e)
++    push(b, v.x + cx, v.y + cy, v.z + cz, c, inBulge ? 0.5 + r() * 0.7 : knot ? 1.6 + r() * 1.4 : 0.45 + r() * r() * 1.9, o.omega ? o.omega(rad) : 0)
+   }
+-  return sprites(pos, col, size)
++}
++
++/** One generator per galaxy kind, each with its own silhouette, palette and motion. */
++export function galaxyGeometry(kind: GalaxyKind, color: string, seed: number, count: number) {
++  const r = rng(seed * 31 + 7), b = newBuf(), base = new THREE.Color(color), warm = new THREE.Color('#ffd9a8'), cool = shift(base, 0.08), alt = shift(base, 0.5, 0.5, 0.65), knot = new THREE.Color('#bfe0ff'), c = new THREE.Color(), v = new THREE.Vector3()
++  const diff = (rad: number) => 0.16 / (0.2 + rad / R)                      // differential rotation: inner stars orbit faster
++  switch (kind) {
++    case 'grand-spiral': spiral(b, r, { count, radius: R, arms: 2, twist: 1.9, bulge: 0.2, thick: 0.06, base, warm, knot, omega: diff }); break
++    case 'barred': {
++      const ang0 = 0.35, ca = Math.cos(ang0), sa = Math.sin(ang0), pat = 0.09                              // bar + arms rotate as a rigid pattern
++      for (let i = 0; i < count; i++) {
++        const u = r()
++        if (u < 0.18) { const rad = Math.abs(gauss(r)) * 0.24 * R, a = r() * TAU; c.copy(warm).lerp(base, 0.2); push(b, Math.cos(a) * rad, gauss(r) * 0.12 * R * (1 - rad / R), Math.sin(a) * rad, c, 0.5 + r() * 0.7, pat) }
++        else if (u < 0.42) { const x = (r() * 2 - 1) * 0.6 * R, z = gauss(r) * 0.055 * R * (1 + Math.abs(x) / R); c.copy(warm).lerp(base, Math.abs(x) / R * 0.8); push(b, x * ca - z * sa, gauss(r) * 0.05 * R, x * sa + z * ca, c, 0.5 + r() * r() * 1.6, pat) }
++        else { const t = 0.55 + r() * 0.45, rad = t * R, ang = ang0 + (i % 2) * Math.PI + (t - 0.55) * 2.5 * Math.PI * 0.9 + gauss(r) * 0.18, kn = r() < 0.06; c.copy(base).lerp(warm, 0.25 * (1 - t)); if (kn) c.lerp(knot, 0.6)
++          push(b, Math.cos(ang) * rad, gauss(r) * 0.05 * R * (1 - 0.5 * t), Math.sin(ang) * rad, c, kn ? 1.6 + r() * 1.4 : 0.45 + r() * r() * 1.9, pat) }
++      } break }
++    case 'elliptical':
++      for (let i = 0; i < count; i++) {                                                                    // smooth triaxial halo, very dense core, old (warm) population
++        const rad = R * 0.95 * Math.pow(r(), 1.9); unit(r, v).multiply(new THREE.Vector3(1, 0.7, 0.85)).multiplyScalar(rad); const t = rad / R
++        c.copy(warm).lerp(base, 0.2 + t * 0.5).multiplyScalar(0.5 + 0.5 * (1 - t * 0.5)); const blue = r() < 0.03; if (blue) c.lerp(knot, 0.6)
++        push(b, v.x, v.y, v.z, c, blue ? 1.6 : 0.4 + r() * r() * 1.5, 0.05)
++      } break
++    case 'ring':
++      for (let i = 0; i < count; i++) {                                                                    // collisional ring: bright blue ring around a small yellow nucleus
++        const u = r()
++        if (u < 0.15) { const rad = Math.abs(gauss(r)) * 0.2 * R, a = r() * TAU; c.copy(warm); push(b, Math.cos(a) * rad, gauss(r) * 0.08 * R, Math.sin(a) * rad, c, 0.5 + r() * 0.8, 0.1) }
++        else if (u < 0.25) { const rad = (0.2 + r() * 0.45) * R, a = r() * TAU; c.copy(warm).multiplyScalar(0.35); push(b, Math.cos(a) * rad, gauss(r) * 0.03 * R, Math.sin(a) * rad, c, 0.5, 0.1) }
++        else { const clump = r() < 0.4 ? Math.floor(r() * 7) * (TAU / 7) + gauss(r) * 0.14 : r() * TAU, rad = R * (0.8 + gauss(r) * 0.055); const kn = r() < 0.07
++          c.copy(cool).lerp(base, 0.4); if (kn) c.lerp(knot, 0.7); push(b, Math.cos(clump) * rad, gauss(r) * 0.03 * R, Math.sin(clump) * rad, c, kn ? 1.8 + r() * 1.6 : 0.5 + r() * r() * 2, 0.12) }
++      } break
++    case 'nebula': {                                                                                       // volumetric emission nebula: random-walk filaments of soft clouds with embedded young stars
++      const steps = Math.round(40 * count / 7000)
++      for (let f = 0; f < 10; f++) {
++        const p = unit(r, new THREE.Vector3()).multiplyScalar(R * 0.9 * Math.cbrt(r())), d = unit(r, new THREE.Vector3()), tint = f % 3 === 0 ? alt : f % 3 === 1 ? cool : base
++        for (let k = 0; k < steps; k++) {
++          p.addScaledVector(d, 0.1 * R); d.add(new THREE.Vector3(gauss(r), gauss(r), gauss(r)).multiplyScalar(0.3)).normalize(); p.multiplyScalar(p.length() > R * 1.2 ? 0.95 : 1)
++          const w = Math.sin((k / steps) * Math.PI)
++          c.copy(tint).multiplyScalar(0.016 + 0.02 * w); push(b, p.x + gauss(r) * 0.09 * R, p.y + gauss(r) * 0.08 * R * 0.6, p.z + gauss(r) * 0.09 * R, c, 14 + r() * 22, (f % 2 ? 1 : -1) * 0.02)
++          for (let q = 0; q < 6; q++) { c.copy(r() < 0.2 ? knot : tint).lerp(new THREE.Color('#ffffff'), 0.4).multiplyScalar(0.7); push(b, p.x + gauss(r) * 0.18 * R, p.y + gauss(r) * 0.14 * R, p.z + gauss(r) * 0.18 * R, c, 0.4 + r() * r() * 1.6, 0.02) }
++        }
++      } break }
++    case 'lorenz': {                                                                                       // the Lorenz attractor as a luminous strange-attractor "galaxy"
++      const per = Math.floor(count / 3), dt = 0.006
++      for (let k = 0; k < 3; k++) {
++        let x = 1 + k * 3 + r(), y = 1 - k * 2 + r(), z = 20 + k * 5; for (let i = 0; i < 300; i++) { const dx = 10 * (y - x), dy = x * (28 - z) - y, dz = x * y - 8 / 3 * z; x += dx * dt; y += dy * dt; z += dz * dt }
++        for (let i = 0; i < per; i++) {
++          const dx = 10 * (y - x), dy = x * (28 - z) - y, dz = x * y - 8 / 3 * z; x += dx * dt; y += dy * dt; z += dz * dt
++          const sp = Math.min(1, Math.hypot(dx, dy, dz) / 280); c.copy(base).lerp(cool, sp).lerp(new THREE.Color('#ffffff'), sp * sp * 0.6)
++          push(b, x / 22 * R * 0.95 + gauss(r) * 0.01, (z - 25) / 22 * R * 0.8, y / 27 * R * 0.6 + gauss(r) * 0.01, c, 0.5 + sp * 1.3, 0.07)
++        }
++      } break }
++    case 'collision': {                                                                                    // two interacting spirals joined by a tidal bridge, with a long tail
++      const a = new THREE.Vector3(-0.62 * R, 0, 0), d = new THREE.Vector3(0.62 * R, 0.12 * R, 0.1 * R), n = Math.floor(count * 0.4)
++      spiral(b, r, { count: n, radius: 0.62 * R, arms: 2, twist: 1.7, bulge: 0.2, thick: 0.05, center: [a.x, a.y, a.z], rx: 0.25, base, warm, knot, omega: rad => 0.9 * diff(rad) })
++      spiral(b, r, { count: n, radius: 0.5 * R, arms: 2, twist: 1.5, bulge: 0.22, thick: 0.05, center: [d.x, d.y, d.z], rx: 1.05, rz: 0.4, omega: () => 0.05, base: cool, warm, knot })
++      for (let i = 0; i < Math.floor(count * 0.12); i++) { const t = r(), ax = THREE.MathUtils.lerp(a.x + 0.4 * R, d.x - 0.35 * R, t), sag = Math.sin(t * Math.PI)
++        c.copy(base).lerp(cool, t).multiplyScalar(0.6); push(b, ax, sag * 0.2 * R + gauss(r) * 0.06 * R, gauss(r) * 0.07 * R * (0.4 + sag), c, 0.4 + r() * r() * 1.5, 0.03) }
++      for (let i = 0; i < Math.floor(count * 0.08); i++) { const t = r(), ang = 0.6 + t * 1.4, rad = (0.5 + t * 0.7) * R; c.copy(cool).multiplyScalar(0.7 - t * 0.3)
++        push(b, d.x + Math.cos(ang) * rad * 0.9 + gauss(r) * 0.05 * R, d.y + t * 0.5 * R + gauss(r) * 0.05 * R, d.z + Math.sin(ang) * rad * 0.7, c, 0.4 + r() * 1.2, 0.02) }
++      break }
++    case 'globular':
++      for (let i = 0; i < count; i++) {                                                                    // dense, nearly spherical swarm of old stars with red giants and blue stragglers
++        const halo = r() < 0.07, rad = halo ? R * (0.9 + r() * 0.25) : 0.85 * R * Math.pow(r(), 2.1); unit(r, v).multiplyScalar(rad); const t = rad / R
++        c.copy(warm).lerp(new THREE.Color('#fff4e0'), 0.4 * (1 - t)).multiplyScalar(0.55 + 0.4 * (1 - t)); const u = r()
++        if (u < 0.03) c.set('#ff9a5a'); else if (u < 0.05) c.lerp(knot, 0.8)
++        push(b, v.x, v.y, v.z, c, u < 0.03 ? 2.2 : halo ? 0.5 : 0.4 + r() * r() * 1.2, 0.06)
++      } break
++    case 'lattice': {                                                                                      // a computational lattice: a sheet of stars bent by a potential well and interference ripples
++      const n = Math.floor(Math.sqrt(count * 0.95)), half = 1.15 * R
++      for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
++        const x = (i / (n - 1) * 2 - 1) * half, z = (j / (n - 1) * 2 - 1) * half, rad = Math.hypot(x, z); if (rad > half) continue
++        const y = -0.55 * R * Math.exp(-Math.pow(rad / (0.42 * R), 2)) + 0.09 * R * Math.sin(8 * rad / R) * Math.exp(-rad / R) + 0.06 * R * Math.sin(5 * x / R) * Math.cos(5 * z / R)
++        const k = THREE.MathUtils.clamp((y / R + 0.55) / 0.7, 0, 1); c.copy(warm).lerp(base, k).multiplyScalar(0.5 + 0.5 * k + 0.4 * Math.exp(-rad * rad)); const node = (i % 6 === 0 && j % 6 === 0)
++        push(b, x + gauss(r) * 0.01, y, z + gauss(r) * 0.01, node ? c.clone().lerp(knot, 0.5) : c, node ? 2.4 : 0.7 + r() * 0.4, 0.07)
++      } break }
++    case 'polar-ring': {                                                                                   // an S0 disc wrapped by a polar ring orbiting over its poles
++      spiral(b, r, { count: Math.floor(count * 0.62), radius: 0.7 * R, arms: 0, twist: 0, bulge: 0.3, thick: 0.05, base: warm.clone().lerp(base, 0.25), warm, knot, omega: diff })
++      for (let i = 0; i < Math.floor(count * 0.38); i++) {
++        const clump = r() < 0.35 ? Math.floor(r() * 5) * (TAU / 5) + gauss(r) * 0.15 : r() * TAU, rad = R * (0.98 + gauss(r) * 0.045), kn = r() < 0.06
++        c.copy(cool).lerp(base, 0.5); if (kn) c.lerp(knot, 0.7); push(b, Math.cos(clump) * rad, Math.sin(clump) * rad, gauss(r) * 0.05 * R, c, kn ? 1.7 + r() : 0.5 + r() * r() * 1.8, 0.09)
++      } break }
++  }
++  return toGeometry(b)
+ }
+ /** One big soft sprite at the origin: the luminous core of a galaxy or star. */
+ export function glowGeometry(color: string, size: number) {
+-  const c = new THREE.Color(color).lerp(new THREE.Color('#fff2d8'), 0.55)
+-  return sprites(new Float32Array([0, 0, 0]), new Float32Array([c.r, c.g, c.b]), new Float32Array([size]))
+-}
+-/** Faint, far-away smudges that give the universe depth beyond the ten explorable galaxies. */
+-export function deepFieldGeometry(colors: string[], count = 90) {
+-  const r = rng(4242), pos = new Float32Array(count * 3), col = new Float32Array(count * 3), size = new Float32Array(count), c = new THREE.Color()
+-  for (let i = 0; i < count; i++) {
+-    const u = r() * 2 - 1, a = r() * TAU, rho = Math.sqrt(1 - u * u), dist = 70 + r() * 70
+-    pos.set([Math.cos(a) * rho * dist, u * dist * 0.6, Math.sin(a) * rho * dist], i * 3)
+-    c.set(colors[i % colors.length]).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(0.28 + r() * 0.3)
+-    col.set([c.r, c.g, c.b], i * 3); size[i] = 4 + r() * r() * 26
+-  }
+-  return sprites(pos, col, size)
++  const b = newBuf(), c = new THREE.Color(color).lerp(new THREE.Color('#fff2d8'), 0.55); push(b, 0, 0, 0, c, size, 0); return toGeometry(b)
+ }
+-export function DeepField({ colors }: { colors: string[] }) {
+-  const geo = useMemo(() => deepFieldGeometry(colors), [colors]), mat = useSpriteMaterial(0.55)
++export const coreFor = (kind: GalaxyKind, color: string) => glowGeometry(color, CORE_SIZE[kind] || 0.01)
++/** Faint far-away smudges: depth beyond the ten explorable galaxies. */
++export function DeepField({ colors, reduced }: { colors: string[]; reduced: boolean }) {
++  const geo = useMemo(() => {
++    const r = rng(4242), b = newBuf(), c = new THREE.Color()
++    for (let i = 0; i < 90; i++) { const u = r() * 2 - 1, a = r() * TAU, rho = Math.sqrt(1 - u * u), dist = 70 + r() * 70
++      c.set(colors[i % colors.length]).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(0.28 + r() * 0.3); push(b, Math.cos(a) * rho * dist, u * dist * 0.6, Math.sin(a) * rho * dist, c, 4 + r() * r() * 26, 0) }
++    return toGeometry(b)
++  }, [colors]), mat = useSpriteMaterial(0.55, reduced)
+   return <points geometry={geo} material={mat} frustumCulled={false} />
+ }
+ 
+-/* ---------- Planet atmosphere: soft limb glow, strongest at the planet's edge ---------- */
+-export function makeAtmosphere(color: THREE.Color) {
+-  return new THREE.ShaderMaterial({
+-    transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
+-    uniforms: { uColor: { value: color.clone().lerp(new THREE.Color('#9fd8ff'), 0.45) }, uStrength: { value: 0.6 } },
+-    vertexShader: `varying vec3 vN; void main(){ vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+-    fragmentShader: `varying vec3 vN; uniform vec3 uColor; uniform float uStrength;
+-      void main(){ float q = clamp(-vN.z / 0.64, 0.0, 1.0); float i = pow(q, 2.4) * uStrength; gl_FragColor = vec4(uColor * i, i);
+-      #include <colorspace_fragment>
+-      }`,
+-  })
++/* ---------- Selection reticle: a refined segmented ring that always faces the camera ---------- */
++export function Reticle({ radius, color = '#e9f1ff', opacity, spin = true }: { radius: number; color?: string; opacity: number; spin?: boolean }) {
++  const mesh = useRef<THREE.Mesh>(null)
++  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
++    uniforms: { uO: { value: 0 }, uColor: { value: new THREE.Color(color) } },
++    vertexShader: `varying vec2 vXY; void main(){ vXY = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
++    fragmentShader: `varying vec2 vXY; uniform float uO; uniform vec3 uColor;
++      void main(){ float a = atan(vXY.y, vXY.x) / 6.2831853 + 0.5; float seg = step(0.45, fract(a * 72.0)); float tick = step(0.985, fract(a * 4.0)) + step(fract(a * 4.0), 0.015);
++        float al = (0.5 * seg + tick) * uO; gl_FragColor = vec4(uColor * al, al);
++        #include <colorspace_fragment>
++      }` }), [color])
++  useFrame((_, dt) => { mat.uniforms.uO.value += (opacity - mat.uniforms.uO.value) * (1 - Math.exp(-dt * 8)); if (mesh.current) { mesh.current.visible = mat.uniforms.uO.value > 0.01; if (spin) mesh.current.rotation.z += dt * 0.12 } })
++  return <Billboard><mesh ref={mesh}><ringGeometry args={[radius * 0.994, radius, 160]} /><primitive object={mat} attach="material" /></mesh></Billboard>
+ }
+diff --git a/src/three/layout.test.ts b/src/three/layout.test.ts
+index 0f4425a..2e625fb 100644
+--- a/src/three/layout.test.ts
++++ b/src/three/layout.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from 'vitest'
+-import { GALAXY_RADIUS, galaxyPlacement, galaxyShape } from './layout'
++import { GALAXY_KINDS, GALAXY_RADIUS, galaxyKind, galaxyPlacement } from './layout'
+ describe('universe layout', () => {
+-  it('is deterministic', () => { expect(galaxyPlacement(4)).toEqual(galaxyPlacement(4)); expect(galaxyShape(4)).toEqual(galaxyShape(4)) })
++  it('is deterministic', () => { expect(galaxyPlacement(4)).toEqual(galaxyPlacement(4)) })
+   it('never lets two galaxy discs overlap', () => {
+     for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) {
+       const a = galaxyPlacement(i), b = galaxyPlacement(j)
+@@ -9,8 +9,8 @@ describe('universe layout', () => {
+       expect(d, `galaxies ${i} and ${j}`).toBeGreaterThan((a.scale + b.scale) * GALAXY_RADIUS)
+     }
+   })
+-  it('gives galaxies visibly different structure', () => {
+-    const sig = new Set(Array.from({ length: 10 }, (_, i) => { const s = galaxyShape(i); return `${s.arms}|${s.twist.toFixed(2)}|${s.bulge.toFixed(2)}` }))
+-    expect(sig.size).toBeGreaterThanOrEqual(8)
++  it('gives every galaxy its own structure (no repeated model)', () => {
++    expect(new Set(GALAXY_KINDS).size).toBe(10)
++    expect(Array.from({ length: 10 }, (_, i) => galaxyKind(i))).toEqual(GALAXY_KINDS)
+   })
+ })
+diff --git a/src/three/layout.ts b/src/three/layout.ts
+index a4a03f4..1b0986b 100644
+--- a/src/three/layout.ts
++++ b/src/three/layout.ts
+@@ -1,4 +1,4 @@
+-// Pure, deterministic layout and shape parameters for the universe (no three.js import so it is unit-testable).
++// Pure, deterministic layout and structure parameters for the universe (no three.js import so it is unit-testable).
+ export const GALAXY_RADIUS = 2.0
+ export interface Placement { pos: [number, number, number]; scale: number; tilt: number; roll: number; spin: number }
+ export function galaxyPlacement(i: number): Placement {
+@@ -8,8 +8,10 @@ export function galaxyPlacement(i: number): Placement {
+     scale: 0.85 + ((i * 7) % 5) * 0.12, tilt: 0.4 + (i % 4) * 0.35, roll: 0.2 * i, spin: (i % 2 ? -1 : 1) * (0.08 + (i % 5) * 0.035),
+   }
+ }
+-export interface Shape { arms: number; twist: number; thickness: number; bulge: number; count: number }
+-const ARMS = [2, 3, 4, 2, 3, 2, 4, 3, 2, 3]
+-export function galaxyShape(i: number): Shape {
+-  return { arms: ARMS[i % ARMS.length], twist: 1.1 + ((i * 37) % 10) / 10 * 1.5, thickness: 0.05 + ((i * 13) % 5) * 0.02, bulge: 0.18 + ((i * 3) % 4) * 0.05, count: 6000 }
+-}
++/** Ten structurally different astronomical objects, one per galaxy (index = order in data/universe.ts). */
++export type GalaxyKind = 'grand-spiral' | 'barred' | 'elliptical' | 'ring' | 'nebula' | 'lorenz' | 'collision' | 'globular' | 'lattice' | 'polar-ring'
++export const GALAXY_KINDS: GalaxyKind[] = ['barred', 'elliptical', 'grand-spiral', 'ring', 'nebula', 'lorenz', 'collision', 'globular', 'lattice', 'polar-ring']
++export const galaxyKind = (i: number): GalaxyKind => GALAXY_KINDS[i % GALAXY_KINDS.length]
++/** Size (in sprite units) of the luminous core glow per kind; 0 = none. */
++export const CORE_SIZE: Record<GalaxyKind, number> = { 'grand-spiral': 9, barred: 8, elliptical: 15, ring: 5, nebula: 0, lorenz: 3, collision: 6, globular: 13, lattice: 4, 'polar-ring': 7 }
++export const GALAXY_POINTS = { full: 7000, low: 3600 }
+diff --git a/src/three/planets.tsx b/src/three/planets.tsx
+new file mode 100644
+index 0000000..94fba54
+--- /dev/null
++++ b/src/three/planets.tsx
+@@ -0,0 +1,127 @@
++import * as THREE from 'three'
++import { NOISE_GLSL } from './cosmos'
++
++/** Physical identities. Each is a different surface model in the shader, not a recoloured sphere. */
++export type PlanetKind = 'rocky' | 'terran' | 'gas' | 'ice' | 'lava' | 'desert'
++const KIND_ID: Record<PlanetKind, number> = { rocky: 0, terran: 1, gas: 2, ice: 3, lava: 4, desert: 5 }
++const SEQUENCE: PlanetKind[] = ['terran', 'gas', 'rocky', 'ice', 'desert', 'lava', 'gas', 'terran', 'rocky', 'ice', 'desert', 'gas']
++export const kindFor = (galaxyIndex: number, i: number): PlanetKind => SEQUENCE[(i + galaxyIndex * 3) % SEQUENCE.length]
++export const SIZE_FACTOR: Record<PlanetKind, number> = { gas: 1.35, terran: 1.0, rocky: 0.78, ice: 0.9, desert: 0.88, lava: 0.82 }
++
++interface Style { c1: string; c2: string; c3: string; atm: string; atmK: number; bump: number; spin: number; clouds: number }
++const GAS: Style[] = [
++  { c1: '#c9a36b', c2: '#8f6a45', c3: '#ead7b4', atm: '#e8c58f', atmK: 0.45, bump: 0, spin: 0.35, clouds: 0 },
++  { c1: '#7f9cc0', c2: '#46678f', c3: '#d6e4f0', atm: '#a9c8ec', atmK: 0.5, bump: 0, spin: 0.3, clouds: 0 },
++  { c1: '#b9855f', c2: '#6f4a3a', c3: '#e6c9a8', atm: '#e0a77a', atmK: 0.4, bump: 0, spin: 0.4, clouds: 0 },
++]
++const STYLE: Record<Exclude<PlanetKind, 'gas'>, Style> = {
++  rocky: { c1: '#4f4740', c2: '#8a7968', c3: '#c0ad94', atm: '#bba58a', atmK: 0.0, bump: 2.2, spin: 0.12, clouds: 0 },
++  terran: { c1: '#0e3a70', c2: '#3b6a3a', c3: '#8b7b56', atm: '#6aaeff', atmK: 1.0, bump: 0.7, spin: 0.16, clouds: 1 },
++  ice: { c1: '#9cc2db', c2: '#e2eff7', c3: '#6f9cc0', atm: '#bcd9ff', atmK: 0.5, bump: 0.8, spin: 0.14, clouds: 0 },
++  lava: { c1: '#3a2018', c2: '#5c2d22', c3: '#ff6a2a', atm: '#ff7a40', atmK: 0.3, bump: 1.6, spin: 0.1, clouds: 0 },
++  desert: { c1: '#b87a4b', c2: '#7c4a2c', c3: '#dcab78', atm: '#e8a070', atmK: 0.35, bump: 1.2, spin: 0.13, clouds: 0 },
++}
++export const styleFor = (kind: PlanetKind, variant: number): Style => kind === 'gas' ? GAS[variant % GAS.length] : STYLE[kind]
++/** Rings: gas giants usually, ice worlds sometimes, otherwise rare. */
++export const hasRing = (kind: PlanetKind, i: number) => kind === 'gas' ? i % 3 !== 2 : kind === 'ice' ? i % 2 === 0 : i % 7 === 3
++
++const VERT = `varying vec3 vP; varying vec3 vWP; varying vec3 vWN;
++void main(){ vP = normalize(position); vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; vWN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`
++
++const FRAG = `precision highp float;
++varying vec3 vP; varying vec3 vWP; varying vec3 vWN;
++uniform float uKind, uSeed, uTime, uBump, uAtm; uniform vec3 uC1, uC2, uC3, uSun, uAtmC;
++${NOISE_GLSL}
++vec3 bumpN(vec3 N, vec3 P, float hh, float k){
++  vec3 dpx = dFdx(P), dpy = dFdy(P); float dhx = dFdx(hh), dhy = dFdy(hh);
++  vec3 r1 = cross(dpy, N), r2 = cross(N, dpx); float det = dot(dpx, r1);
++  vec3 g = sign(det) * (dhx * r1 + dhy * r2); return normalize(abs(det) * N - k * g);
++}
++void main(){
++  vec3 N = normalize(vWN), V = normalize(cameraPosition - vWP), L = normalize(-vWP);   // the galaxy's sun sits at the world origin
++  vec3 q = vP * 1.0 + uSeed; vec3 albedo; vec3 emis = vec3(0.0); float h = 0.0, spec = 0.0, shin = 40.0;
++  if (uKind < 0.5) {                       // rocky: ridged, cratered highlands
++    h = fbm(q * 3.0); float rg = 1.0 - abs(fbm(q * 7.0 + 3.0) * 2.0 - 1.0); float cr = smoothstep(0.55, 0.62, fbm(q * 11.0));
++    h = h * 0.6 + rg * 0.35 - cr * 0.18; albedo = mix(uC1, uC2, smoothstep(0.3, 0.8, h)); albedo = mix(albedo, uC3, smoothstep(0.72, 0.95, rg) * 0.45); spec = 0.04;
++  } else if (uKind < 1.5) {                // terran: oceans, continents, ice caps
++    h = fbm(q * 2.3); float land = smoothstep(0.5, 0.515, h); float lat = abs(vP.y);
++    vec3 ocean = mix(uC1 * 0.28, uC1, smoothstep(0.2, 0.5, h)); vec3 lc = mix(uC2, uC3, smoothstep(0.52, 0.78, h + (fbm(q * 9.0) - 0.5) * 0.3));
++    lc = mix(lc, lc * 0.6, smoothstep(0.6, 0.0, lat) * 0.0 + 0.0);
++    float ice = smoothstep(0.8, 0.92, lat + (fbm(q * 6.0) - 0.5) * 0.18);
++    albedo = mix(ocean, lc, land); albedo = mix(albedo, vec3(0.9, 0.93, 0.97), ice); spec = (1.0 - land) * (1.0 - ice) * 0.85; shin = 90.0; h = land * h;
++  } else if (uKind < 2.5) {                // gas giant: zonal bands, shear turbulence, one great storm
++    float lat = vP.y; float tur = fbm(vec3(vP.x * 4.0, lat * 11.0, vP.z * 4.0) + uSeed + uTime * 0.02);
++    float band = sin((lat + (tur - 0.5) * 0.16) * 21.0 + uSeed * 3.0) * 0.5 + 0.5; float fine = fbm(vec3(lat * 55.0, tur * 3.0, uSeed));
++    albedo = mix(uC1, uC2, band); albedo = mix(albedo, uC3, fine * 0.5 * smoothstep(0.3, 0.75, tur));
++    float lon = atan(vP.z, vP.x) - (uSeed * 2.0); vec2 d = vec2(sin(lon), lat - 0.28 + sin(uSeed) * 0.1) * vec2(2.6, 7.0); albedo = mix(albedo, uC3 * 1.05, exp(-dot(d, d)) * 0.75);
++    spec = 0.0;
++  } else if (uKind < 3.5) {                // ice: bright crust, fractures, glossy
++    h = fbm(q * 3.0); float cr = pow(1.0 - abs(fbm(q * 5.0 + 2.0) * 2.0 - 1.0), 7.0); albedo = mix(uC1, uC2, smoothstep(0.25, 0.75, h)); albedo = mix(albedo, uC3, cr * 0.7); spec = 0.55; shin = 120.0; h = h * 0.5 - cr * 0.4;
++  } else if (uKind < 4.5) {                // lava: cold basalt crust with glowing fractures (also visible on the night side)
++    h = fbm(q * 3.5); float cr = smoothstep(0.7, 0.93, 1.0 - abs(fbm(q * 4.5 + 1.0) * 2.0 - 1.0)); albedo = mix(uC1, uC2, h);
++    emis = uC3 * cr * (1.2 + 0.4 * sin(uTime * 0.7 + h * 12.0)); h = h - cr * 0.5; spec = 0.05;
++  } else {                                 // desert: wind-stretched dunes and mineral staining
++    float d = fbm(vec3(q.x * 2.0, q.y * 10.0, q.z * 2.0)); albedo = mix(uC1, uC2, d); albedo = mix(albedo, uC3, smoothstep(0.5, 0.8, fbm(q * 4.0)) * 0.7); h = d * 0.6; spec = 0.03;
++  }
++  if (uBump > 0.0) N = bumpN(N, vWP, h, uBump * 0.6);
++  float ndl = dot(N, L); float diff = max(0.0, (ndl + 0.1) / 1.1); diff = diff * diff * (3.0 - 2.0 * diff) * 0.55 + diff * 0.45;
++  float sunPow = clamp(6.0 / (1.0 + length(vWP) * 0.45), 0.7, 1.5);
++  vec3 H = normalize(L + V); float sp = pow(max(dot(N, H), 0.0), shin) * spec * step(0.0, ndl);
++  vec3 col = albedo * uSun * diff * sunPow * 1.55 + uSun * sp * 0.8 + albedo * 0.022 + emis;
++  float fr = pow(1.0 - max(dot(normalize(vWN), V), 0.0), 3.0);                       // atmospheric scattering: blue day-side limb, warm near the terminator
++  float lit = smoothstep(-0.25, 0.5, dot(normalize(vWN), L)); float twi = smoothstep(0.45, 0.0, dot(normalize(vWN), L)) * smoothstep(-0.3, 0.05, dot(normalize(vWN), L));
++  col += mix(uAtmC, vec3(1.0, 0.5, 0.28), twi * 0.6) * fr * lit * uAtm * 1.25;
++  gl_FragColor = vec4(col, 1.0);
++  #include <colorspace_fragment>
++}`
++
++export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, low = false) {
++  const s = styleFor(kind, variant), tint = (hex: string, k = 0.1) => new THREE.Color(hex).lerp(galaxy, kind === 'lava' ? 0 : k)
++  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: low ? { OCT: 3 } : {}, uniforms: {
++    uKind: { value: KIND_ID[kind] }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: s.bump }, uAtm: { value: s.atmK },
++    uC1: { value: tint(s.c1) }, uC2: { value: tint(s.c2) }, uC3: { value: tint(s.c3, kind === 'lava' ? 0 : 0.05) }, uSun: { value: sun.clone() }, uAtmC: { value: new THREE.Color(s.atm) },
++  } })
++}
++
++/** Halo beyond the limb: day-side only, fading to nothing at the outer edge (back-faces of a larger sphere). */
++export function makeHalo(kind: PlanetKind, variant: number, scale: number) {
++  const s = styleFor(kind, variant)
++  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
++    uniforms: { uColor: { value: new THREE.Color(s.atm) }, uK: { value: s.atmK * 0.9 }, uInner: { value: Math.sqrt(1 - 1 / (scale * scale)) } },
++    vertexShader: `varying vec3 vWN; varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; vWN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
++    fragmentShader: `varying vec3 vWN; varying vec3 vWP; uniform vec3 uColor; uniform float uK, uInner;
++      void main(){ vec3 V = normalize(cameraPosition - vWP), L = normalize(-vWP); float q = clamp(-dot(vWN, V) / uInner, 0.0, 1.0);
++        float lit = smoothstep(-0.35, 0.55, dot(vWN, L)); float i = pow(q, 3.0) * lit * uK; gl_FragColor = vec4(uColor * i, i);
++        #include <colorspace_fragment>
++      }` })
++}
++
++/** Cloud deck (terran worlds): lit, drifting, casting a soft shadow tone. */
++export function makeCloudMaterial(seed: number, sun: THREE.Color, low = false) {
++  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: low ? { OCT: 3 } : {}, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() } },
++    vertexShader: VERT, fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vWP; varying vec3 vWN; uniform float uSeed, uTime; uniform vec3 uSun;
++      ${NOISE_GLSL}
++      void main(){ vec3 N = normalize(vWN), L = normalize(-vWP); float c = fbm(vP * 3.3 + uSeed * 1.3 + vec3(uTime * 0.004)); c = smoothstep(0.5, 0.74, c) * (0.65 + 0.35 * fbm(vP * 9.0));
++        float diff = smoothstep(-0.12, 0.5, dot(N, L)); vec3 col = vec3(1.0) * uSun * (diff * 1.45 + 0.02); gl_FragColor = vec4(col, c * 0.88);
++        #include <colorspace_fragment>
++      }` })
++}
++
++/** Ring system: procedural bands and a Cassini-style gap; lit by the sun and darkened inside the planet's shadow. */
++export function makeRingMaterial(color: THREE.Color, seed: number, inner: number, outer: number, planetR: number) {
++  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
++    uniforms: { uColor: { value: color.clone() }, uSeed: { value: seed }, uIn: { value: inner }, uOut: { value: outer }, uR: { value: planetR } },
++    vertexShader: `varying vec2 vXY; varying vec3 vWP; varying vec3 vWN; varying vec3 vCen; void main(){ vXY = position.xy; vCen = modelMatrix[3].xyz; vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; vWN = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0)); gl_Position = projectionMatrix * viewMatrix * w; }`,
++    fragmentShader: `precision highp float; varying vec2 vXY; varying vec3 vWP; varying vec3 vWN; varying vec3 vCen; uniform vec3 uColor; uniform float uSeed, uIn, uOut, uR;
++      ${NOISE_GLSL}
++      void main(){
++        float t = (length(vXY) - uIn) / (uOut - uIn);
++        float bnd = 0.55 + 0.45 * sin(t * 72.0 + sin(t * 23.0 + uSeed) * 2.0); float grain = fbm(vec3(t * 20.0, uSeed, 0.5));
++        float dens = smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.86, t) * (0.3 + 0.7 * grain) * bnd; dens *= 1.0 - 0.92 * smoothstep(0.04, 0.0, abs(t - 0.56) - 0.025);
++        vec3 C = vCen, L = normalize(-C); float tt = dot(C - vWP, L); float shadow = 1.0;
++        if (tt > 0.0) { float d = length(vWP + L * tt - C); shadow = smoothstep(uR * 0.96, uR * 1.08, d); }
++        float lit = 0.3 + 0.7 * abs(dot(normalize(vWN), L));
++        vec3 col = uColor * (0.55 + 0.6 * grain) * lit * (0.12 + 0.88 * shadow); gl_FragColor = vec4(col, dens * 0.82);
++        #include <colorspace_fragment>
++      }` })
++}
+diff --git a/src/three/shared.tsx b/src/three/shared.tsx
+index c568756..0939816 100644
+--- a/src/three/shared.tsx
++++ b/src/three/shared.tsx
+@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, MutableRefObject } from 'react
+ import { useFrame, useThree } from '@react-three/fiber'
+ import * as THREE from 'three'
+ import { heartbeat, HOVER_SCALE } from './heartbeat'
+-import { rng } from '../ml/core'
++import { dof } from './cosmos'
+ 
+ /** Smoothed hover state: scale (with heartbeat), glow opacity and ring opacity. */
+ export function usePulse(hovered: boolean, reduced: boolean) {
+@@ -18,26 +18,18 @@ export function usePulse(hovered: boolean, reduced: boolean) {
+   }, [hovered, reduced])
+ }
+ 
+-/** Procedural banded planet surface (no image downloads). */
+-export function planetTexture(color: THREE.Color, seed: number) {
+-  const c = document.createElement('canvas'); c.width = 256; c.height = 128
+-  const g = c.getContext('2d')!, r = rng(seed * 977 + 13), hsl = { h: 0, s: 0, l: 0 }; color.getHSL(hsl)
+-  g.fillStyle = `hsl(${hsl.h * 360},${55 + r() * 20}%,${28 + r() * 10}%)`; g.fillRect(0, 0, 256, 128)
+-  for (let i = 0; i < 70; i++) {
+-    g.fillStyle = `hsla(${(hsl.h + (r() - 0.5) * 0.12) * 360},${40 + r() * 40}%,${25 + r() * 40}%,${0.1 + r() * 0.25})`
+-    const y = r() * 128, h = 2 + r() * 14
+-    g.beginPath(); g.ellipse(r() * 256, y, 20 + r() * 90, h, 0, 0, Math.PI * 2); g.fill()
+-  }
+-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t
+-}
+-
+-/** Eases the camera toward a selected object (or home), without fighting manual zoom afterwards. */
+-export function CameraRig({ targets, selected, focus, home, intro = false, speed = 3 }: { targets: MutableRefObject<Map<string, THREE.Object3D>>; selected: string | null; focus: number; home: number; intro?: boolean; speed?: number }) {
++/**
++ * Cinematic camera. Eases toward a selected object (or home), pulls back automatically on portrait screens,
++ * drives the depth-of-field focus (everything away from the selected body softens) and widens the lens during a dive.
++ */
++export function CameraRig({ targets, selected, focus, home, intro = false, speed = 3, warp = false }: { targets: MutableRefObject<Map<string, THREE.Object3D>>; selected: string | null; focus: number; home: number; intro?: boolean; speed?: number; warp?: boolean }) {
+   const controls = useThree(s => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null
+-  const camera = useThree(s => s.camera)
++  const camera = useThree(s => s.camera) as THREE.PerspectiveCamera, aspect = useThree(s => s.size.width / s.size.height)
++  const fit = aspect < 1.2 ? Math.min(1.9, 1.2 / aspect) : 1          // portrait / narrow: move back so scenes still fit
+   const back = useRef(intro ? 3.6 : 0)
+   const v = useMemo(() => new THREE.Vector3(), []), d = useMemo(() => new THREE.Vector3(), []), zero = useMemo(() => new THREE.Vector3(), [])
+   useEffect(() => { if (!selected) back.current = 1.8 }, [selected])
++  useEffect(() => () => { dof.amount.value = 0 }, [])
+   useFrame((_, dt) => {
+     if (!controls) return
+     const k = 1 - Math.exp(-dt * speed)
+@@ -45,10 +37,26 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
+       controls.target.lerp(to, k); d.copy(camera.position).sub(controls.target)
+       d.setLength(THREE.MathUtils.lerp(d.length(), dist, k)); camera.position.copy(controls.target).add(d); controls.update()
+     }
+-    if (selected) { const o = targets.current.get(selected); if (o) { o.getWorldPosition(v); move(v, focus) } }
+-    else if (back.current > 0) { back.current -= dt; move(zero, home) }
++    let dofGoal = 0
++    if (selected) { const o = targets.current.get(selected); if (o) { o.getWorldPosition(v); move(v, focus * (warp ? 1 : 1 + (fit - 1) * 0.7)); dof.focus.value = Math.max(0.3, camera.position.distanceTo(controls.target)); dofGoal = warp ? 1 : 0.8 } }
++    else if (back.current > 0) { back.current -= dt; move(zero, home * fit) }
++    dof.amount.value += (dofGoal - dof.amount.value) * (1 - Math.exp(-dt * 4))
++    const fov = warp ? 76 : 50; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 2.5)); camera.updateProjectionMatrix() }
+   })
+   return null
+ }
+ 
++/** Debug probe (only active when localStorage 'nl-debug' is set): lets automated tests find an object's screen position. */
++export function DebugProbe({ targets }: { targets: MutableRefObject<Map<string, THREE.Object3D>> }) {
++  const { camera, size } = useThree()
++  useEffect(() => {
++    if (!localStorage.getItem('nl-debug')) return
++    ;(window as unknown as Record<string, unknown>).__probe = (id: string) => {
++      const o = targets.current.get(id); if (!o) return null
++      const p = o.getWorldPosition(new THREE.Vector3()).project(camera); return { x: (p.x * 0.5 + 0.5) * size.width, y: (-p.y * 0.5 + 0.5) * size.height }
++    }
++  }, [camera, size, targets])
++  return null
++}
++
+ export { announce } from './light'
+-- 
+2.43.0
+

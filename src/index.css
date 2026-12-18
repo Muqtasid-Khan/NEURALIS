@@ -25,3 +25,15 @@ html.nc, html.nc *:not(input):not(textarea):not(select):not([contenteditable]){c
 .hud-btn{padding:.3rem .7rem;border-radius:6px;background:rgba(3,8,15,.55);border:1px solid rgba(160,185,210,.22);color:var(--text);letter-spacing:.05em}
 .hud-btn:hover{background:rgba(255,255,255,.1)}
 .info-fade{padding:1rem 1.25rem 0 0;background:radial-gradient(120% 140% at 0% 100%,rgba(2,6,13,.78),rgba(2,6,13,0) 70%)}
+.scene-label{white-space:nowrap;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:#E9EEF5;opacity:.5;font-weight:400;text-shadow:0 0 8px #000,0 0 2px #000;transition:opacity .3s,font-size .3s}
+.scene-label[data-active="true"]{opacity:1;font-size:13px;font-weight:600}
+@media (max-width:640px){.scene-label{font-size:9.5px;letter-spacing:.1em}.scene-label[data-active="true"]{font-size:11.5px}}
+.enter-btn{display:inline-flex;align-items:center;justify-content:center;gap:.9rem;min-height:44px;width:100%;padding:.55rem 1rem;border:1px solid;border-radius:6px;color:#F5F3EC;letter-spacing:.04em;font-size:.9rem;background:rgba(255,255,255,.04)}
+.enter-btn:hover,.enter-btn:focus-visible{background:rgba(255,255,255,.12)}
+.kbd{display:none;font-family:'IBM Plex Mono',monospace;font-size:.68rem;opacity:.6;letter-spacing:.08em}
+@media (min-width:640px){.enter-btn{width:auto}.kbd{display:inline}}
+.info-fade{padding:1.2rem 1rem 0;background:linear-gradient(to top,rgba(2,6,13,.92),rgba(2,6,13,.6) 70%,rgba(2,6,13,0))}
+@media (min-width:640px){.info-fade{padding:1rem 1.25rem 0 0;background:radial-gradient(120% 140% at 0% 100%,rgba(2,6,13,.78),rgba(2,6,13,0) 70%)}}
+/* cinematic finishing: vignette and fine film grain over the stage */
+.stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5) 100%)}
+.stage canvas{touch-action:none}

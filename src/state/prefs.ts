@@ -12,5 +12,5 @@ export function hasWebGL() { try { const c = document.createElement('canvas'); r
 /** Heuristic for modest hardware: fewer particles and a capped pixel ratio keep the scene smooth on student laptops. */
 export function isLowPower() {
   const n = navigator as Navigator & { deviceMemory?: number }
-  return (n.hardwareConcurrency ?? 8) <= 4 || (n.deviceMemory ?? 8) <= 4
+  return (n.hardwareConcurrency ?? 8) <= 4 || (n.deviceMemory ?? 8) <= 4 || matchMedia('(pointer: coarse)').matches
 }
