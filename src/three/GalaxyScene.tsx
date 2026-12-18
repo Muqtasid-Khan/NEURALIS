@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState, MutableRefObject } from 'react'
+import { useCallback, useMemo, useRef, useState, MutableRefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Stars, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
 import { CameraRig, DebugProbe, announce, usePulse } from './shared'
+import { Stability } from './stability'
 import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, galaxyGeometry, glowGeometry, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind } from './layout'
 import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
@@ -19,6 +20,7 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
   const cloud = useMemo(() => kind === 'terran' ? makeCloudMaterial(seed, sun, lowPower) : null, [kind, seed, sun, lowPower])
   const ringed = hasRing(kind, index), ring = useMemo(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
   const tilt = 0.12 + orbit.hue * 0.55, seg = lowPower ? 32 : 64
+  const register = useCallback((g: THREE.Group | null) => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }, [planet.id, targets])   // stable identity: an inline ref would unregister and re-register the target on every render
   useFrame(({ clock }, dt) => {
     rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))          // orbits ease to a near stop under the cursor
     if (!reduced) ang.current += orbit.speed * Math.min(dt, 0.05) * rate.current
@@ -31,7 +33,7 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
   return (
     <group rotation={[orbit.incl, orbit.node, 0]}>
       <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.radius - 0.008, orbit.radius + 0.008, 192]} /><meshBasicMaterial color={galaxyColor} transparent opacity={selected ? 0.4 : 0.1} side={THREE.DoubleSide} depthWrite={false} /></mesh>
-      <group ref={g => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }}>
+      <group ref={register}>
         <group ref={body}
           onPointerOver={e => { e.stopPropagation(); setHovered(true); onHover(planet.id); announce('planet') }}
           onPointerOut={() => { setHovered(false); onHover(null); announce('none') }}
@@ -87,7 +89,7 @@ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover
       {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
-      <DebugProbe targets={targets} />
+      <Stability maxDpr={lowPower ? 1.25 : 1.75} /><DebugProbe targets={targets} />
     </Canvas>
   )
 }

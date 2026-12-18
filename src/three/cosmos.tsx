@@ -48,14 +48,14 @@ void main(){
   float a = uTime * aOmega, c = cos(a), s = sin(a);
   vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
   vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
-  float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.7;
+  float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
   gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, 170.0);
   vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
 }`
 const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
 void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = pow(1.0 - d, 2.2);
-  gl_FragColor = vec4(vC * 1.7, a * uOpacity / (1.0 + vBlur * vBlur * 1.6));
+  gl_FragColor = vec4(vC * 1.7, a * uOpacity / (1.0 + vBlur * vBlur * 0.7));
   #include <colorspace_fragment>
 }`
 export function useSpriteMaterial(opacity = 0.9, reduced = false) {
