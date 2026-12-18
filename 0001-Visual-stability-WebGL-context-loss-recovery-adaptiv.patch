@@ -1,0 +1,220 @@
+From b28ce40b1d4e900cc03081a8456ba5ac820b447b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 15:34:19 +0000
+Subject: [PATCH] Visual stability: WebGL context-loss recovery, adaptive pixel
+ ratio, gentler depth-of-field, stable target refs
+
+- Stability component in every Canvas: intercepts webglcontextlost/restored, reports to SceneHost
+- SceneHost shows a restore message and remounts the canvas if no restore within 3.5 s
+- Frame-time governor lowers/raises devicePixelRatio (keeps value when R3F re-applies the dpr prop)
+- DoF no longer collapses sprite alpha (divisor 1+0.7b^2 instead of 1+1.6b^2, blur 0.5 instead of 0.7)
+- DoF globals reset on scene mount as well as unmount
+- Stable ref callbacks for orbit/portal target registration
+---
+ src/components/SceneHost.tsx | 16 ++++++++++++----
+ src/three/GalaxyScene.tsx    |  8 +++++---
+ src/three/UniverseScene.tsx  |  8 +++++---
+ src/three/cosmos.tsx         |  4 ++--
+ src/three/light.tsx          |  4 ++++
+ src/three/shared.tsx         |  2 +-
+ src/three/stability.tsx      | 36 ++++++++++++++++++++++++++++++++++++
+ 7 files changed, 65 insertions(+), 13 deletions(-)
+ create mode 100644 src/three/stability.tsx
+
+diff --git a/src/components/SceneHost.tsx b/src/components/SceneHost.tsx
+index 0b3a25a..5a9327d 100644
+--- a/src/components/SceneHost.tsx
++++ b/src/components/SceneHost.tsx
+@@ -1,11 +1,19 @@
+-import { ReactNode, Suspense } from 'react'
++import { ReactNode, Suspense, useEffect, useState } from 'react'
+ import { hasWebGL } from '../state/prefs'
+-import { SceneBoundary } from '../three/light'
+-// Full-stage lazy 3D scene with loading and error fallbacks. Pages decide what to render when WebGL is missing (see hasWebGL).
++import { GL_EVENT, GlState, SceneBoundary } from '../three/light'
++// Full-stage lazy 3D scene with loading, error and graphics-recovery fallbacks. Pages decide what to render when WebGL is missing (see hasWebGL).
+ export default function SceneHost({ children }: { children: ReactNode }) {
++  const [lost, setLost] = useState(false), [epoch, setEpoch] = useState(0)
++  useEffect(() => {
++    const on = (e: Event) => setLost((e as CustomEvent<GlState>).detail === 'lost')
++    window.addEventListener(GL_EVENT, on); return () => window.removeEventListener(GL_EVENT, on)
++  }, [])
++  // If the browser does not hand the context back within a few seconds, rebuild the canvas from scratch.
++  useEffect(() => { if (!lost) return; const t = setTimeout(() => { setLost(false); setEpoch(n => n + 1) }, 3500); return () => clearTimeout(t) }, [lost])
+   const note = (t: string) => <div className="absolute inset-0 grid place-items-center text-sm p-6 text-center hud-text" style={{ color: 'var(--muted)' }}>{t}</div>
+   if (!hasWebGL()) return note('3D view unavailable on this device.')
+   return <SceneBoundary fallback={note('The 3D view failed to load. Use the index (top right) to navigate.')}>
+-    <div className="absolute inset-0"><Suspense fallback={<div className="absolute inset-0 grid place-items-center text-xs tracking-[.3em] uppercase hud-text" style={{ color: 'var(--muted)' }}>Entering the universe…</div>}>{children}</Suspense></div>
++    <div className="absolute inset-0" key={epoch}><Suspense fallback={<div className="absolute inset-0 grid place-items-center text-xs tracking-[.3em] uppercase hud-text" style={{ color: 'var(--muted)' }}>Entering the universe…</div>}>{children}</Suspense></div>
++    {lost && <div className="absolute inset-0 z-20 grid place-items-center text-xs tracking-[.25em] uppercase hud-text pointer-events-none" style={{ color: 'var(--muted)' }} role="status">Graphics interrupted · restoring the view…</div>}
+   </SceneBoundary>
+ }
+diff --git a/src/three/GalaxyScene.tsx b/src/three/GalaxyScene.tsx
+index 5cfd965..eb6628e 100644
+--- a/src/three/GalaxyScene.tsx
++++ b/src/three/GalaxyScene.tsx
+@@ -1,9 +1,10 @@
+-import { useMemo, useRef, useState, MutableRefObject } from 'react'
++import { useCallback, useMemo, useRef, useState, MutableRefObject } from 'react'
+ import { Canvas, useFrame } from '@react-three/fiber'
+ import { OrbitControls, Stars, Html } from '@react-three/drei'
+ import * as THREE from 'three'
+ import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
+ import { CameraRig, DebugProbe, announce, usePulse } from './shared'
++import { Stability } from './stability'
+ import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, galaxyGeometry, glowGeometry, useSpriteMaterial } from './cosmos'
+ import { GALAXY_POINTS, galaxyKind } from './layout'
+ import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
+@@ -19,6 +20,7 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected,
+   const cloud = useMemo(() => kind === 'terran' ? makeCloudMaterial(seed, sun, lowPower) : null, [kind, seed, sun, lowPower])
+   const ringed = hasRing(kind, index), ring = useMemo(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
+   const tilt = 0.12 + orbit.hue * 0.55, seg = lowPower ? 32 : 64
++  const register = useCallback((g: THREE.Group | null) => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }, [planet.id, targets])   // stable identity: an inline ref would unregister and re-register the target on every render
+   useFrame(({ clock }, dt) => {
+     rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))          // orbits ease to a near stop under the cursor
+     if (!reduced) ang.current += orbit.speed * Math.min(dt, 0.05) * rate.current
+@@ -31,7 +33,7 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected,
+   return (
+     <group rotation={[orbit.incl, orbit.node, 0]}>
+       <mesh rotation-x={Math.PI / 2}><ringGeometry args={[orbit.radius - 0.008, orbit.radius + 0.008, 192]} /><meshBasicMaterial color={galaxyColor} transparent opacity={selected ? 0.4 : 0.1} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+-      <group ref={g => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }}>
++      <group ref={register}>
+         <group ref={body}
+           onPointerOver={e => { e.stopPropagation(); setHovered(true); onHover(planet.id); announce('planet') }}
+           onPointerOut={() => { setHovered(false); onHover(null); announce('none') }}
+@@ -87,7 +89,7 @@ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover
+       {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
+       <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+-      <DebugProbe targets={targets} />
++      <Stability maxDpr={lowPower ? 1.25 : 1.75} /><DebugProbe targets={targets} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/UniverseScene.tsx b/src/three/UniverseScene.tsx
+index b6c0604..fdcc8c9 100644
+--- a/src/three/UniverseScene.tsx
++++ b/src/three/UniverseScene.tsx
+@@ -1,9 +1,10 @@
+-import { useMemo, useRef, useState, MutableRefObject } from 'react'
++import { useCallback, useMemo, useRef, useState, MutableRefObject } from 'react'
+ import { Canvas, useFrame } from '@react-three/fiber'
+ import { OrbitControls, Stars, Html } from '@react-three/drei'
+ import * as THREE from 'three'
+ import { GALAXIES, Galaxy } from '../data/universe'
+ import { CameraRig, DebugProbe, announce, usePulse } from './shared'
++import { Stability } from './stability'
+ import { DeepField, Nebula, Reticle, coreFor, galaxyGeometry, useSpriteMaterial } from './cosmos'
+ import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
+ 
+@@ -20,8 +21,9 @@ function Portal({ galaxy, index, selected, reduced, lowPower, onSelect, onEnter,
+   const over = (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHovered(true); onHover(galaxy.id); announce('planet') }
+   const out = () => { setHovered(false); onHover(null); announce('none') }
+   const active = hovered || selected
++  const register = useCallback((g: THREE.Group | null) => { if (g) targets.current.set(galaxy.id, g); else targets.current.delete(galaxy.id) }, [galaxy.id, targets])
+   return (
+-    <group position={pl.pos} scale={pl.scale} ref={g => { if (g) targets.current.set(galaxy.id, g); else targets.current.delete(galaxy.id) }}>
++    <group position={pl.pos} scale={pl.scale} ref={register}>
+       <group ref={body} onPointerOver={over} onPointerOut={out} onClick={e => { e.stopPropagation(); onSelect(galaxy.id) }} onDoubleClick={e => { e.stopPropagation(); onEnter(galaxy.id) }}>
+         <group rotation={[pl.tilt, 0, pl.roll]}>
+           <points geometry={geo} material={mat} frustumCulled={false} />
+@@ -49,7 +51,7 @@ export default function UniverseScene({ selected, onSelect, onHover, onEnter, re
+       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
+       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+-      <DebugProbe targets={targets} />
++      <Stability maxDpr={lowPower ? 1.25 : 1.75} /><DebugProbe targets={targets} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/cosmos.tsx b/src/three/cosmos.tsx
+index a2f60ca..9199676 100644
+--- a/src/three/cosmos.tsx
++++ b/src/three/cosmos.tsx
+@@ -48,14 +48,14 @@ void main(){
+   float a = uTime * aOmega, c = cos(a), s = sin(a);
+   vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
+   vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
+-  float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.7;
++  float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
+   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
+   gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, 170.0);
+   vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
+ }`
+ const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
+ void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = pow(1.0 - d, 2.2);
+-  gl_FragColor = vec4(vC * 1.7, a * uOpacity / (1.0 + vBlur * vBlur * 1.6));
++  gl_FragColor = vec4(vC * 1.7, a * uOpacity / (1.0 + vBlur * vBlur * 0.7));
+   #include <colorspace_fragment>
+ }`
+ export function useSpriteMaterial(opacity = 0.9, reduced = false) {
+diff --git a/src/three/light.tsx b/src/three/light.tsx
+index 0657b49..d64e9db 100644
+--- a/src/three/light.tsx
++++ b/src/three/light.tsx
+@@ -6,3 +6,7 @@ export class SceneBoundary extends Component<{ fallback: ReactNode; children: Re
+   render() { return this.state.failed ? this.props.fallback : this.props.children }
+ }
+ export const announce = (kind: 'planet' | 'none') => window.dispatchEvent(new CustomEvent('neuralis:cursor', { detail: kind }))
++
++/** WebGL health events: Stability (inside the Canvas) reports them, SceneHost (outside) reacts. */
++export type GlState = 'lost' | 'restored'
++export const GL_EVENT = 'neuralis:gl'
+diff --git a/src/three/shared.tsx b/src/three/shared.tsx
+index 0939816..fe4d140 100644
+--- a/src/three/shared.tsx
++++ b/src/three/shared.tsx
+@@ -29,7 +29,7 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
+   const back = useRef(intro ? 3.6 : 0)
+   const v = useMemo(() => new THREE.Vector3(), []), d = useMemo(() => new THREE.Vector3(), []), zero = useMemo(() => new THREE.Vector3(), [])
+   useEffect(() => { if (!selected) back.current = 1.8 }, [selected])
+-  useEffect(() => () => { dof.amount.value = 0 }, [])
++  useEffect(() => { dof.amount.value = 0; dof.focus.value = 10; return () => { dof.amount.value = 0; dof.focus.value = 10 } }, [])
+   useFrame((_, dt) => {
+     if (!controls) return
+     const k = 1 - Math.exp(-dt * speed)
+diff --git a/src/three/stability.tsx b/src/three/stability.tsx
+new file mode 100644
+index 0000000..cbac0a3
+--- /dev/null
++++ b/src/three/stability.tsx
+@@ -0,0 +1,36 @@
++import { useEffect, useRef } from 'react'
++import { useFrame, useThree } from '@react-three/fiber'
++import { GL_EVENT, GlState } from './light'
++
++/**
++ * Keeps the renderer alive and the frame rate steady (mounted once inside every Canvas).
++ * 1. WebGL context loss is intercepted (preventDefault, so the browser may restore it) and reported to SceneHost,
++ *    which shows an explanation instead of a silent blank stage and remounts the canvas if no restore arrives.
++ *    After a loss the pixel ratio is cut, because a GPU reset is usually the result of overload.
++ * 2. A small frame-time governor lowers the pixel ratio when the scene runs below ~30 fps and raises it again
++ *    after sustained headroom, so heavy shaders degrade resolution gracefully instead of stalling the GPU.
++ */
++export function Stability({ maxDpr, minDpr = 0.6 }: { maxDpr: number; minDpr?: number }) {
++  const gl = useThree(s => s.gl), get = useThree(s => s.get), setDpr = useThree(s => s.setDpr), invalidate = useThree(s => s.invalidate)
++  const dpr = useRef(Math.min(window.devicePixelRatio || 1, maxDpr)), win = useRef({ t: 0, n: 0, calm: 0 })
++  const apply = (v: number) => { dpr.current = Math.max(minDpr, Math.min(maxDpr, v)); setDpr(dpr.current) }
++  useEffect(() => {
++    const el = gl.domElement, send = (d: GlState) => window.dispatchEvent(new CustomEvent(GL_EVENT, { detail: d }))
++    const lost = (e: Event) => { e.preventDefault(); send('lost') }
++    const restored = () => { apply(dpr.current * 0.75); send('restored'); invalidate() }
++    el.addEventListener('webglcontextlost', lost, false); el.addEventListener('webglcontextrestored', restored, false)
++    return () => { el.removeEventListener('webglcontextlost', lost); el.removeEventListener('webglcontextrestored', restored) }
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [gl, invalidate])
++  useFrame((_, dt) => {
++    if (Math.abs(get().viewport.dpr - dpr.current) > 0.01) setDpr(dpr.current)   // R3F re-applies the Canvas dpr prop whenever the parent re-renders; keep the governed value
++    if (document.hidden) { win.current = { t: 0, n: 0, calm: 0 }; return }
++    const w = win.current; w.t += Math.min(dt, 0.5); w.n++
++    if (w.t < 1) return
++    const avg = w.t / w.n; w.t = 0; w.n = 0
++    if (avg > 1 / 30) { w.calm = 0; if (dpr.current > minDpr) apply(dpr.current * 0.85) }
++    else if (avg < 1 / 50 && dpr.current < maxDpr) { if (++w.calm >= 5) { w.calm = 0; apply(dpr.current * 1.1) } }
++    else w.calm = 0
++  })
++  return null
++}
+-- 
+2.43.0
+

@@ -6,3 +6,7 @@ export class SceneBoundary extends Component<{ fallback: ReactNode; children: Re
   render() { return this.state.failed ? this.props.fallback : this.props.children }
 }
 export const announce = (kind: 'planet' | 'none') => window.dispatchEvent(new CustomEvent('neuralis:cursor', { detail: kind }))
+
+/** WebGL health events: Stability (inside the Canvas) reports them, SceneHost (outside) reacts. */
+export type GlState = 'lost' | 'restored'
+export const GL_EVENT = 'neuralis:gl'

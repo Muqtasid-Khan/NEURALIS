@@ -1,9 +1,10 @@
-import { useMemo, useRef, useState, MutableRefObject } from 'react'
+import { useCallback, useMemo, useRef, useState, MutableRefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Stars, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { GALAXIES, Galaxy } from '../data/universe'
 import { CameraRig, DebugProbe, announce, usePulse } from './shared'
+import { Stability } from './stability'
 import { DeepField, Nebula, Reticle, coreFor, galaxyGeometry, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
 
@@ -20,8 +21,9 @@ function Portal({ galaxy, index, selected, reduced, lowPower, onSelect, onEnter,
   const over = (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHovered(true); onHover(galaxy.id); announce('planet') }
   const out = () => { setHovered(false); onHover(null); announce('none') }
   const active = hovered || selected
+  const register = useCallback((g: THREE.Group | null) => { if (g) targets.current.set(galaxy.id, g); else targets.current.delete(galaxy.id) }, [galaxy.id, targets])
   return (
-    <group position={pl.pos} scale={pl.scale} ref={g => { if (g) targets.current.set(galaxy.id, g); else targets.current.delete(galaxy.id) }}>
+    <group position={pl.pos} scale={pl.scale} ref={register}>
       <group ref={body} onPointerOver={over} onPointerOut={out} onClick={e => { e.stopPropagation(); onSelect(galaxy.id) }} onDoubleClick={e => { e.stopPropagation(); onEnter(galaxy.id) }}>
         <group rotation={[pl.tilt, 0, pl.roll]}>
           <points geometry={geo} material={mat} frustumCulled={false} />
@@ -49,7 +51,7 @@ export default function UniverseScene({ selected, onSelect, onHover, onEnter, re
       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
-      <DebugProbe targets={targets} />
+      <Stability maxDpr={lowPower ? 1.25 : 1.75} /><DebugProbe targets={targets} />
     </Canvas>
   )
 }

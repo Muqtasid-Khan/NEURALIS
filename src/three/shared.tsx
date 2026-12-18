@@ -29,7 +29,7 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
   const back = useRef(intro ? 3.6 : 0)
   const v = useMemo(() => new THREE.Vector3(), []), d = useMemo(() => new THREE.Vector3(), []), zero = useMemo(() => new THREE.Vector3(), [])
   useEffect(() => { if (!selected) back.current = 1.8 }, [selected])
-  useEffect(() => () => { dof.amount.value = 0 }, [])
+  useEffect(() => { dof.amount.value = 0; dof.focus.value = 10; return () => { dof.amount.value = 0; dof.focus.value = 10 } }, [])
   useFrame((_, dt) => {
     if (!controls) return
     const k = 1 - Math.exp(-dt * speed)
