@@ -14,6 +14,6 @@ export default function SceneHost({ children }: { children: ReactNode }) {
   if (!hasWebGL()) return note('3D view unavailable on this device.')
   return <SceneBoundary fallback={note('The 3D view failed to load. Use the index (top right) to navigate.')}>
     <div className="absolute inset-0" key={epoch}><Suspense fallback={<div className="absolute inset-0 grid place-items-center text-xs tracking-[.3em] uppercase hud-text" style={{ color: 'var(--muted)' }}>Entering the universe…</div>}>{children}</Suspense></div>
-    {lost && <div className="absolute inset-0 z-20 grid place-items-center text-xs tracking-[.25em] uppercase hud-text pointer-events-none" style={{ color: 'var(--muted)' }} role="status">Graphics interrupted · restoring the view…</div>}
+    {lost && <div className="absolute inset-0 z-20 grid place-items-center text-xs tracking-[.25em] uppercase hud-text pointer-events-none" style={{ color: 'var(--muted)' }} role="status">Graphics interrupted · switching to a lighter mode…</div>}
   </SceneBoundary>
 }
