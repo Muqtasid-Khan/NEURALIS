@@ -47,7 +47,7 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
           <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
           <Reticle radius={size * 2.1 + (ring ? size * 0.7 : 0)} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
           <Html center position={[0, size * 2.2 + (ring ? size * 0.9 : 0), 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-            <span className="scene-label" data-active={active}>{planet.title}</span>
+            {active && <span className="scene-label" data-active>{planet.title}</span>}
           </Html>
         </group>
       </group>
@@ -63,12 +63,12 @@ function Star({ color, reduced }: { color: THREE.Color; reduced: boolean }) {
       void main(){ float g = fbm(vP * 6.0 + uTime * 0.05); vec3 col = mix(uD, uC, smoothstep(0.3, 0.8, g)) * (1.1 + 0.5 * g); gl_FragColor = vec4(col, 1.0);
       #include <colorspace_fragment>
       }` }), [color])
-  const glow = useMemo(() => glowGeometry('#' + color.getHexString(), 24), [color]), sprite = useSpriteMaterial(0.8, reduced)
+  const glow = useMemo(() => glowGeometry('#' + color.getHexString(), 15), [color]), sprite = useSpriteMaterial(0.8, reduced)
   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
   return <group><mesh><sphereGeometry args={[0.6, 48, 32]} /><primitive object={mat} attach="material" /></mesh><points geometry={glow} material={sprite} frustumCulled={false} /></group>
 }
 function HostGalaxy({ galaxy, index, lowPower, reduced }: { galaxy: Galaxy; index: number; lowPower: boolean; reduced: boolean }) {
-  const kind = galaxyKind(index), geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? GALAXY_POINTS.low : 9000), [kind, galaxy.color, index, lowPower])
+  const kind = galaxyKind(index), geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? 2200 : 3800), [kind, galaxy.color, index, lowPower])
   const core = useMemo(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.5, reduced), coreMat = useSpriteMaterial(0.35, reduced)
   return <group position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9}><points geometry={geo} material={mat} frustumCulled={false} /><points geometry={core} material={coreMat} frustumCulled={false} /></group>
 }
@@ -80,8 +80,8 @@ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover
   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
   return (
-    <Canvas dpr={[1, lowPower ? 1.25 : 1.75]} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
-      gl={{ antialias: !lowPower, powerPreference: 'high-performance' }} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
+    <Canvas dpr={[1, lowPower ? 1 : 1.25]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
       <Nebula a={galaxy.color} b={second} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} />
       <Stars radius={90} depth={50} count={reduced || lowPower ? 1500 : 3500} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
       <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} lowPower={lowPower} reduced={reduced} />
@@ -89,7 +89,7 @@ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover
       {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
-      <Stability maxDpr={lowPower ? 1.25 : 1.75} /><DebugProbe targets={targets} />
+      <Stability maxDpr={lowPower ? 1 : 1.25} /><DebugProbe targets={targets} />
     </Canvas>
   )
 }

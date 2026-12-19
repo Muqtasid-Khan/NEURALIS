@@ -43,15 +43,15 @@ export interface UniverseSceneProps { selected: string | null; onSelect: (id: st
 export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, lowPower }: UniverseSceneProps) {
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
   return (
-    <Canvas dpr={[1, lowPower ? 1.25 : 1.75]} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
-      gl={{ antialias: !lowPower, powerPreference: 'high-performance' }} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
+    <Canvas dpr={[1, lowPower ? 1 : 1.25]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
       <Nebula a="#1b3d7a" b="#5a2a6e" seed={3.7} amount={0.22} reduced={reduced} />
       <Stars radius={110} depth={60} count={reduced || lowPower ? 1800 : 5000} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
       <DeepField colors={colors} reduced={reduced} />
       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
-      <Stability maxDpr={lowPower ? 1.25 : 1.75} /><DebugProbe targets={targets} />
+      <Stability maxDpr={lowPower ? 1 : 1.25} /><DebugProbe targets={targets} />
     </Canvas>
   )
 }

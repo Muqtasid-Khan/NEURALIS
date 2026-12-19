@@ -41,11 +41,11 @@ void main(){
   vec3 N = normalize(vWN), V = normalize(cameraPosition - vWP), L = normalize(-vWP);   // the galaxy's sun sits at the world origin
   vec3 q = vP * 1.0 + uSeed; vec3 albedo; vec3 emis = vec3(0.0); float h = 0.0, spec = 0.0, shin = 40.0;
   if (uKind < 0.5) {                       // rocky: ridged, cratered highlands
-    h = fbm(q * 3.0); float rg = 1.0 - abs(fbm(q * 7.0 + 3.0) * 2.0 - 1.0); float cr = smoothstep(0.55, 0.62, fbm(q * 11.0));
-    h = h * 0.6 + rg * 0.35 - cr * 0.18; albedo = mix(uC1, uC2, smoothstep(0.3, 0.8, h)); albedo = mix(albedo, uC3, smoothstep(0.72, 0.95, rg) * 0.45); spec = 0.04;
+    h = fbm(q * 2.2); float rg = 1.0 - abs(fbm(q * 4.5 + 3.0) * 2.0 - 1.0); float cr = smoothstep(0.58, 0.64, fbm(q * 6.5));
+    h = h * 0.65 + rg * 0.3 - cr * 0.12; albedo = mix(uC1, uC2, smoothstep(0.3, 0.8, h)); albedo = mix(albedo, uC3, smoothstep(0.72, 0.95, rg) * 0.45); spec = 0.04;
   } else if (uKind < 1.5) {                // terran: oceans, continents, ice caps
     h = fbm(q * 2.3); float land = smoothstep(0.5, 0.515, h); float lat = abs(vP.y);
-    vec3 ocean = mix(uC1 * 0.28, uC1, smoothstep(0.2, 0.5, h)); vec3 lc = mix(uC2, uC3, smoothstep(0.52, 0.78, h + (fbm(q * 9.0) - 0.5) * 0.3));
+    vec3 ocean = mix(uC1 * 0.28, uC1, smoothstep(0.2, 0.5, h)); vec3 lc = mix(uC2, uC3, smoothstep(0.52, 0.78, h + (fbm(q * 5.5) - 0.5) * 0.3));
     lc = mix(lc, lc * 0.6, smoothstep(0.6, 0.0, lat) * 0.0 + 0.0);
     float ice = smoothstep(0.8, 0.92, lat + (fbm(q * 6.0) - 0.5) * 0.18);
     albedo = mix(ocean, lc, land); albedo = mix(albedo, vec3(0.9, 0.93, 0.97), ice); spec = (1.0 - land) * (1.0 - ice) * 0.85; shin = 90.0; h = land * h;
@@ -56,28 +56,29 @@ void main(){
     float lon = atan(vP.z, vP.x) - (uSeed * 2.0); vec2 d = vec2(sin(lon), lat - 0.28 + sin(uSeed) * 0.1) * vec2(2.6, 7.0); albedo = mix(albedo, uC3 * 1.05, exp(-dot(d, d)) * 0.75);
     spec = 0.0;
   } else if (uKind < 3.5) {                // ice: bright crust, fractures, glossy
-    h = fbm(q * 3.0); float cr = pow(1.0 - abs(fbm(q * 5.0 + 2.0) * 2.0 - 1.0), 7.0); albedo = mix(uC1, uC2, smoothstep(0.25, 0.75, h)); albedo = mix(albedo, uC3, cr * 0.7); spec = 0.55; shin = 120.0; h = h * 0.5 - cr * 0.4;
+    h = fbm(q * 2.2); float cr = pow(1.0 - abs(fbm(q * 3.2 + 2.0) * 2.0 - 1.0), 8.0); albedo = mix(uC1, uC2, smoothstep(0.25, 0.75, h)); albedo = mix(albedo, uC3, cr * 0.55); spec = 0.55; shin = 120.0; h = h * 0.5 - cr * 0.4;
   } else if (uKind < 4.5) {                // lava: cold basalt crust with glowing fractures (also visible on the night side)
-    h = fbm(q * 3.5); float cr = smoothstep(0.7, 0.93, 1.0 - abs(fbm(q * 4.5 + 1.0) * 2.0 - 1.0)); albedo = mix(uC1, uC2, h);
+    h = fbm(q * 2.4); float cr = smoothstep(0.7, 0.93, 1.0 - abs(fbm(q * 3.4 + 1.0) * 2.0 - 1.0)); albedo = mix(uC1, uC2, h);
     emis = uC3 * cr * (1.2 + 0.4 * sin(uTime * 0.7 + h * 12.0)); h = h - cr * 0.5; spec = 0.05;
   } else {                                 // desert: wind-stretched dunes and mineral staining
-    float d = fbm(vec3(q.x * 2.0, q.y * 10.0, q.z * 2.0)); albedo = mix(uC1, uC2, d); albedo = mix(albedo, uC3, smoothstep(0.5, 0.8, fbm(q * 4.0)) * 0.7); h = d * 0.6; spec = 0.03;
+    float d = fbm(vec3(q.x * 2.0, q.y * 10.0, q.z * 2.0)); albedo = mix(uC1, uC2, d); albedo = mix(albedo, uC3, smoothstep(0.5, 0.8, fbm(q * 3.0)) * 0.7); h = d * 0.6; spec = 0.03;
   }
-  if (uBump > 0.0) N = bumpN(N, vWP, h, uBump * 0.6);
+  if (uBump > 0.0) N = bumpN(N, vWP, h, uBump * 0.1);
   float ndl = dot(N, L); float diff = max(0.0, (ndl + 0.1) / 1.1); diff = diff * diff * (3.0 - 2.0 * diff) * 0.55 + diff * 0.45;
-  float sunPow = clamp(6.0 / (1.0 + length(vWP) * 0.45), 0.7, 1.5);
+  float sunPow = clamp(5.0 / (1.0 + length(vWP) * 0.45), 0.65, 1.15);
   vec3 H = normalize(L + V); float sp = pow(max(dot(N, H), 0.0), shin) * spec * step(0.0, ndl);
-  vec3 col = albedo * uSun * diff * sunPow * 1.55 + uSun * sp * 0.8 + albedo * 0.022 + emis;
+  vec3 col = albedo * uSun * diff * sunPow * 1.0 + uSun * sp * 0.6 + albedo * 0.02 + emis;
   float fr = pow(1.0 - max(dot(normalize(vWN), V), 0.0), 3.0);                       // atmospheric scattering: blue day-side limb, warm near the terminator
   float lit = smoothstep(-0.25, 0.5, dot(normalize(vWN), L)); float twi = smoothstep(0.45, 0.0, dot(normalize(vWN), L)) * smoothstep(-0.3, 0.05, dot(normalize(vWN), L));
   col += mix(uAtmC, vec3(1.0, 0.5, 0.28), twi * 0.6) * fr * lit * uAtm * 1.25;
+  col = col / (1.0 + col * 0.45);                                                   // soft shoulder: no clipped whites
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`
 
 export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, low = false) {
   const s = styleFor(kind, variant), tint = (hex: string, k = 0.1) => new THREE.Color(hex).lerp(galaxy, kind === 'lava' ? 0 : k)
-  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: low ? { OCT: 3 } : {}, uniforms: {
+  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: low ? 3 : 4 }, uniforms: {
     uKind: { value: KIND_ID[kind] }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: s.bump }, uAtm: { value: s.atmK },
     uC1: { value: tint(s.c1) }, uC2: { value: tint(s.c2) }, uC3: { value: tint(s.c3, kind === 'lava' ? 0 : 0.05) }, uSun: { value: sun.clone() }, uAtmC: { value: new THREE.Color(s.atm) },
   } })
@@ -116,7 +117,7 @@ export function makeRingMaterial(color: THREE.Color, seed: number, inner: number
       ${NOISE_GLSL}
       void main(){
         float t = (length(vXY) - uIn) / (uOut - uIn);
-        float bnd = 0.55 + 0.45 * sin(t * 72.0 + sin(t * 23.0 + uSeed) * 2.0); float grain = fbm(vec3(t * 20.0, uSeed, 0.5));
+        float bnd = 0.62 + 0.38 * sin(t * 34.0 + sin(t * 13.0 + uSeed) * 2.0); float grain = fbm(vec3(t * 9.0, uSeed, 0.5));
         float dens = smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.86, t) * (0.3 + 0.7 * grain) * bnd; dens *= 1.0 - 0.92 * smoothstep(0.04, 0.0, abs(t - 0.56) - 0.025);
         vec3 C = vCen, L = normalize(-C); float tt = dot(C - vWP, L); float shadow = 1.0;
         if (tt > 0.0) { float d = length(vWP + L * tt - C); shadow = smoothstep(uR * 0.96, uR * 1.08, d); }
