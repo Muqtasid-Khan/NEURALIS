@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react'
+import { useDisposable } from './dispose'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Billboard } from '@react-three/drei'
 import * as THREE from 'three'
@@ -7,7 +8,9 @@ import { GALAXY_RADIUS as R, GalaxyKind, CORE_SIZE } from './layout'
 
 const TAU = Math.PI * 2
 /** Shared depth-of-field state: sprites far from `focus` bloom and soften by `amount` (0..1). Driven by CameraRig. */
-export const dof = { focus: { value: 10 }, amount: { value: 0 } }
+export const dof = { focus: { value: 10 }, amount: { value: 0 }, max: { value: 1 } }
+/** Largest on-screen sprite diameter in px; the main overdraw control (set per graphics tier). */
+export const spriteCap = { value: 64 }
 
 /* ---------- Nebula backdrop: a procedural fbm-noise sky that follows the camera (infinitely distant) ---------- */
 export const NOISE_GLSL = `
@@ -56,21 +59,21 @@ function bakeNebula(a: THREE.Color, b: THREE.Color, seed: number, amount: number
 }
 export function Nebula({ a, b, seed, amount = 0.2, reduced }: { a: string; b: string; seed: number; amount?: number; reduced: boolean }) {
   const mesh = useRef<THREE.Mesh>(null)
-  const tex = useMemo(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount), [a, b, seed, amount])
+  const tex = useDisposable(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount), [a, b, seed, amount])
   useFrame(({ camera }, dt) => { const m = mesh.current; if (!m) return; m.position.copy(camera.position); if (!reduced) m.rotation.y += dt * 0.003 })
   return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 48, 24]} /><meshBasicMaterial map={tex} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
 }
 
 /* ---------- Soft round additive sprites with per-point differential rotation, twinkle and depth-of-field ---------- */
 const PT_V = `attribute vec3 aColor; attribute float aSize; attribute float aOmega;
-uniform float uPx, uTime, uFocus, uDof; varying vec3 vC; varying float vBlur;
+uniform float uPx, uTime, uFocus, uDof, uCap; varying vec3 vC; varying float vBlur;
 void main(){
   float a = uTime * aOmega, c = cos(a), s = sin(a);
   vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
   vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
   float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
-  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, 72.0);
+  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, uCap);
   vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
 }`
 const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
@@ -79,8 +82,8 @@ void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; 
   #include <colorspace_fragment>
 }`
 export function useSpriteMaterial(opacity = 0.9, reduced = false) {
-  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F,
-    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount } }), [opacity])
+  const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F,
+    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount, uCap: spriteCap } }), [opacity])
   const h = useThree(s => s.size.height), dpr = useThree(s => s.viewport.dpr)
   mat.uniforms.uPx.value = h * dpr * 0.058
   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
@@ -205,7 +208,7 @@ export function glowGeometry(color: string, size: number) {
 export const coreFor = (kind: GalaxyKind, color: string) => glowGeometry(color, CORE_SIZE[kind] || 0.01)
 /** Faint far-away smudges: depth beyond the ten explorable galaxies. */
 export function DeepField({ colors, reduced }: { colors: string[]; reduced: boolean }) {
-  const geo = useMemo(() => {
+  const geo = useDisposable(() => {
     const r = rng(4242), b = newBuf(), c = new THREE.Color()
     for (let i = 0; i < 90; i++) { const u = r() * 2 - 1, a = r() * TAU, rho = Math.sqrt(1 - u * u), dist = 70 + r() * 70
       c.set(colors[i % colors.length]).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(0.28 + r() * 0.3); push(b, Math.cos(a) * rho * dist, u * dist * 0.6, Math.sin(a) * rho * dist, c, 4 + r() * r() * 26, 0) }
@@ -217,7 +220,7 @@ export function DeepField({ colors, reduced }: { colors: string[]; reduced: bool
 /* ---------- Selection reticle: a refined segmented ring that always faces the camera ---------- */
 export function Reticle({ radius, color = '#e9f1ff', opacity, spin = true }: { radius: number; color?: string; opacity: number; spin?: boolean }) {
   const mesh = useRef<THREE.Mesh>(null)
-  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+  const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
     uniforms: { uO: { value: 0 }, uColor: { value: new THREE.Color(color) } },
     vertexShader: `varying vec2 vXY; void main(){ vXY = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `varying vec2 vXY; uniform float uO; uniform vec3 uColor;

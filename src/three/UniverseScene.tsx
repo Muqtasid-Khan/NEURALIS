@@ -1,19 +1,21 @@
-import { useCallback, useMemo, useRef, useState, MutableRefObject } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
+import { useDisposable } from './dispose'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Stars, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { GALAXIES, Galaxy } from '../data/universe'
 import { CameraRig, DebugProbe, announce, usePulse } from './shared'
 import { Stability } from './stability'
-import { DeepField, Nebula, Reticle, coreFor, galaxyGeometry, useSpriteMaterial } from './cosmos'
+import { TIERS, Tier } from '../state/quality'
+import { DeepField, Nebula, Reticle, coreFor, dof, galaxyGeometry, spriteCap, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
 
-interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; lowPower: boolean; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
-function Portal({ galaxy, index, selected, reduced, lowPower, onSelect, onEnter, onHover, targets }: PortalProps) {
+interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; pts: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
+function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHover, targets }: PortalProps) {
   const [hovered, setHovered] = useState(false), body = useRef<THREE.Group>(null)
   const pulse = usePulse(hovered, reduced), pl = galaxyPlacement(index), kind = galaxyKind(index)
-  const geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? GALAXY_POINTS.low : GALAXY_POINTS.full), [kind, galaxy.color, index, lowPower])
-  const core = useMemo(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.85, reduced), coreMat = useSpriteMaterial(0.7, reduced)
+  const geo = useDisposable(() => galaxyGeometry(kind, galaxy.color, index, Math.round(GALAXY_POINTS.full * pts)), [kind, galaxy.color, index, pts])
+  const core = useDisposable(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.85, reduced), coreMat = useSpriteMaterial(0.7, reduced)
   useFrame((_, dt) => {
     const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1); body.current?.scale.setScalar(o.s)
     mat.uniforms.uOpacity.value = Math.min(1, 0.8 + (o.glow - 0.16) * 0.5); coreMat.uniforms.uOpacity.value = 0.55 + (o.glow - 0.16) * 0.9
@@ -39,19 +41,21 @@ function Portal({ galaxy, index, selected, reduced, lowPower, onSelect, onEnter,
   )
 }
 
-export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; lowPower: boolean }
-export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, lowPower }: UniverseSceneProps) {
+export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
+export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
+  const T = TIERS[tier], lowPower = tier !== 'high'
+  useLayoutEffect(() => { spriteCap.value = T.sprite; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
   return (
-    <Canvas dpr={[1, lowPower ? 1 : 1.25]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+    <Canvas dpr={[0.6, T.dpr]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
       <Nebula a="#1b3d7a" b="#5a2a6e" seed={3.7} amount={0.22} reduced={reduced} />
-      <Stars radius={110} depth={60} count={reduced || lowPower ? 1800 : 5000} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
+      <Stars radius={110} depth={60} count={Math.round((reduced ? 0.35 : 1) * 5000 * T.stars)} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
       <DeepField colors={colors} reduced={reduced} />
-      {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+      {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} pts={T.points} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
-      <Stability maxDpr={lowPower ? 1 : 1.25} /><DebugProbe targets={targets} />
+      <Stability maxDpr={T.dpr} /><DebugProbe targets={targets} />
     </Canvas>
   )
 }

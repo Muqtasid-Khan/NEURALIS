@@ -40,7 +40,7 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
     let dofGoal = 0
     if (selected) { const o = targets.current.get(selected); if (o) { o.getWorldPosition(v); move(v, focus * (warp ? 1 : 1 + (fit - 1) * 0.7)); dof.focus.value = Math.max(0.3, camera.position.distanceTo(controls.target)); dofGoal = warp ? 1 : 0.8 } }
     else if (back.current > 0) { back.current -= dt; move(zero, home * fit) }
-    dof.amount.value += (dofGoal - dof.amount.value) * (1 - Math.exp(-dt * 4))
+    dof.amount.value += (dofGoal * dof.max.value - dof.amount.value) * (1 - Math.exp(-dt * 4))
     const fov = warp ? 76 : 50; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 2.5)); camera.updateProjectionMatrix() }
   })
   return null
@@ -48,14 +48,20 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
 
 /** Debug probe (only active when localStorage 'nl-debug' is set): lets automated tests find an object's screen position. */
 export function DebugProbe({ targets }: { targets: MutableRefObject<Map<string, THREE.Object3D>> }) {
-  const { camera, size } = useThree()
+  const { camera, size, gl, scene } = useThree()
   useEffect(() => {
     if (!localStorage.getItem('nl-debug')) return
+    ;(window as unknown as Record<string, unknown>).__info = () => {
+      let cap: number | null = null, baked = false
+      scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material & { uniforms?: Record<string, { value: number }>; map?: unknown }
+        if (m?.uniforms?.uCap && cap === null) cap = m.uniforms.uCap.value; if (o.renderOrder === -10 && m?.type === 'MeshBasicMaterial' && m.map) baked = true })
+      return { geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0, dpr: gl.getPixelRatio(), spriteCap: cap, nebulaBaked: baked }
+    }
     ;(window as unknown as Record<string, unknown>).__probe = (id: string) => {
       const o = targets.current.get(id); if (!o) return null
       const p = o.getWorldPosition(new THREE.Vector3()).project(camera); return { x: (p.x * 0.5 + 0.5) * size.width, y: (-p.y * 0.5 + 0.5) * size.height }
     }
-  }, [camera, size, targets])
+  }, [camera, size, targets, gl, scene])
   return null
 }
 

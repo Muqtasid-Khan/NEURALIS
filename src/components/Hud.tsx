@@ -2,19 +2,21 @@ import { ReactNode, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { setReducedMotion } from '../state/prefs'
+import { TIER_LABEL, cycleTier, useQuality } from '../state/quality'
 export interface HudItem { id: string; label: string; color?: string; note?: string }
 interface Props { crumbs: ReactNode; indexTitle: string; items: HudItem[]; activeId: string | null; onItem: (id: string) => void; reduced: boolean; hint?: string }
 const blurAfterPointer = (e: React.PointerEvent<HTMLElement>) => { if (e.pointerType !== 'mouse' || e.detail > 0) e.currentTarget.blur() } // after a mouse/touch click, hand Enter back to the scene
 // Minimal contextual chrome over the full-screen scene: where you are, an index of destinations, motion toggle, interaction hint.
 export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduced, hint }: Props) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false), q = useQuality()
   return (
     <>
-      <div className="absolute left-4 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-12.5rem)] sm:max-w-none" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
+      <div className="absolute left-4 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-12.5rem)] sm:max-w-[calc(100vw-30rem)]" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
         <Link to="/" className="pointer-events-auto font-display text-base sm:text-lg tracking-[.32em] sm:tracking-[.38em]">NEURALIS</Link>
         <nav aria-label="Location" className="mt-1 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto truncate" style={{ color: 'var(--muted)' }}>{crumbs}</nav>
       </div>
       <div className="absolute right-3 sm:right-4 z-10 flex gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
+        <button className="hud-btn hidden sm:inline-block" title={`Graphics quality (${q.renderer}). Click to change.`} onPointerUp={blurAfterPointer} onClick={cycleTier}>Graphics: {TIER_LABEL[q.tier]}</button>
         <button className="hud-btn" aria-pressed={reduced} onPointerUp={blurAfterPointer} onClick={() => setReducedMotion(!reduced)}>{reduced ? 'Motion off' : 'Motion on'}</button>
         <button className="hud-btn" aria-expanded={open} aria-controls="hud-index" onPointerUp={blurAfterPointer} onClick={() => setOpen(o => !o)}>{open ? 'Close' : indexTitle}</button>
       </div>
@@ -26,6 +28,7 @@ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduc
               className="w-full text-left px-2 py-2.5 sm:py-1.5 rounded flex items-baseline gap-2 hover:bg-white/10" style={activeId === it.id ? { background: 'rgba(255,255,255,.08)' } : undefined}>
               <span aria-hidden className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: it.color ?? '#9fb4c8' }} />
               <span className="flex-1">{it.label}</span>{it.note && <span className="text-[10px] font-mono" style={{ color: 'var(--muted)' }}>{it.note}</span>}</button></li>))}</ul>
+          <button onClick={cycleTier} className="sm:hidden w-full text-left px-2 py-2.5 mt-1 border-t text-xs" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Graphics: {TIER_LABEL[q.tier]} (tap to change)</button>
           <Link to="/readiness" className="block px-2 pt-2 mt-1 border-t text-xs underline" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Build status</Link>
         </motion.aside>)}</AnimatePresence>
       {hint && <motion.p aria-hidden initial={{ opacity: 0 }} animate={{ opacity: reduced ? 0.8 : [0, 0, 0.85, 0.85, 0] }} transition={{ duration: reduced ? 0 : 9, times: [0, 0.3, 0.4, 0.85, 1] }}

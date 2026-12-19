@@ -76,10 +76,10 @@ void main(){
   #include <colorspace_fragment>
 }`
 
-export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, low = false) {
+export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, oct = 4, fx = true) {
   const s = styleFor(kind, variant), tint = (hex: string, k = 0.1) => new THREE.Color(hex).lerp(galaxy, kind === 'lava' ? 0 : k)
-  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: low ? 3 : 4 }, uniforms: {
-    uKind: { value: KIND_ID[kind] }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: s.bump }, uAtm: { value: s.atmK },
+  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: oct }, uniforms: {
+    uKind: { value: KIND_ID[kind] }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: fx ? s.bump : 0 }, uAtm: { value: s.atmK },
     uC1: { value: tint(s.c1) }, uC2: { value: tint(s.c2) }, uC3: { value: tint(s.c3, kind === 'lava' ? 0 : 0.05) }, uSun: { value: sun.clone() }, uAtmC: { value: new THREE.Color(s.atm) },
   } })
 }
@@ -98,8 +98,8 @@ export function makeHalo(kind: PlanetKind, variant: number, scale: number) {
 }
 
 /** Cloud deck (terran worlds): lit, drifting, casting a soft shadow tone. */
-export function makeCloudMaterial(seed: number, sun: THREE.Color, low = false) {
-  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: low ? { OCT: 3 } : {}, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() } },
+export function makeCloudMaterial(seed: number, sun: THREE.Color, oct = 4) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: { OCT: oct }, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() } },
     vertexShader: VERT, fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vWP; varying vec3 vWN; uniform float uSeed, uTime; uniform vec3 uSun;
       ${NOISE_GLSL}
       void main(){ vec3 N = normalize(vWN), L = normalize(-vWP); float c = fbm(vP * 3.3 + uSeed * 1.3 + vec3(uTime * 0.004)); c = smoothstep(0.5, 0.74, c) * (0.65 + 0.35 * fbm(vP * 9.0));

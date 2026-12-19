@@ -1,11 +1,12 @@
-import { lazy, useRef } from 'react'
+import { lazy } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import SceneHost from '../components/SceneHost'
 import Hud, { InfoPanel } from '../components/Hud'
 import { Fade } from './UniverseHome'
 import { galaxyById, planetPath, GALAXIES } from '../data/universe'
-import { hasWebGL, isLowPower, useReducedMotion } from '../state/prefs'
+import { hasWebGL, useReducedMotion } from '../state/prefs'
+import { useQuality } from '../state/quality'
 import { useExploration } from '../state/exploration'
 const GalaxyScene = lazy(() => import('../three/GalaxyScene'))
 export const StatusBadge = ({ s }: { s: string }) => <span className="text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: 'var(--line)', color: s === 'planned' ? 'var(--muted)' : '#48D6C1' }}>{s === 'planned' ? 'planned' : s === 'partial' ? 'lab available' : 'complete'}</span>
@@ -13,16 +14,17 @@ export const StatusBadge = ({ s }: { s: string }) => <span className="text-xs fo
 export default function GalaxyPage() {
   const { gid = '' } = useParams(), g = galaxyById(gid)
   if (!g) return <Navigate to="/" replace />
-  return hasWebGL() ? <Stage key={g.id} gid={g.id} /> : <ListView gid={g.id} />
+  const { failed } = useQuality()
+  return hasWebGL() && !failed ? <Stage key={g.id} gid={g.id} /> : <ListView gid={g.id} />
 }
 
 function Stage({ gid }: { gid: string }) {
-  const g = galaxyById(gid)!, index = GALAXIES.indexOf(g), nav = useNavigate(), reduced = useReducedMotion(), lowPower = useRef(isLowPower()).current
+  const g = galaxyById(gid)!, index = GALAXIES.indexOf(g), nav = useNavigate(), reduced = useReducedMotion(), { tier } = useQuality()
   const ex = useExploration({ reduced, go: pid => nav(planetPath(gid, pid)), back: () => nav('/') })
   const shown = g.planets.find(p => p.id === (ex.hovered ?? ex.selected)), chosen = !!shown && shown.id === ex.selected
   return (
     <main className="stage" aria-label={g.title}>
-      <SceneHost><GalaxyScene galaxy={g} index={index} selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} lowPower={lowPower} /></SceneHost>
+      <SceneHost><GalaxyScene galaxy={g} index={index} selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} tier={tier} /></SceneHost>
       <Hud crumbs={<><Link to="/" className="underline">Universe</Link> › <span style={{ color: g.color }}>{g.short}</span>{shown ? <> › {shown.title}</> : null}</>} indexTitle="Planets" activeId={ex.selected} onItem={ex.select} reduced={reduced}
         items={g.planets.map(p => ({ id: p.id, label: p.title, color: g.color, note: p.lab ? 'lab' : undefined }))} hint="Drag to orbit · pinch or scroll to zoom · tap a planet" />
       <div className="hidden md:block absolute left-6 top-20 z-10 hud-text pointer-events-none"><h1 className="font-display text-2xl" style={{ color: g.color }}>{g.title}</h1></div>
