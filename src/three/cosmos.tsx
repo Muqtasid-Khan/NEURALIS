@@ -14,7 +14,7 @@ export const NOISE_GLSL = `
 #ifndef OCT
 #define OCT 5
 #endif
-float h31(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float h31(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float vnoise(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }
@@ -31,14 +31,34 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`
+/** Nebula sky, baked ONCE on the CPU into a small equirectangular texture (no per-frame noise on the GPU), then drifted by rotation. */
+function bakeNebula(a: THREE.Color, b: THREE.Color, seed: number, amount: number, W = 384, H = 192) {
+  const hash = (x: number, y: number, z: number) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v) }
+  const vn = (x: number, y: number, z: number) => {
+    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); let fx = x - ix, fy = y - iy, fz = z - iz
+    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz)
+    const l = (a0: number, b0: number, t: number) => a0 + (b0 - a0) * t
+    return l(l(l(hash(ix, iy, iz), hash(ix + 1, iy, iz), fx), l(hash(ix, iy + 1, iz), hash(ix + 1, iy + 1, iz), fx), fy), l(l(hash(ix, iy, iz + 1), hash(ix + 1, iy, iz + 1), fx), l(hash(ix, iy + 1, iz + 1), hash(ix + 1, iy + 1, iz + 1), fx), fy), fz)
+  }
+  const fbm = (x: number, y: number, z: number) => { let amp = 0.5, sum = 0; for (let i = 0; i < 4; i++) { sum += amp * vn(x, y, z); x = x * 2.03 + 1.7; y = y * 2.03 + 9.2; z = z * 2.03 + 3.1; amp *= 0.5 } return sum }
+  const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t) }
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d')!, img = ctx.createImageData(W, H)
+  const enc = (v: number) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)))
+  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+    const lon = (i / W) * Math.PI * 2, lat = (0.5 - j / H) * Math.PI, dx = Math.cos(lat) * Math.cos(lon), dy = Math.sin(lat), dz = Math.cos(lat) * Math.sin(lon)
+    const px = dx * 2.2 + seed, py = dy * 2.2 + seed * 0.37, pz = dz * 2.2 + seed * 0.71
+    const d = fbm(px, py, pz), d2 = fbm(px * 1.7 + 5, py * 1.7 + 5, pz * 1.7 + 5)
+    const cloud = ss(0.42, 0.86, d) * ss(0.3, 0.8, d2), band = Math.exp(-Math.pow(dy * 2.2 + 0.15 * Math.sin(dx * 3), 2)), k2 = Math.pow(ss(0.5, 0.9, d2), 2) * amount * 0.6, k1 = cloud * amount * (0.55 + 0.9 * band)
+    const o = (j * W + i) * 4
+    img.data[o] = enc(0.001 + a.r * k1 + b.r * k2); img.data[o + 1] = enc(0.003 + a.g * k1 + b.g * k2); img.data[o + 2] = enc(0.007 + a.b * k1 + b.b * k2); img.data[o + 3] = 255
+  }
+  ctx.putImageData(img, 0, 0); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; return tex
+}
 export function Nebula({ a, b, seed, amount = 0.2, reduced }: { a: string; b: string; seed: number; amount?: number; reduced: boolean }) {
   const mesh = useRef<THREE.Mesh>(null)
-  const mat = useMemo(() => new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, toneMapped: false, vertexShader: NEB_V, fragmentShader: NEB_F,
-    uniforms: { uTime: { value: 0 }, uSeed: { value: seed }, uAmt: { value: amount }, uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) } },
-  }), [a, b, seed, amount])
-  useFrame(({ camera, clock }) => { mesh.current?.position.copy(camera.position); if (!reduced) mat.uniforms.uTime.value = clock.elapsedTime })
-  return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 32, 16]} /><primitive object={mat} attach="material" /></mesh>
+  const tex = useMemo(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount), [a, b, seed, amount])
+  useFrame(({ camera }, dt) => { const m = mesh.current; if (!m) return; m.position.copy(camera.position); if (!reduced) m.rotation.y += dt * 0.003 })
+  return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 48, 24]} /><meshBasicMaterial map={tex} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
 }
 
 /* ---------- Soft round additive sprites with per-point differential rotation, twinkle and depth-of-field ---------- */
@@ -50,7 +70,7 @@ void main(){
   vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
   float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
-  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, 170.0);
+  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, 72.0);
   vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
 }`
 const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
@@ -131,7 +151,7 @@ export function galaxyGeometry(kind: GalaxyKind, color: string, seed: number, co
         for (let k = 0; k < steps; k++) {
           p.addScaledVector(d, 0.1 * R); d.add(new THREE.Vector3(gauss(r), gauss(r), gauss(r)).multiplyScalar(0.3)).normalize(); p.multiplyScalar(p.length() > R * 1.2 ? 0.95 : 1)
           const w = Math.sin((k / steps) * Math.PI)
-          c.copy(tint).multiplyScalar(0.016 + 0.02 * w); push(b, p.x + gauss(r) * 0.09 * R, p.y + gauss(r) * 0.08 * R * 0.6, p.z + gauss(r) * 0.09 * R, c, 14 + r() * 22, (f % 2 ? 1 : -1) * 0.02)
+          c.copy(tint).multiplyScalar(0.016 + 0.02 * w); push(b, p.x + gauss(r) * 0.09 * R, p.y + gauss(r) * 0.08 * R * 0.6, p.z + gauss(r) * 0.09 * R, c, 9 + r() * 12, (f % 2 ? 1 : -1) * 0.02)
           for (let q = 0; q < 6; q++) { c.copy(r() < 0.2 ? knot : tint).lerp(new THREE.Color('#ffffff'), 0.4).multiplyScalar(0.7); push(b, p.x + gauss(r) * 0.18 * R, p.y + gauss(r) * 0.14 * R, p.z + gauss(r) * 0.18 * R, c, 0.4 + r() * r() * 1.6, 0.02) }
         }
       } break }

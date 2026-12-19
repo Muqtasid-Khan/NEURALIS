@@ -4,7 +4,7 @@ import UniverseHome from './pages/UniverseHome'
 import GalaxyPage from './pages/GalaxyPage'
 import PlanetPage from './pages/PlanetPage'
 import CustomCursor from './components/CustomCursor'
-import { GALAXIES } from './data/universe'
+import { GALAXIES, galaxyById } from './data/universe'
 import { setReducedMotion, useReducedMotion } from './state/prefs'
 import Readiness from './pages/Readiness'
 import Planned from './components/Planned'
@@ -14,6 +14,11 @@ import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab, PcaLab } from './pages/La
 import { SECTIONS } from './data/sections'
 export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
+  useEffect(() => {                                                       // every page gets a meaningful tab title
+    const [, area, gid, pid] = pathname.split('/'), g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined, pl = g?.planets.find(x => x.id === pid)
+    const name = pl ? `${pl.title} · ${g!.short}` : g ? `${g.title}` : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'From Mathematics to Machine Intelligence'
+    document.title = `NEURALIS — ${name}`
+  }, [pathname])
   // The universe and galaxy views are full-screen stages with their own minimal HUD; every other page keeps the standard bar.
   const immersive = pathname === '/' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
