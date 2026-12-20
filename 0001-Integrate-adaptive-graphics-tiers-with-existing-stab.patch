@@ -1,0 +1,648 @@
+From c536efe9169fd087fc9b41a3cbe5734b943cbfff Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 18:24:56 +0000
+Subject: [PATCH] Integrate adaptive graphics tiers with existing stability and
+ GPU optimizations: unified governor->tier chain, disposable GPU resources,
+ pure tier policy with tests
+
+---
+ src/components/Hud.tsx       |  7 +++--
+ src/components/SceneHost.tsx |  2 +-
+ src/pages/GalaxyPage.tsx     | 12 ++++----
+ src/pages/UniverseHome.tsx   | 13 +++++----
+ src/state/quality.ts         | 55 ++++++++++++++++++++++++++++++++++++
+ src/state/tierPolicy.test.ts | 23 +++++++++++++++
+ src/state/tierPolicy.ts      | 15 ++++++++++
+ src/three/GalaxyScene.tsx    | 46 ++++++++++++++++--------------
+ src/three/UniverseScene.tsx  | 28 ++++++++++--------
+ src/three/cosmos.tsx         | 19 +++++++------
+ src/three/dispose.ts         | 11 ++++++++
+ src/three/planets.tsx        | 10 +++----
+ src/three/shared.tsx         | 12 ++++++--
+ src/three/stability.tsx      | 21 ++++++++++----
+ 14 files changed, 206 insertions(+), 68 deletions(-)
+ create mode 100644 src/state/quality.ts
+ create mode 100644 src/state/tierPolicy.test.ts
+ create mode 100644 src/state/tierPolicy.ts
+ create mode 100644 src/three/dispose.ts
+
+diff --git a/src/components/Hud.tsx b/src/components/Hud.tsx
+index e66d417..4a2587b 100644
+--- a/src/components/Hud.tsx
++++ b/src/components/Hud.tsx
+@@ -2,19 +2,21 @@ import { ReactNode, useState } from 'react'
+ import { Link } from 'react-router-dom'
+ import { AnimatePresence, motion } from 'framer-motion'
+ import { setReducedMotion } from '../state/prefs'
++import { TIER_LABEL, cycleTier, useQuality } from '../state/quality'
+ export interface HudItem { id: string; label: string; color?: string; note?: string }
+ interface Props { crumbs: ReactNode; indexTitle: string; items: HudItem[]; activeId: string | null; onItem: (id: string) => void; reduced: boolean; hint?: string }
+ const blurAfterPointer = (e: React.PointerEvent<HTMLElement>) => { if (e.pointerType !== 'mouse' || e.detail > 0) e.currentTarget.blur() } // after a mouse/touch click, hand Enter back to the scene
+ // Minimal contextual chrome over the full-screen scene: where you are, an index of destinations, motion toggle, interaction hint.
+ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduced, hint }: Props) {
+-  const [open, setOpen] = useState(false)
++  const [open, setOpen] = useState(false), q = useQuality()
+   return (
+     <>
+-      <div className="absolute left-4 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-12.5rem)] sm:max-w-none" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
++      <div className="absolute left-4 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-12.5rem)] sm:max-w-[calc(100vw-30rem)]" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
+         <Link to="/" className="pointer-events-auto font-display text-base sm:text-lg tracking-[.32em] sm:tracking-[.38em]">NEURALIS</Link>
+         <nav aria-label="Location" className="mt-1 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto truncate" style={{ color: 'var(--muted)' }}>{crumbs}</nav>
+       </div>
+       <div className="absolute right-3 sm:right-4 z-10 flex gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
++        <button className="hud-btn hidden sm:inline-block" title={`Graphics quality (${q.renderer}). Click to change.`} onPointerUp={blurAfterPointer} onClick={cycleTier}>Graphics: {TIER_LABEL[q.tier]}</button>
+         <button className="hud-btn" aria-pressed={reduced} onPointerUp={blurAfterPointer} onClick={() => setReducedMotion(!reduced)}>{reduced ? 'Motion off' : 'Motion on'}</button>
+         <button className="hud-btn" aria-expanded={open} aria-controls="hud-index" onPointerUp={blurAfterPointer} onClick={() => setOpen(o => !o)}>{open ? 'Close' : indexTitle}</button>
+       </div>
+@@ -26,6 +28,7 @@ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduc
+               className="w-full text-left px-2 py-2.5 sm:py-1.5 rounded flex items-baseline gap-2 hover:bg-white/10" style={activeId === it.id ? { background: 'rgba(255,255,255,.08)' } : undefined}>
+               <span aria-hidden className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: it.color ?? '#9fb4c8' }} />
+               <span className="flex-1">{it.label}</span>{it.note && <span className="text-[10px] font-mono" style={{ color: 'var(--muted)' }}>{it.note}</span>}</button></li>))}</ul>
++          <button onClick={cycleTier} className="sm:hidden w-full text-left px-2 py-2.5 mt-1 border-t text-xs" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Graphics: {TIER_LABEL[q.tier]} (tap to change)</button>
+           <Link to="/readiness" className="block px-2 pt-2 mt-1 border-t text-xs underline" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Build status</Link>
+         </motion.aside>)}</AnimatePresence>
+       {hint && <motion.p aria-hidden initial={{ opacity: 0 }} animate={{ opacity: reduced ? 0.8 : [0, 0, 0.85, 0.85, 0] }} transition={{ duration: reduced ? 0 : 9, times: [0, 0.3, 0.4, 0.85, 1] }}
+diff --git a/src/components/SceneHost.tsx b/src/components/SceneHost.tsx
+index 5a9327d..5b7ebd7 100644
+--- a/src/components/SceneHost.tsx
++++ b/src/components/SceneHost.tsx
+@@ -14,6 +14,6 @@ export default function SceneHost({ children }: { children: ReactNode }) {
+   if (!hasWebGL()) return note('3D view unavailable on this device.')
+   return <SceneBoundary fallback={note('The 3D view failed to load. Use the index (top right) to navigate.')}>
+     <div className="absolute inset-0" key={epoch}><Suspense fallback={<div className="absolute inset-0 grid place-items-center text-xs tracking-[.3em] uppercase hud-text" style={{ color: 'var(--muted)' }}>Entering the universe…</div>}>{children}</Suspense></div>
+-    {lost && <div className="absolute inset-0 z-20 grid place-items-center text-xs tracking-[.25em] uppercase hud-text pointer-events-none" style={{ color: 'var(--muted)' }} role="status">Graphics interrupted · restoring the view…</div>}
++    {lost && <div className="absolute inset-0 z-20 grid place-items-center text-xs tracking-[.25em] uppercase hud-text pointer-events-none" style={{ color: 'var(--muted)' }} role="status">Graphics interrupted · switching to a lighter mode…</div>}
+   </SceneBoundary>
+ }
+diff --git a/src/pages/GalaxyPage.tsx b/src/pages/GalaxyPage.tsx
+index dabf44e..5ba4768 100644
+--- a/src/pages/GalaxyPage.tsx
++++ b/src/pages/GalaxyPage.tsx
+@@ -1,11 +1,12 @@
+-import { lazy, useRef } from 'react'
++import { lazy } from 'react'
+ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+ import { AnimatePresence } from 'framer-motion'
+ import SceneHost from '../components/SceneHost'
+ import Hud, { InfoPanel } from '../components/Hud'
+ import { Fade } from './UniverseHome'
+ import { galaxyById, planetPath, GALAXIES } from '../data/universe'
+-import { hasWebGL, isLowPower, useReducedMotion } from '../state/prefs'
++import { hasWebGL, useReducedMotion } from '../state/prefs'
++import { useQuality } from '../state/quality'
+ import { useExploration } from '../state/exploration'
+ const GalaxyScene = lazy(() => import('../three/GalaxyScene'))
+ export const StatusBadge = ({ s }: { s: string }) => <span className="text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: 'var(--line)', color: s === 'planned' ? 'var(--muted)' : '#48D6C1' }}>{s === 'planned' ? 'planned' : s === 'partial' ? 'lab available' : 'complete'}</span>
+@@ -13,16 +14,17 @@ export const StatusBadge = ({ s }: { s: string }) => <span className="text-xs fo
+ export default function GalaxyPage() {
+   const { gid = '' } = useParams(), g = galaxyById(gid)
+   if (!g) return <Navigate to="/" replace />
+-  return hasWebGL() ? <Stage key={g.id} gid={g.id} /> : <ListView gid={g.id} />
++  const { failed } = useQuality()
++  return hasWebGL() && !failed ? <Stage key={g.id} gid={g.id} /> : <ListView gid={g.id} />
+ }
+ 
+ function Stage({ gid }: { gid: string }) {
+-  const g = galaxyById(gid)!, index = GALAXIES.indexOf(g), nav = useNavigate(), reduced = useReducedMotion(), lowPower = useRef(isLowPower()).current
++  const g = galaxyById(gid)!, index = GALAXIES.indexOf(g), nav = useNavigate(), reduced = useReducedMotion(), { tier } = useQuality()
+   const ex = useExploration({ reduced, go: pid => nav(planetPath(gid, pid)), back: () => nav('/') })
+   const shown = g.planets.find(p => p.id === (ex.hovered ?? ex.selected)), chosen = !!shown && shown.id === ex.selected
+   return (
+     <main className="stage" aria-label={g.title}>
+-      <SceneHost><GalaxyScene galaxy={g} index={index} selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} lowPower={lowPower} /></SceneHost>
++      <SceneHost><GalaxyScene galaxy={g} index={index} selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} tier={tier} /></SceneHost>
+       <Hud crumbs={<><Link to="/" className="underline">Universe</Link> › <span style={{ color: g.color }}>{g.short}</span>{shown ? <> › {shown.title}</> : null}</>} indexTitle="Planets" activeId={ex.selected} onItem={ex.select} reduced={reduced}
+         items={g.planets.map(p => ({ id: p.id, label: p.title, color: g.color, note: p.lab ? 'lab' : undefined }))} hint="Drag to orbit · pinch or scroll to zoom · tap a planet" />
+       <div className="hidden md:block absolute left-6 top-20 z-10 hud-text pointer-events-none"><h1 className="font-display text-2xl" style={{ color: g.color }}>{g.title}</h1></div>
+diff --git a/src/pages/UniverseHome.tsx b/src/pages/UniverseHome.tsx
+index 662b578..d1ec274 100644
+--- a/src/pages/UniverseHome.tsx
++++ b/src/pages/UniverseHome.tsx
+@@ -1,23 +1,24 @@
+-import { lazy, useRef } from 'react'
++import { lazy } from 'react'
+ import { Link, useNavigate } from 'react-router-dom'
+ import { AnimatePresence, motion } from 'framer-motion'
+ import SceneHost from '../components/SceneHost'
+ import Hud, { InfoPanel } from '../components/Hud'
+ import { GALAXIES, galaxyById } from '../data/universe'
+-import { hasWebGL, isLowPower, useReducedMotion } from '../state/prefs'
++import { hasWebGL, useReducedMotion } from '../state/prefs'
++import { useQuality } from '../state/quality'
+ import { useExploration } from '../state/exploration'
+ import { TOPICS, GROUPS } from '../data/topics'
+ const UniverseScene = lazy(() => import('../three/UniverseScene'))
+ 
+ // The universe is the page: a full-screen scene, minimal chrome, contextual info on hover/selection, a dive into the chosen galaxy.
+ export default function UniverseHome() {
+-  const reduced = useReducedMotion(), nav = useNavigate(), lowPower = useRef(isLowPower()).current
++  const reduced = useReducedMotion(), nav = useNavigate(), { tier, failed } = useQuality()
+   const ex = useExploration({ reduced, go: id => nav(`/galaxy/${id}`), back: () => {} })
+-  if (!hasWebGL()) return <ListHome />
++  if (!hasWebGL() || failed) return <ListHome />
+   const shown = galaxyById(ex.hovered ?? ex.selected ?? ''), chosen = ex.selected === shown?.id
+   return (
+     <main className="stage" aria-label="NEURALIS universe">
+-      <SceneHost><UniverseScene selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} lowPower={lowPower} /></SceneHost>
++      <SceneHost><UniverseScene selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} tier={tier} /></SceneHost>
+       <Hud crumbs={<>Universe{shown ? <> › {shown.short}</> : null}</>} indexTitle="Galaxies" activeId={ex.selected} onItem={id => ex.select(id)} reduced={reduced}
+         items={GALAXIES.map(g => ({ id: g.id, label: `${g.n}. ${g.short}`, color: g.color, note: `${g.planets.length}` }))} hint="Drag to look · pinch or scroll to travel · tap a galaxy" />
+       <AnimatePresence mode="wait">{shown && !ex.entering && (
+@@ -39,7 +40,7 @@ function ListHome() {
+       <header className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 pb-6">
+         <h1 className="font-display text-4xl sm:text-5xl md:text-7xl leading-tight">NEURALIS</h1>
+         <p className="font-display text-lg sm:text-xl md:text-2xl mt-1" style={{ color: 'var(--muted)' }}>The Machine Learning Universe</p>
+-        <p className="mt-4 max-w-2xl" style={{ color: 'var(--muted)' }}>Ten galaxies covering the 19 topics of MATH 461. The 3D universe needs WebGL, which is unavailable here, so every galaxy is listed below.</p>
++        <p className="mt-4 max-w-2xl" style={{ color: 'var(--muted)' }}>Ten galaxies covering the 19 topics of MATH 461. The 3D universe could not run on this device's graphics, so every galaxy is listed below.</p>
+         <p className="mt-2 text-sm font-mono">Developed by Muqtasid Khan · BS Mathematics, Semester VII · CASPAM, Bahauddin Zakariya University, Multan</p>
+       </header>
+       <section className="max-w-6xl mx-auto px-4 sm:px-6 py-6" aria-label="Galaxies"><ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">{GALAXIES.map(x => (
+diff --git a/src/state/quality.ts b/src/state/quality.ts
+new file mode 100644
+index 0000000..ade6fcf
+--- /dev/null
++++ b/src/state/quality.ts
+@@ -0,0 +1,55 @@
++import { useSyncExternalStore } from 'react'
++import { ORDER, Tier, isTier, pickTier } from './tierPolicy'
++export type { Tier } from './tierPolicy'
++/**
++ * Graphics tiers. The site must never blank the screen, so quality is adaptive:
++ * - picked automatically from the GPU (software renderer -> light, Intel integrated -> balanced, otherwise high)
++ * - lowered (and remembered) every time the browser loses the WebGL context
++ * - overridable by the visitor (HUD "Graphics" button) or with ?q=high|balanced|light in the URL
++ */
++export interface TierSpec { dpr: number; points: number; sprite: number; oct: number; dof: number; stars: number; planetFx: boolean }
++export const TIERS: Record<Tier, TierSpec> = {
++  high: { dpr: 1.25, points: 1, sprite: 64, oct: 4, dof: 1, stars: 1, planetFx: true },
++  balanced: { dpr: 1, points: 0.65, sprite: 36, oct: 3, dof: 0.4, stars: 0.6, planetFx: true },
++  light: { dpr: 0.85, points: 0.4, sprite: 20, oct: 2, dof: 0, stars: 0.35, planetFx: false },
++}
++export const TIER_LABEL: Record<Tier, string> = { high: 'High', balanced: 'Balanced', light: 'Light' }
++const KEY = 'nl-tier', SRC = 'nl-tier-src'     // SRC: 'user' (chosen in the HUD / URL) or 'auto' (lowered after a crash)
++const store = (() => { try { return window.localStorage } catch { return null } })()
++
++function sniffRenderer(): string {
++  try {
++    const c = document.createElement('canvas'), gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null
++    if (!gl) return 'none'
++    const ext = gl.getExtension('WEBGL_debug_renderer_info'), name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER))
++    gl.getExtension('WEBGL_lose_context')?.loseContext(); return name
++  } catch { return 'unknown' }
++}
++function initial(renderer: string): Tier {
++  const n = navigator as Navigator & { deviceMemory?: number }
++  return pickTier({ query: new URLSearchParams(location.search).get('q'), saved: store?.getItem(KEY) ?? null, renderer, cores: n.hardwareConcurrency ?? 8, memoryGb: n.deviceMemory ?? 8, coarsePointer: matchMedia('(pointer: coarse)').matches })
++}
++const renderer = sniffRenderer()
++export interface Quality { tier: Tier; losses: number; renderer: string; failed: boolean; manual: boolean }
++const q0 = new URLSearchParams(location.search).get('q'), manualAtStart = isTier(q0) || store?.getItem(SRC) === 'user'
++let state: Quality = { tier: initial(renderer), losses: 0, renderer, failed: false, manual: manualAtStart }
++const listeners = new Set<() => void>()
++const set = (p: Partial<Quality>) => { state = { ...state, ...p }; listeners.forEach(l => l()) }
++export const getQuality = () => state
++/** The visitor's own choice: remembered, and never overridden by the slow-frame governor. */
++export const setTier = (tier: Tier) => { store?.setItem(KEY, tier); store?.setItem(SRC, 'user'); set({ tier, manual: true }) }
++export const cycleTier = () => setTier(ORDER[(ORDER.indexOf(state.tier) + 1) % ORDER.length])
++/** Called on every WebGL context loss: step down one tier (and remember it); after repeated losses at the lowest tier, give up on 3D. */
++export function reportContextLoss() {
++  const losses = state.losses + 1, i = ORDER.indexOf(state.tier)
++  if (i < ORDER.length - 1) { store?.setItem(KEY, ORDER[i + 1]); store?.setItem(SRC, 'auto'); set({ losses, tier: ORDER[i + 1], manual: false }) }   // a crash overrides even a manual choice
++  else set({ losses, failed: losses >= 4 })
++}
++/** Sustained slow frames even at minimum resolution (reported by the governor in stability.tsx). Session-only, and never overrides a manual choice. */
++export function reportSlow() {
++  const i = ORDER.indexOf(state.tier)
++  if (state.manual || i >= ORDER.length - 1) return false
++  set({ tier: ORDER[i + 1] }); return true
++}
++const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
++export const useQuality = () => useSyncExternalStore(subscribe, getQuality)
+diff --git a/src/state/tierPolicy.test.ts b/src/state/tierPolicy.test.ts
+new file mode 100644
+index 0000000..44b9d6a
+--- /dev/null
++++ b/src/state/tierPolicy.test.ts
+@@ -0,0 +1,23 @@
++import { describe, expect, it } from 'vitest'
++import { ORDER, lowerTier, pickTier } from './tierPolicy'
++const base = { query: null, saved: null, renderer: 'NVIDIA GeForce RTX 3060', cores: 12, memoryGb: 16, coarsePointer: false }
++describe('graphics tier policy', () => {
++  it('starts strong GPUs on high', () => expect(pickTier(base)).toBe('high'))
++  it('starts integrated and mobile GPUs on balanced', () => {
++    expect(pickTier({ ...base, renderer: 'ANGLE (Intel, Intel(R) UHD Graphics 620)' })).toBe('balanced')
++    expect(pickTier({ ...base, renderer: 'Mali-G78' })).toBe('balanced')
++    expect(pickTier({ ...base, coarsePointer: true })).toBe('balanced')
++    expect(pickTier({ ...base, cores: 4 })).toBe('balanced')
++  })
++  it('starts software renderers on light', () => expect(pickTier({ ...base, renderer: 'ANGLE (Google, SwiftShader)' })).toBe('light'))
++  it('treats discrete Intel Arc as capable', () => expect(pickTier({ ...base, renderer: 'ANGLE (Intel, Intel(R) Arc(TM) A770)' })).toBe('high'))
++  it('lets an explicit URL or saved choice win, in that order', () => {
++    expect(pickTier({ ...base, query: 'light', saved: 'high' })).toBe('light')
++    expect(pickTier({ ...base, renderer: 'SwiftShader', saved: 'high' })).toBe('high')
++    expect(pickTier({ ...base, query: 'bogus', saved: 'nope' })).toBe('high')
++  })
++  it('steps down one tier at a time and stops at light', () => {
++    expect(lowerTier('high')).toBe('balanced'); expect(lowerTier('balanced')).toBe('light'); expect(lowerTier('light')).toBe('light')
++    expect(ORDER).toEqual(['high', 'balanced', 'light'])
++  })
++})
+diff --git a/src/state/tierPolicy.ts b/src/state/tierPolicy.ts
+new file mode 100644
+index 0000000..a397834
+--- /dev/null
++++ b/src/state/tierPolicy.ts
+@@ -0,0 +1,15 @@
++// Pure graphics-tier policy (no browser APIs) so it can be unit-tested.
++export type Tier = 'high' | 'balanced' | 'light'
++export const ORDER: Tier[] = ['high', 'balanced', 'light']
++export const isTier = (v: unknown): v is Tier => typeof v === 'string' && (ORDER as string[]).includes(v)
++export const lowerTier = (t: Tier): Tier => ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(t) + 1)]
++export interface TierInput { query: string | null; saved: string | null; renderer: string; cores: number; memoryGb: number; coarsePointer: boolean }
++/** Explicit URL choice > remembered choice > GPU class > device class. */
++export function pickTier(i: TierInput): Tier {
++  if (isTier(i.query)) return i.query
++  if (isTier(i.saved)) return i.saved
++  if (/swiftshader|llvmpipe|software|basic render/i.test(i.renderer)) return 'light'
++  if (/intel|mali|adreno|powervr|apple gpu/i.test(i.renderer) && !/\barc\b|iris xe max/i.test(i.renderer)) return 'balanced'
++  if (i.cores <= 4 || i.memoryGb <= 4 || i.coarsePointer) return 'balanced'
++  return 'high'
++}
+diff --git a/src/three/GalaxyScene.tsx b/src/three/GalaxyScene.tsx
+index 88cd3b6..54a35f1 100644
+--- a/src/three/GalaxyScene.tsx
++++ b/src/three/GalaxyScene.tsx
+@@ -1,24 +1,26 @@
+-import { useCallback, useMemo, useRef, useState, MutableRefObject } from 'react'
++import { useCallback, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
++import { useDisposable } from './dispose'
+ import { Canvas, useFrame } from '@react-three/fiber'
+ import { OrbitControls, Stars, Html } from '@react-three/drei'
+ import * as THREE from 'three'
+ import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
+ import { CameraRig, DebugProbe, announce, usePulse } from './shared'
+ import { Stability } from './stability'
+-import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, galaxyGeometry, glowGeometry, useSpriteMaterial } from './cosmos'
++import { TIERS, Tier } from '../state/quality'
++import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, dof, galaxyGeometry, glowGeometry, spriteCap, useSpriteMaterial } from './cosmos'
+ import { GALAXY_POINTS, galaxyKind } from './layout'
+ import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
+ 
+-interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
+-function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, onSelect, onEnter, onHover, targets }: PlanetProps) {
++interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; fx: boolean; oct: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
++function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, fx, oct, onSelect, onEnter, onHover, targets }: PlanetProps) {
+   const [hovered, setHovered] = useState(false)
+   const mover = useRef<THREE.Group | null>(null), body = useRef<THREE.Group>(null), spinner = useRef<THREE.Mesh>(null), cloudMesh = useRef<THREE.Mesh>(null)
+   const pulse = usePulse(hovered, reduced), ang = useRef(orbit.phase), rate = useRef(1)
+   const kind = kindFor(gIndex, index), variant = index + gIndex, st = styleFor(kind, variant), size = Math.min(0.62, orbit.size * SIZE_FACTOR[kind]), seed = orbit.phase * 10 + index * 1.7
+-  const mat = useMemo(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, lowPower), [kind, variant, galaxyColor, seed, sun, lowPower])
+-  const halo = useMemo(() => makeHalo(kind, variant, 1.28), [kind, variant])
+-  const cloud = useMemo(() => kind === 'terran' ? makeCloudMaterial(seed, sun, lowPower) : null, [kind, seed, sun, lowPower])
+-  const ringed = hasRing(kind, index), ring = useMemo(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
++  const mat = useDisposable(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, oct, fx), [kind, variant, galaxyColor, seed, sun, oct, fx])
++  const halo = useDisposable(() => makeHalo(kind, variant, 1.28), [kind, variant])
++  const cloud = useDisposable(() => kind === 'terran' && fx ? makeCloudMaterial(seed, sun, oct) : null, [kind, seed, sun, oct, fx])
++  const ringed = hasRing(kind, index), ring = useDisposable(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
+   const tilt = 0.12 + orbit.hue * 0.55, seg = lowPower ? 32 : 64
+   const register = useCallback((g: THREE.Group | null) => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }, [planet.id, targets])   // stable identity: an inline ref would unregister and re-register the target on every render
+   useFrame(({ clock }, dt) => {
+@@ -43,7 +45,7 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected,
+             {cloud && <mesh ref={cloudMesh} scale={1.014}><sphereGeometry args={[size, seg, Math.round(seg * 0.75)]} /><primitive object={cloud} attach="material" /></mesh>}
+             {ring && <mesh rotation-x={Math.PI / 2}><ringGeometry args={[size * 1.5, size * 2.65, 128, 1]} /><primitive object={ring} attach="material" /></mesh>}
+           </group>
+-          {st.atmK > 0 && <mesh scale={1.28}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
++          {fx && st.atmK > 0 && <mesh scale={1.28}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
+           <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
+           <Reticle radius={size * 2.1 + (ring ? size * 0.7 : 0)} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
+           <Html center position={[0, size * 2.2 + (ring ? size * 0.9 : 0), 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+@@ -57,39 +59,41 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected,
+ 
+ /** The galaxy's own sun: a granulated photosphere, a soft corona sprite, and a pulsing core. */
+ function Star({ color, reduced }: { color: THREE.Color; reduced: boolean }) {
+-  const mat = useMemo(() => new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uC: { value: color.clone().lerp(new THREE.Color('#ffffff'), 0.5) }, uD: { value: color.clone().multiplyScalar(0.9) } },
++  const mat = useDisposable(() => new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uC: { value: color.clone().lerp(new THREE.Color('#ffffff'), 0.5) }, uD: { value: color.clone().multiplyScalar(0.9) } },
+     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+     fragmentShader: `varying vec3 vP; uniform float uTime; uniform vec3 uC, uD; ${NOISE_GLSL}
+       void main(){ float g = fbm(vP * 6.0 + uTime * 0.05); vec3 col = mix(uD, uC, smoothstep(0.3, 0.8, g)) * (1.1 + 0.5 * g); gl_FragColor = vec4(col, 1.0);
+       #include <colorspace_fragment>
+       }` }), [color])
+-  const glow = useMemo(() => glowGeometry('#' + color.getHexString(), 15), [color]), sprite = useSpriteMaterial(0.8, reduced)
++  const glow = useDisposable(() => glowGeometry('#' + color.getHexString(), 15), [color]), sprite = useSpriteMaterial(0.8, reduced)
+   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
+   return <group><mesh><sphereGeometry args={[0.6, 48, 32]} /><primitive object={mat} attach="material" /></mesh><points geometry={glow} material={sprite} frustumCulled={false} /></group>
+ }
+-function HostGalaxy({ galaxy, index, lowPower, reduced }: { galaxy: Galaxy; index: number; lowPower: boolean; reduced: boolean }) {
+-  const kind = galaxyKind(index), geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? 2200 : 3800), [kind, galaxy.color, index, lowPower])
+-  const core = useMemo(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.5, reduced), coreMat = useSpriteMaterial(0.35, reduced)
++function HostGalaxy({ galaxy, index, pts, reduced }: { galaxy: Galaxy; index: number; pts: number; reduced: boolean }) {
++  const kind = galaxyKind(index), geo = useDisposable(() => galaxyGeometry(kind, galaxy.color, index, Math.round(3800 * pts)), [kind, galaxy.color, index, pts])
++  const core = useDisposable(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.5, reduced), coreMat = useSpriteMaterial(0.35, reduced)
+   return <group position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9}><points geometry={geo} material={mat} frustumCulled={false} /><points geometry={core} material={coreMat} frustumCulled={false} /></group>
+ }
+ 
+-export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; lowPower: boolean }
+-export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, lowPower }: GalaxySceneProps) {
++export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
++export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
++  const T = TIERS[tier], lowPower = tier !== 'high'
++  useLayoutEffect(() => { spriteCap.value = T.sprite; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+   const targets = useRef(new Map<string, THREE.Object3D>())
+   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
+   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
+   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
+   return (
+-    <Canvas dpr={[1, lowPower ? 1 : 1.25]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
++    <Canvas dpr={[0.6, T.dpr]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
+       <Nebula a={galaxy.color} b={second} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} />
+-      <Stars radius={90} depth={50} count={reduced || lowPower ? 1500 : 3500} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
+-      <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} lowPower={lowPower} reduced={reduced} />
++      <Stars radius={90} depth={50} count={Math.round((reduced ? 0.4 : 1) * 3500 * T.stars)} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
++      <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} pts={T.points} reduced={reduced} />
+       <Star color={color} reduced={reduced} />
+-      {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
++      {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} fx={T.planetFx} oct={T.oct} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
+       <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+-      <Stability maxDpr={lowPower ? 1 : 1.25} /><DebugProbe targets={targets} />
++      <Stability maxDpr={T.dpr} /><DebugProbe targets={targets} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/UniverseScene.tsx b/src/three/UniverseScene.tsx
+index 87e2e6d..05925b2 100644
+--- a/src/three/UniverseScene.tsx
++++ b/src/three/UniverseScene.tsx
+@@ -1,19 +1,21 @@
+-import { useCallback, useMemo, useRef, useState, MutableRefObject } from 'react'
++import { useCallback, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
++import { useDisposable } from './dispose'
+ import { Canvas, useFrame } from '@react-three/fiber'
+ import { OrbitControls, Stars, Html } from '@react-three/drei'
+ import * as THREE from 'three'
+ import { GALAXIES, Galaxy } from '../data/universe'
+ import { CameraRig, DebugProbe, announce, usePulse } from './shared'
+ import { Stability } from './stability'
+-import { DeepField, Nebula, Reticle, coreFor, galaxyGeometry, useSpriteMaterial } from './cosmos'
++import { TIERS, Tier } from '../state/quality'
++import { DeepField, Nebula, Reticle, coreFor, dof, galaxyGeometry, spriteCap, useSpriteMaterial } from './cosmos'
+ import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
+ 
+-interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; lowPower: boolean; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
+-function Portal({ galaxy, index, selected, reduced, lowPower, onSelect, onEnter, onHover, targets }: PortalProps) {
++interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; pts: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
++function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHover, targets }: PortalProps) {
+   const [hovered, setHovered] = useState(false), body = useRef<THREE.Group>(null)
+   const pulse = usePulse(hovered, reduced), pl = galaxyPlacement(index), kind = galaxyKind(index)
+-  const geo = useMemo(() => galaxyGeometry(kind, galaxy.color, index, lowPower ? GALAXY_POINTS.low : GALAXY_POINTS.full), [kind, galaxy.color, index, lowPower])
+-  const core = useMemo(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.85, reduced), coreMat = useSpriteMaterial(0.7, reduced)
++  const geo = useDisposable(() => galaxyGeometry(kind, galaxy.color, index, Math.round(GALAXY_POINTS.full * pts)), [kind, galaxy.color, index, pts])
++  const core = useDisposable(() => coreFor(kind, galaxy.color), [kind, galaxy.color]), mat = useSpriteMaterial(0.85, reduced), coreMat = useSpriteMaterial(0.7, reduced)
+   useFrame((_, dt) => {
+     const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1); body.current?.scale.setScalar(o.s)
+     mat.uniforms.uOpacity.value = Math.min(1, 0.8 + (o.glow - 0.16) * 0.5); coreMat.uniforms.uOpacity.value = 0.55 + (o.glow - 0.16) * 0.9
+@@ -39,19 +41,21 @@ function Portal({ galaxy, index, selected, reduced, lowPower, onSelect, onEnter,
+   )
+ }
+ 
+-export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; lowPower: boolean }
+-export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, lowPower }: UniverseSceneProps) {
++export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
++export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
++  const T = TIERS[tier], lowPower = tier !== 'high'
++  useLayoutEffect(() => { spriteCap.value = T.sprite; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
+   return (
+-    <Canvas dpr={[1, lowPower ? 1 : 1.25]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
++    <Canvas dpr={[0.6, T.dpr]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+       gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
+       <Nebula a="#1b3d7a" b="#5a2a6e" seed={3.7} amount={0.22} reduced={reduced} />
+-      <Stars radius={110} depth={60} count={reduced || lowPower ? 1800 : 5000} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
++      <Stars radius={110} depth={60} count={Math.round((reduced ? 0.35 : 1) * 5000 * T.stars)} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
+       <DeepField colors={colors} reduced={reduced} />
+-      {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} lowPower={lowPower} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
++      {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} pts={T.points} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
+       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+-      <Stability maxDpr={lowPower ? 1 : 1.25} /><DebugProbe targets={targets} />
++      <Stability maxDpr={T.dpr} /><DebugProbe targets={targets} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/cosmos.tsx b/src/three/cosmos.tsx
+index 2dc57d4..fffc192 100644
+--- a/src/three/cosmos.tsx
++++ b/src/three/cosmos.tsx
+@@ -1,4 +1,5 @@
+ import { useMemo, useRef } from 'react'
++import { useDisposable } from './dispose'
+ import { useFrame, useThree } from '@react-three/fiber'
+ import { Billboard } from '@react-three/drei'
+ import * as THREE from 'three'
+@@ -7,7 +8,9 @@ import { GALAXY_RADIUS as R, GalaxyKind, CORE_SIZE } from './layout'
+ 
+ const TAU = Math.PI * 2
+ /** Shared depth-of-field state: sprites far from `focus` bloom and soften by `amount` (0..1). Driven by CameraRig. */
+-export const dof = { focus: { value: 10 }, amount: { value: 0 } }
++export const dof = { focus: { value: 10 }, amount: { value: 0 }, max: { value: 1 } }
++/** Largest on-screen sprite diameter in px; the main overdraw control (set per graphics tier). */
++export const spriteCap = { value: 64 }
+ 
+ /* ---------- Nebula backdrop: a procedural fbm-noise sky that follows the camera (infinitely distant) ---------- */
+ export const NOISE_GLSL = `
+@@ -56,21 +59,21 @@ function bakeNebula(a: THREE.Color, b: THREE.Color, seed: number, amount: number
+ }
+ export function Nebula({ a, b, seed, amount = 0.2, reduced }: { a: string; b: string; seed: number; amount?: number; reduced: boolean }) {
+   const mesh = useRef<THREE.Mesh>(null)
+-  const tex = useMemo(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount), [a, b, seed, amount])
++  const tex = useDisposable(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount), [a, b, seed, amount])
+   useFrame(({ camera }, dt) => { const m = mesh.current; if (!m) return; m.position.copy(camera.position); if (!reduced) m.rotation.y += dt * 0.003 })
+   return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 48, 24]} /><meshBasicMaterial map={tex} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
+ }
+ 
+ /* ---------- Soft round additive sprites with per-point differential rotation, twinkle and depth-of-field ---------- */
+ const PT_V = `attribute vec3 aColor; attribute float aSize; attribute float aOmega;
+-uniform float uPx, uTime, uFocus, uDof; varying vec3 vC; varying float vBlur;
++uniform float uPx, uTime, uFocus, uDof, uCap; varying vec3 vC; varying float vBlur;
+ void main(){
+   float a = uTime * aOmega, c = cos(a), s = sin(a);
+   vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
+   vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
+   float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
+   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
+-  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, 72.0);
++  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, uCap);
+   vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
+ }`
+ const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
+@@ -79,8 +82,8 @@ void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard;
+   #include <colorspace_fragment>
+ }`
+ export function useSpriteMaterial(opacity = 0.9, reduced = false) {
+-  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F,
+-    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount } }), [opacity])
++  const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F,
++    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount, uCap: spriteCap } }), [opacity])
+   const h = useThree(s => s.size.height), dpr = useThree(s => s.viewport.dpr)
+   mat.uniforms.uPx.value = h * dpr * 0.058
+   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
+@@ -205,7 +208,7 @@ export function glowGeometry(color: string, size: number) {
+ export const coreFor = (kind: GalaxyKind, color: string) => glowGeometry(color, CORE_SIZE[kind] || 0.01)
+ /** Faint far-away smudges: depth beyond the ten explorable galaxies. */
+ export function DeepField({ colors, reduced }: { colors: string[]; reduced: boolean }) {
+-  const geo = useMemo(() => {
++  const geo = useDisposable(() => {
+     const r = rng(4242), b = newBuf(), c = new THREE.Color()
+     for (let i = 0; i < 90; i++) { const u = r() * 2 - 1, a = r() * TAU, rho = Math.sqrt(1 - u * u), dist = 70 + r() * 70
+       c.set(colors[i % colors.length]).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(0.28 + r() * 0.3); push(b, Math.cos(a) * rho * dist, u * dist * 0.6, Math.sin(a) * rho * dist, c, 4 + r() * r() * 26, 0) }
+@@ -217,7 +220,7 @@ export function DeepField({ colors, reduced }: { colors: string[]; reduced: bool
+ /* ---------- Selection reticle: a refined segmented ring that always faces the camera ---------- */
+ export function Reticle({ radius, color = '#e9f1ff', opacity, spin = true }: { radius: number; color?: string; opacity: number; spin?: boolean }) {
+   const mesh = useRef<THREE.Mesh>(null)
+-  const mat = useMemo(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
++  const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+     uniforms: { uO: { value: 0 }, uColor: { value: new THREE.Color(color) } },
+     vertexShader: `varying vec2 vXY; void main(){ vXY = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+     fragmentShader: `varying vec2 vXY; uniform float uO; uniform vec3 uColor;
+diff --git a/src/three/dispose.ts b/src/three/dispose.ts
+new file mode 100644
+index 0000000..8e806fa
+--- /dev/null
++++ b/src/three/dispose.ts
+@@ -0,0 +1,11 @@
++import { DependencyList, useEffect, useMemo } from 'react'
++/**
++ * useMemo for GPU resources (geometries, materials, textures): the previous value is disposed when the deps change
++ * and the current one when the component unmounts, so tier changes and navigation never strand GPU memory.
++ */
++export function useDisposable<T extends { dispose(): void } | null>(factory: () => T, deps: DependencyList): T {
++  // eslint-disable-next-line react-hooks/exhaustive-deps
++  const v = useMemo(factory, deps)
++  useEffect(() => () => { v?.dispose() }, [v])
++  return v
++}
+diff --git a/src/three/planets.tsx b/src/three/planets.tsx
+index 37f55ac..669448e 100644
+--- a/src/three/planets.tsx
++++ b/src/three/planets.tsx
+@@ -76,10 +76,10 @@ void main(){
+   #include <colorspace_fragment>
+ }`
+ 
+-export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, low = false) {
++export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, oct = 4, fx = true) {
+   const s = styleFor(kind, variant), tint = (hex: string, k = 0.1) => new THREE.Color(hex).lerp(galaxy, kind === 'lava' ? 0 : k)
+-  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: low ? 3 : 4 }, uniforms: {
+-    uKind: { value: KIND_ID[kind] }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: s.bump }, uAtm: { value: s.atmK },
++  return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: oct }, uniforms: {
++    uKind: { value: KIND_ID[kind] }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: fx ? s.bump : 0 }, uAtm: { value: s.atmK },
+     uC1: { value: tint(s.c1) }, uC2: { value: tint(s.c2) }, uC3: { value: tint(s.c3, kind === 'lava' ? 0 : 0.05) }, uSun: { value: sun.clone() }, uAtmC: { value: new THREE.Color(s.atm) },
+   } })
+ }
+@@ -98,8 +98,8 @@ export function makeHalo(kind: PlanetKind, variant: number, scale: number) {
+ }
+ 
+ /** Cloud deck (terran worlds): lit, drifting, casting a soft shadow tone. */
+-export function makeCloudMaterial(seed: number, sun: THREE.Color, low = false) {
+-  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: low ? { OCT: 3 } : {}, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() } },
++export function makeCloudMaterial(seed: number, sun: THREE.Color, oct = 4) {
++  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: { OCT: oct }, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() } },
+     vertexShader: VERT, fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vWP; varying vec3 vWN; uniform float uSeed, uTime; uniform vec3 uSun;
+       ${NOISE_GLSL}
+       void main(){ vec3 N = normalize(vWN), L = normalize(-vWP); float c = fbm(vP * 3.3 + uSeed * 1.3 + vec3(uTime * 0.004)); c = smoothstep(0.5, 0.74, c) * (0.65 + 0.35 * fbm(vP * 9.0));
+diff --git a/src/three/shared.tsx b/src/three/shared.tsx
+index fe4d140..d52d74e 100644
+--- a/src/three/shared.tsx
++++ b/src/three/shared.tsx
+@@ -40,7 +40,7 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
+     let dofGoal = 0
+     if (selected) { const o = targets.current.get(selected); if (o) { o.getWorldPosition(v); move(v, focus * (warp ? 1 : 1 + (fit - 1) * 0.7)); dof.focus.value = Math.max(0.3, camera.position.distanceTo(controls.target)); dofGoal = warp ? 1 : 0.8 } }
+     else if (back.current > 0) { back.current -= dt; move(zero, home * fit) }
+-    dof.amount.value += (dofGoal - dof.amount.value) * (1 - Math.exp(-dt * 4))
++    dof.amount.value += (dofGoal * dof.max.value - dof.amount.value) * (1 - Math.exp(-dt * 4))
+     const fov = warp ? 76 : 50; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 2.5)); camera.updateProjectionMatrix() }
+   })
+   return null
+@@ -48,14 +48,20 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
+ 
+ /** Debug probe (only active when localStorage 'nl-debug' is set): lets automated tests find an object's screen position. */
+ export function DebugProbe({ targets }: { targets: MutableRefObject<Map<string, THREE.Object3D>> }) {
+-  const { camera, size } = useThree()
++  const { camera, size, gl, scene } = useThree()
+   useEffect(() => {
+     if (!localStorage.getItem('nl-debug')) return
++    ;(window as unknown as Record<string, unknown>).__info = () => {
++      let cap: number | null = null, baked = false
++      scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material & { uniforms?: Record<string, { value: number }>; map?: unknown }
++        if (m?.uniforms?.uCap && cap === null) cap = m.uniforms.uCap.value; if (o.renderOrder === -10 && m?.type === 'MeshBasicMaterial' && m.map) baked = true })
++      return { geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0, dpr: gl.getPixelRatio(), spriteCap: cap, nebulaBaked: baked }
++    }
+     ;(window as unknown as Record<string, unknown>).__probe = (id: string) => {
+       const o = targets.current.get(id); if (!o) return null
+       const p = o.getWorldPosition(new THREE.Vector3()).project(camera); return { x: (p.x * 0.5 + 0.5) * size.width, y: (-p.y * 0.5 + 0.5) * size.height }
+     }
+-  }, [camera, size, targets])
++  }, [camera, size, targets, gl, scene])
+   return null
+ }
+ 
+diff --git a/src/three/stability.tsx b/src/three/stability.tsx
+index cbac0a3..bb1e6a1 100644
+--- a/src/three/stability.tsx
++++ b/src/three/stability.tsx
+@@ -1,6 +1,7 @@
+ import { useEffect, useRef } from 'react'
+ import { useFrame, useThree } from '@react-three/fiber'
+ import { GL_EVENT, GlState } from './light'
++import { reportContextLoss, reportSlow } from '../state/quality'
+ 
+ /**
+  * Keeps the renderer alive and the frame rate steady (mounted once inside every Canvas).
+@@ -9,28 +10,38 @@ import { GL_EVENT, GlState } from './light'
+  *    After a loss the pixel ratio is cut, because a GPU reset is usually the result of overload.
+  * 2. A small frame-time governor lowers the pixel ratio when the scene runs below ~30 fps and raises it again
+  *    after sustained headroom, so heavy shaders degrade resolution gracefully instead of stalling the GPU.
++ * 3. One quality chain, no competing systems: the governor works INSIDE the current graphics tier (maxDpr comes from the tier),
++ *    a context loss steps the tier down (state/quality), and if the governor is pinned at minimum resolution and the scene is
++ *    still slow, it asks for a lower tier too. All of it flows through the single listener/loop below.
+  */
+ export function Stability({ maxDpr, minDpr = 0.6 }: { maxDpr: number; minDpr?: number }) {
+   const gl = useThree(s => s.gl), get = useThree(s => s.get), setDpr = useThree(s => s.setDpr), invalidate = useThree(s => s.invalidate)
+-  const dpr = useRef(Math.min(window.devicePixelRatio || 1, maxDpr)), win = useRef({ t: 0, n: 0, calm: 0 })
++  const dpr = useRef(Math.min(window.devicePixelRatio || 1, maxDpr)), win = useRef({ t: 0, n: 0, calm: 0, stuck: 0 })
+   const apply = (v: number) => { dpr.current = Math.max(minDpr, Math.min(maxDpr, v)); setDpr(dpr.current) }
+   useEffect(() => {
+     const el = gl.domElement, send = (d: GlState) => window.dispatchEvent(new CustomEvent(GL_EVENT, { detail: d }))
+-    const lost = (e: Event) => { e.preventDefault(); send('lost') }
++    const lost = (e: Event) => { e.preventDefault(); reportContextLoss(); send('lost') }
+     const restored = () => { apply(dpr.current * 0.75); send('restored'); invalidate() }
+     el.addEventListener('webglcontextlost', lost, false); el.addEventListener('webglcontextrestored', restored, false)
+     return () => { el.removeEventListener('webglcontextlost', lost); el.removeEventListener('webglcontextrestored', restored) }
+     // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [gl, invalidate])
++  // the tier changed: honour its new resolution ceiling immediately
++  // eslint-disable-next-line react-hooks/exhaustive-deps
++  useEffect(() => { if (dpr.current > maxDpr) apply(maxDpr) }, [maxDpr])
+   useFrame((_, dt) => {
+     if (Math.abs(get().viewport.dpr - dpr.current) > 0.01) setDpr(dpr.current)   // R3F re-applies the Canvas dpr prop whenever the parent re-renders; keep the governed value
+-    if (document.hidden) { win.current = { t: 0, n: 0, calm: 0 }; return }
++    if (document.hidden) { win.current = { t: 0, n: 0, calm: 0, stuck: 0 }; return }
+     const w = win.current; w.t += Math.min(dt, 0.5); w.n++
+     if (w.t < 1) return
+     const avg = w.t / w.n; w.t = 0; w.n = 0
+-    if (avg > 1 / 30) { w.calm = 0; if (dpr.current > minDpr) apply(dpr.current * 0.85) }
++    if (avg > 1 / 30) {
++      w.calm = 0
++      if (dpr.current > minDpr + 0.01) { w.stuck = 0; apply(dpr.current * 0.85) }
++      else if (++w.stuck >= 6 && reportSlow()) w.stuck = 0               // pinned at minimum resolution for ~6 s and still slow: lower the tier
++    }
+     else if (avg < 1 / 50 && dpr.current < maxDpr) { if (++w.calm >= 5) { w.calm = 0; apply(dpr.current * 1.1) } }
+-    else w.calm = 0
++    else { w.calm = 0; w.stuck = 0 }
+   })
+   return null
+ }
+-- 
+2.43.0
+
