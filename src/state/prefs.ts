@@ -8,7 +8,7 @@ let reduced = stored === null ? os() : stored === '1'
 const subs = new Set<() => void>()
 export const setReducedMotion = (v: boolean) => { reduced = v; try { localStorage.setItem(KEY, v ? '1' : '0') } catch { /* ignore */ } subs.forEach(f => f()) }
 export const useReducedMotion = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => reduced)
-export function hasWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
+export { hasWebGL } from './gpu'
 /** Heuristic for modest hardware: fewer particles and a capped pixel ratio keep the scene smooth on student laptops. */
 export function isLowPower() {
   const n = navigator as Navigator & { deviceMemory?: number }

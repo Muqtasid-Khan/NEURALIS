@@ -6,8 +6,12 @@ import * as THREE from 'three'
 import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
 import { CameraRig, DebugProbe, announce, usePulse } from './shared'
 import { Stability } from './stability'
+import { FrameMonitor } from './FrameMonitor'
+import { Prewarm } from './Prewarm'
+import { useGovernedDpr } from '../state/governor'
+import { diag } from '../state/diagnostics'
 import { TIERS, Tier } from '../state/quality'
-import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, dof, galaxyGeometry, glowGeometry, spriteCap, useSpriteMaterial } from './cosmos'
+import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, dof, galaxyGeometry, glowGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind } from './layout'
 import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
 
@@ -75,17 +79,20 @@ function HostGalaxy({ galaxy, index, pts, reduced }: { galaxy: Galaxy; index: nu
   return <group position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9}><points geometry={geo} material={mat} frustumCulled={false} /><points geometry={core} material={coreMat} frustumCulled={false} /></group>
 }
 
+/** Canvas props are module constants: R3F re-configures the renderer on every re-render, so anything that changes identity (or value) per render is applied again. */
+const CANVAS = { camera: { position: [0, 4, 27] as [number, number, number], fov: 50, near: 0.05, far: 600 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.setClearColor('#02060d', 1) } }
+
 export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
-  const T = TIERS[tier], lowPower = tier !== 'high'
-  useLayoutEffect(() => { spriteCap.value = T.sprite; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
+  useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   const targets = useRef(new Map<string, THREE.Object3D>())
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
   return (
-    <Canvas dpr={[0.6, T.dpr]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
-      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
+    <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
+      gl={CANVAS.gl} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
       <Nebula a={galaxy.color} b={second} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} />
       <Stars radius={90} depth={50} count={Math.round((reduced ? 0.4 : 1) * 3500 * T.stars)} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
       <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} pts={T.points} reduced={reduced} />
@@ -93,7 +100,8 @@ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover
       {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} fx={T.planetFx} oct={T.oct} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
-      <Stability maxDpr={T.dpr} /><DebugProbe targets={targets} />
+      <Stability /><FrameMonitor scene="galaxy" /><DebugProbe targets={targets} />
+      <Prewarm tier={tier} />
     </Canvas>
   )
 }

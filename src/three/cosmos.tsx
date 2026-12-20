@@ -11,6 +11,8 @@ const TAU = Math.PI * 2
 export const dof = { focus: { value: 10 }, amount: { value: 0 }, max: { value: 1 } }
 /** Largest on-screen sprite diameter in px; the main overdraw control (set per graphics tier). */
 export const spriteCap = { value: 64 }
+/** Sprites stop growing closer than this distance (stars are point sources). Without it a sprite's area grows as 1/distance², so flying toward a galaxy multiplied the fill cost by up to ~30x. */
+export const spriteNear = { value: 10 }
 
 /* ---------- Nebula backdrop: a procedural fbm-noise sky that follows the camera (infinitely distant) ---------- */
 export const NOISE_GLSL = `
@@ -66,14 +68,14 @@ export function Nebula({ a, b, seed, amount = 0.2, reduced }: { a: string; b: st
 
 /* ---------- Soft round additive sprites with per-point differential rotation, twinkle and depth-of-field ---------- */
 const PT_V = `attribute vec3 aColor; attribute float aSize; attribute float aOmega;
-uniform float uPx, uTime, uFocus, uDof, uCap; varying vec3 vC; varying float vBlur;
+uniform float uPx, uTime, uFocus, uDof, uCap, uNear; varying vec3 vC; varying float vBlur;
 void main(){
   float a = uTime * aOmega, c = cos(a), s = sin(a);
   vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
   vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
   float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
-  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, uCap);
+  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / max(dist, uNear), 1.0, uCap);
   vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
 }`
 const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
@@ -83,7 +85,7 @@ void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; 
 }`
 export function useSpriteMaterial(opacity = 0.9, reduced = false) {
   const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F,
-    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount, uCap: spriteCap } }), [opacity])
+    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount, uCap: spriteCap, uNear: spriteNear } }), [opacity])
   const h = useThree(s => s.size.height), dpr = useThree(s => s.viewport.dpr)
   mat.uniforms.uPx.value = h * dpr * 0.058
   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
@@ -189,8 +191,8 @@ export function galaxyGeometry(kind: GalaxyKind, color: string, seed: number, co
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const x = (i / (n - 1) * 2 - 1) * half, z = (j / (n - 1) * 2 - 1) * half, rad = Math.hypot(x, z); if (rad > half) continue
         const y = -0.55 * R * Math.exp(-Math.pow(rad / (0.42 * R), 2)) + 0.09 * R * Math.sin(8 * rad / R) * Math.exp(-rad / R) + 0.06 * R * Math.sin(5 * x / R) * Math.cos(5 * z / R)
-        const k = THREE.MathUtils.clamp((y / R + 0.55) / 0.7, 0, 1); c.copy(warm).lerp(base, k).multiplyScalar(0.5 + 0.5 * k + 0.4 * Math.exp(-rad * rad)); const node = (i % 6 === 0 && j % 6 === 0)
-        push(b, x + gauss(r) * 0.01, y, z + gauss(r) * 0.01, node ? c.clone().lerp(knot, 0.5) : c, node ? 2.4 : 0.7 + r() * 0.4, 0.07)
+        const k = THREE.MathUtils.clamp((y / R + 0.55) / 0.7, 0, 1); c.copy(warm).lerp(base, k).multiplyScalar(0.7 + 0.5 * k + 0.7 * Math.exp(-rad * rad * 2)); const node = (i % 6 === 0 && j % 6 === 0)
+        push(b, x + gauss(r) * 0.01, y, z + gauss(r) * 0.01, node ? c.clone().lerp(knot, 0.5) : c, node ? 3.2 : 1.1 + r() * 0.5, 0.07)
       } break }
     case 'polar-ring': {                                                                                   // an S0 disc wrapped by a polar ring orbiting over its poles
       spiral(b, r, { count: Math.floor(count * 0.62), radius: 0.7 * R, arms: 0, twist: 0, bulge: 0.3, thick: 0.05, base: warm.clone().lerp(base, 0.25), warm, knot, omega: diff })
