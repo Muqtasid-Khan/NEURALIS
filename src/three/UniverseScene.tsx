@@ -6,8 +6,12 @@ import * as THREE from 'three'
 import { GALAXIES, Galaxy } from '../data/universe'
 import { CameraRig, DebugProbe, announce, usePulse } from './shared'
 import { Stability } from './stability'
+import { FrameMonitor } from './FrameMonitor'
+import { Prewarm } from './Prewarm'
+import { useGovernedDpr } from '../state/governor'
+import { diag } from '../state/diagnostics'
 import { TIERS, Tier } from '../state/quality'
-import { DeepField, Nebula, Reticle, coreFor, dof, galaxyGeometry, spriteCap, useSpriteMaterial } from './cosmos'
+import { DeepField, Nebula, Reticle, coreFor, dof, galaxyGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
 
 interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; pts: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
@@ -41,21 +45,25 @@ function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHo
   )
 }
 
+/** Canvas props are module constants: R3F re-configures the renderer on every re-render, so anything that changes identity (or value) per render is applied again. */
+const CANVAS = { camera: { position: [0, 11, 40] as [number, number, number], fov: 50, near: 0.05, far: 600 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.setClearColor('#02060d', 1) } }
+
 export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
-  const T = TIERS[tier], lowPower = tier !== 'high'
-  useLayoutEffect(() => { spriteCap.value = T.sprite; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
+  useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
   return (
-    <Canvas dpr={[0.6, T.dpr]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
-      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
+    <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
+      gl={CANVAS.gl} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
       <Nebula a="#1b3d7a" b="#5a2a6e" seed={3.7} amount={0.22} reduced={reduced} />
       <Stars radius={110} depth={60} count={Math.round((reduced ? 0.35 : 1) * 5000 * T.stars)} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
       <DeepField colors={colors} reduced={reduced} />
       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} pts={T.points} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
-      <Stability maxDpr={T.dpr} /><DebugProbe targets={targets} />
+      <Stability /><FrameMonitor scene="universe" /><DebugProbe targets={targets} />
+      <Prewarm tier={tier} />
     </Canvas>
   )
 }

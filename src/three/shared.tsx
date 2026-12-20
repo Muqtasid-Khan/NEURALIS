@@ -51,11 +51,22 @@ export function DebugProbe({ targets }: { targets: MutableRefObject<Map<string, 
   const { camera, size, gl, scene } = useThree()
   useEffect(() => {
     if (!localStorage.getItem('nl-debug')) return
+    // fill budget: total pixel area of all additive sprites this frame (same maths as the vertex shader), as a multiple of the screen area
+    ;(window as unknown as Record<string, unknown>).__gl = gl
+    ;(window as unknown as Record<string, unknown>).__fill = () => {
+      const v = new THREE.Vector3(), pr = gl.getPixelRatio(), W = gl.domElement.width * gl.domElement.height; let area = 0, pts = 0, maxPx = 0
+      scene.updateMatrixWorld(true)
+      scene.traverse(o => { const pt = o as THREE.Points, m = pt.material as THREE.ShaderMaterial; if (!pt.isPoints || !m?.uniforms?.uPx) return
+        const pos = pt.geometry.getAttribute('position'), sz = pt.geometry.getAttribute('aSize'), u = m.uniforms, focus = u.uFocus.value as number, dd = u.uDof.value as number
+        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(pt.matrixWorld).applyMatrix4(camera.matrixWorldInverse); const dist = Math.max(-v.z, 0.1); if (v.z > 0) continue
+          const blur = dd * Math.min(2, Math.abs(dist - focus) / Math.max(focus, 0.5)) * 0.4, d = Math.min(u.uCap.value as number, Math.max(1, sz.getX(i) * (1 + blur) * (u.uPx.value as number) / Math.max(dist, u.uNear.value as number))); area += Math.PI / 4 * d * d; pts++; if (d > maxPx) maxPx = d } })
+      return { overdraw: +(area / W).toFixed(1), megaPixels: +(area / 1e6).toFixed(2), sprites: pts, maxSpritePx: +maxPx.toFixed(0), screenMP: +(W / 1e6).toFixed(2), dpr: pr }
+    }
     ;(window as unknown as Record<string, unknown>).__info = () => {
       let cap: number | null = null, baked = false
       scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material & { uniforms?: Record<string, { value: number }>; map?: unknown }
         if (m?.uniforms?.uCap && cap === null) cap = m.uniforms.uCap.value; if (o.renderOrder === -10 && m?.type === 'MeshBasicMaterial' && m.map) baked = true })
-      return { geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0, dpr: gl.getPixelRatio(), spriteCap: cap, nebulaBaked: baked }
+      return { geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0, dpr: gl.getPixelRatio(), spriteCap: cap, nebulaBaked: baked, calls: gl.info.render.calls, points: gl.info.render.points, tris: gl.info.render.triangles }
     }
     ;(window as unknown as Record<string, unknown>).__probe = (id: string) => {
       const o = targets.current.get(id); if (!o) return null

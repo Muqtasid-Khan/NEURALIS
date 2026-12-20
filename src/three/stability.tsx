@@ -2,45 +2,43 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { GL_EVENT, GlState } from './light'
 import { reportContextLoss, reportSlow } from '../state/quality'
+import { DPR_FLOOR, getGoverned, setGovernedDpr } from '../state/governor'
+import { diag } from '../state/diagnostics'
 
 /**
- * Keeps the renderer alive and the frame rate steady (mounted once inside every Canvas).
- * 1. WebGL context loss is intercepted (preventDefault, so the browser may restore it) and reported to SceneHost,
- *    which shows an explanation instead of a silent blank stage and remounts the canvas if no restore arrives.
- *    After a loss the pixel ratio is cut, because a GPU reset is usually the result of overload.
- * 2. A small frame-time governor lowers the pixel ratio when the scene runs below ~30 fps and raises it again
- *    after sustained headroom, so heavy shaders degrade resolution gracefully instead of stalling the GPU.
- * 3. One quality chain, no competing systems: the governor works INSIDE the current graphics tier (maxDpr comes from the tier),
- *    a context loss steps the tier down (state/quality), and if the governor is pinned at minimum resolution and the scene is
- *    still slow, it asks for a lower tier too. All of it flows through the single listener/loop below.
+ * Keeps the renderer alive and the frame rate steady (mounted once inside every Canvas). ONE listener, ONE frame loop, ONE quality chain:
+ * 1. WebGL context loss is intercepted (preventDefault, so the browser may restore it), reported to the tier system (which steps down one tier)
+ *    and to SceneHost, which explains it on screen and rebuilds the canvas if no restore arrives. After a restore the pixel ratio is cut 25%.
+ * 2. A frame-time governor lowers the pixel ratio when the scene runs below ~30 fps and raises it again after sustained headroom.
+ *    It only writes to state/governor.ts; the scene hands that number to <Canvas dpr>, so the renderer is resized exactly once per decision.
+ *    (Previously it called setDpr itself while the Canvas prop said something else: every hover re-render made R3F reset the pixel ratio and
+ *    the governor undo it a frame later, reallocating the drawing buffer ~10x per hover.)
+ * 3. If the governor is pinned at the floor and the scene is still slow, it asks for a lower tier. Adaptation is damped: no decisions during a
+ *    grace period after start-up, a tier change or a context restore (those cause their own hitches), and no upward step for 30 s after a downward one.
  */
-export function Stability({ maxDpr, minDpr = 0.6 }: { maxDpr: number; minDpr?: number }) {
-  const gl = useThree(s => s.gl), get = useThree(s => s.get), setDpr = useThree(s => s.setDpr), invalidate = useThree(s => s.invalidate)
-  const dpr = useRef(Math.min(window.devicePixelRatio || 1, maxDpr)), win = useRef({ t: 0, n: 0, calm: 0, stuck: 0 })
-  const apply = (v: number) => { dpr.current = Math.max(minDpr, Math.min(maxDpr, v)); setDpr(dpr.current) }
+export function Stability() {
+  const gl = useThree(s => s.gl), invalidate = useThree(s => s.invalidate)
+  const win = useRef({ t: 0, n: 0, calm: 0, stuck: 0 }), grace = useRef(performance.now() + 4000), noRaise = useRef(0), ceil = useRef(getGoverned().ceiling)
   useEffect(() => {
     const el = gl.domElement, send = (d: GlState) => window.dispatchEvent(new CustomEvent(GL_EVENT, { detail: d }))
-    const lost = (e: Event) => { e.preventDefault(); reportContextLoss(); send('lost') }
-    const restored = () => { apply(dpr.current * 0.75); send('restored'); invalidate() }
+    const lost = (e: Event) => { e.preventDefault(); diag('gl-context-lost'); reportContextLoss(); send('lost') }
+    const restored = () => { grace.current = performance.now() + 8000; setGovernedDpr(getGoverned().dpr * 0.75, 'context-restored'); diag('gl-context-restored'); send('restored'); invalidate() }
     el.addEventListener('webglcontextlost', lost, false); el.addEventListener('webglcontextrestored', restored, false)
     return () => { el.removeEventListener('webglcontextlost', lost); el.removeEventListener('webglcontextrestored', restored) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gl, invalidate])
-  // the tier changed: honour its new resolution ceiling immediately
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => { if (dpr.current > maxDpr) apply(maxDpr) }, [maxDpr])
   useFrame((_, dt) => {
-    if (Math.abs(get().viewport.dpr - dpr.current) > 0.01) setDpr(dpr.current)   // R3F re-applies the Canvas dpr prop whenever the parent re-renders; keep the governed value
+    const g = getGoverned(), now = performance.now(), floor = Math.min(DPR_FLOOR, g.ceiling) + 0.01
+    if (g.ceiling !== ceil.current) { ceil.current = g.ceiling; grace.current = now + 15000; win.current = { t: 0, n: 0, calm: 0, stuck: 0 } }   // tier changed
     if (document.hidden) { win.current = { t: 0, n: 0, calm: 0, stuck: 0 }; return }
     const w = win.current; w.t += Math.min(dt, 0.5); w.n++
     if (w.t < 1) return
     const avg = w.t / w.n; w.t = 0; w.n = 0
+    if (now < grace.current) { w.calm = 0; w.stuck = 0; return }
     if (avg > 1 / 30) {
       w.calm = 0
-      if (dpr.current > minDpr + 0.01) { w.stuck = 0; apply(dpr.current * 0.85) }
-      else if (++w.stuck >= 6 && reportSlow()) w.stuck = 0               // pinned at minimum resolution for ~6 s and still slow: lower the tier
-    }
-    else if (avg < 1 / 50 && dpr.current < maxDpr) { if (++w.calm >= 5) { w.calm = 0; apply(dpr.current * 1.1) } }
+      if (g.dpr > floor) { w.stuck = 0; noRaise.current = now + 30000; setGovernedDpr(g.dpr * 0.85, `slow ${Math.round(1 / avg)}fps`) }
+      else if (++w.stuck >= 6 && reportSlow()) { w.stuck = 0; noRaise.current = now + 30000 }          // pinned at the floor for ~6 s and still slow
+    } else if (avg < 1 / 50 && g.dpr < g.ceiling && now > noRaise.current) { if (++w.calm >= 5) { w.calm = 0; setGovernedDpr(g.dpr * 1.1, 'headroom') } }
     else { w.calm = 0; w.stuck = 0 }
   })
   return null

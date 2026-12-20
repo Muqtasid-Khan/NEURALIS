@@ -67,7 +67,7 @@ void main(){
   float ndl = dot(N, L); float diff = max(0.0, (ndl + 0.1) / 1.1); diff = diff * diff * (3.0 - 2.0 * diff) * 0.55 + diff * 0.45;
   float sunPow = clamp(5.0 / (1.0 + length(vWP) * 0.45), 0.65, 1.15);
   vec3 H = normalize(L + V); float sp = pow(max(dot(N, H), 0.0), shin) * spec * step(0.0, ndl);
-  vec3 col = albedo * uSun * diff * sunPow * 1.0 + uSun * sp * 0.6 + albedo * 0.02 + emis;
+  vec3 col = albedo * uSun * diff * sunPow * 1.0 + uSun * sp * 0.6 + albedo * vec3(0.05, 0.06, 0.085) + emis;      // faint cool ambient keeps the night side readable against space
   float fr = pow(1.0 - max(dot(normalize(vWN), V), 0.0), 3.0);                       // atmospheric scattering: blue day-side limb, warm near the terminator
   float lit = smoothstep(-0.25, 0.5, dot(normalize(vWN), L)); float twi = smoothstep(0.45, 0.0, dot(normalize(vWN), L)) * smoothstep(-0.3, 0.05, dot(normalize(vWN), L));
   col += mix(uAtmC, vec3(1.0, 0.5, 0.28), twi * 0.6) * fr * lit * uAtm * 1.25;
