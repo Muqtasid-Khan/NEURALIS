@@ -1,9 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { useReducedMotion } from '../state/prefs'
 import { galaxyById, planetPath } from '../data/universe'
 import { LABS } from './labs'
 import { StatusBadge } from './GalaxyPage'
+import { CONTENT, CONTENT_STATUS } from '../content/registry'
+const Study = lazy(() => import('../components/edu/StudyPlanet'))
 export default function PlanetPage() {
   const reduced = useReducedMotion()
   const { gid = '', pid = '' } = useParams(), g = galaxyById(gid), i = g ? g.planets.findIndex(p => p.id === pid) : -1
@@ -12,8 +15,8 @@ export default function PlanetPage() {
   return (
     <motion.div key={g.id + p.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.7 }}>
       <div className="max-w-6xl mx-auto px-6 pt-6"><nav aria-label="Breadcrumb" className="text-sm" style={{ color: 'var(--muted)' }}>
-        <Link to="/" className="underline">Universe</Link> › <Link to={`/galaxy/${g.id}`} className="underline">{g.title}</Link> › {p.title} <span className="ml-2"><StatusBadge s={p.status} /></span></nav></div>
-      {Lab ? <Lab /> : (
+        <Link to="/" className="underline">Universe</Link> › <Link to={`/galaxy/${g.id}`} className="underline">{g.title}</Link> › {p.title} <span className="ml-2"><StatusBadge s={p.status} /></span>{CONTENT_STATUS[p.id] && <span className="ml-2 text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: 'var(--line)', color: '#48D6C1' }}>اردو مطالعہ: {CONTENT_STATUS[p.id] === 'complete' ? 'مکمل' : 'جزوی'}</span>}</nav></div>
+      {CONTENT[p.id] ? <Suspense fallback={<p className="max-w-3xl mx-auto px-6 py-12" style={{ color: 'var(--muted)' }}>Loading…</p>}><Study planetId={p.id} title={p.title} color={g.color} Lab={Lab} /></Suspense> : Lab ? <Lab /> : (
         <section className="max-w-3xl mx-auto px-6 py-12">
           <h1 className="font-display text-4xl mb-3" style={{ color: g.color }}>{p.title}</h1><p style={{ color: 'var(--muted)' }}>{p.blurb}</p>
           <p className="mt-6 border rounded p-4" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>This planet has not been built yet. It is tracked on the <Link className="underline" to="/readiness">build status</Link> page and will not be counted as complete until its content and computations exist and are tested.</p>
