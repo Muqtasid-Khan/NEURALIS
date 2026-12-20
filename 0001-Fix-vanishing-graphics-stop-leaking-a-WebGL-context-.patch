@@ -1,0 +1,733 @@
+From 725a3e73ddd3a9591859182a504917330ed28da5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 07:12:38 +0000
+Subject: [PATCH] Fix vanishing graphics: stop leaking a WebGL context per
+ render (hasWebGL), single pixel-ratio source of truth, bound sprite overdraw,
+ pre-compile shaders, add rendering diagnostics
+
+---
+ src/components/DiagOverlay.tsx | 19 +++++++++++++
+ src/components/SceneHost.tsx   |  7 +++--
+ src/main.tsx                   |  2 ++
+ src/state/diagnostics.ts       | 40 +++++++++++++++++++++++++++
+ src/state/exploration.ts       |  7 ++---
+ src/state/governor.test.ts     |  7 +++++
+ src/state/governor.ts          | 27 +++++++++++++++++++
+ src/state/gpu.test.ts          | 18 +++++++++++++
+ src/state/gpu.ts               | 24 +++++++++++++++++
+ src/state/prefs.ts             |  2 +-
+ src/state/quality.ts           | 36 +++++++++++--------------
+ src/three/FrameMonitor.tsx     | 49 ++++++++++++++++++++++++++++++++++
+ src/three/GalaxyScene.tsx      | 20 +++++++++-----
+ src/three/Prewarm.tsx          | 24 +++++++++++++++++
+ src/three/UniverseScene.tsx    | 20 +++++++++-----
+ src/three/cosmos.tsx           | 12 +++++----
+ src/three/layout.ts            |  2 +-
+ src/three/planets.tsx          |  2 +-
+ src/three/shared.tsx           | 13 ++++++++-
+ src/three/stability.tsx        | 46 +++++++++++++++----------------
+ 20 files changed, 307 insertions(+), 70 deletions(-)
+ create mode 100644 src/components/DiagOverlay.tsx
+ create mode 100644 src/state/diagnostics.ts
+ create mode 100644 src/state/governor.test.ts
+ create mode 100644 src/state/governor.ts
+ create mode 100644 src/state/gpu.test.ts
+ create mode 100644 src/state/gpu.ts
+ create mode 100644 src/three/FrameMonitor.tsx
+ create mode 100644 src/three/Prewarm.tsx
+
+diff --git a/src/components/DiagOverlay.tsx b/src/components/DiagOverlay.tsx
+new file mode 100644
+index 0000000..7925f77
+--- /dev/null
++++ b/src/components/DiagOverlay.tsx
+@@ -0,0 +1,19 @@
++import { useEffect, useState } from 'react'
++import { diagCounters, diagEvents, diagReport, subscribeDiag } from '../state/diagnostics'
++import { getQuality } from '../state/quality'
++import { getGoverned } from '../state/governor'
++/** Opt-in (?diag=1) live panel: fps, tier, pixel ratio, recent events, and a button that copies a full JSON report to send to the developer. */
++export default function DiagOverlay() {
++  const [, tick] = useState(0), [copied, setCopied] = useState(false)
++  useEffect(() => { const u = subscribeDiag(() => tick(n => n + 1)), i = window.setInterval(() => tick(n => n + 1), 1000); return () => { u(); window.clearInterval(i) } }, [])
++  const c = diagCounters(), q = getQuality(), g = getGoverned(), ev = diagEvents().slice(-6)
++  const copy = async () => { const txt = JSON.stringify(diagReport(), null, 1); try { await navigator.clipboard.writeText(txt) } catch { window.prompt('Copy this report', txt) } setCopied(true); window.setTimeout(() => setCopied(false), 1500) }
++  return (
++    <div className="absolute left-2 bottom-2 z-40 max-w-[min(30rem,calc(100vw-1rem))] rounded p-2 text-[10px] leading-snug font-mono pointer-events-auto" style={{ background: 'rgba(0,0,0,.78)', border: '1px solid rgba(160,185,210,.25)', color: '#cfe3f5' }}>
++      <div>fps {c.fps ?? '–'} · tier {q.tier}{q.manual ? ' (manual)' : ''} · dpr {g.dpr}/{g.ceiling} · calls {c.drawCalls ?? '–'} · pts {c.points ?? '–'} · geo {c.geometries ?? '–'} · tex {c.textures ?? '–'} · resizes {c['canvas-resize'] ?? 0} · losses {q.losses}</div>
++      <div className="truncate" title={q.renderer}>gpu {q.renderer}</div>
++      {ev.map((e, i) => <div key={i} className="truncate opacity-80">{(e.t / 1000).toFixed(1)}s {e.k} {JSON.stringify({ ...e, t: undefined, k: undefined }).slice(0, 110)}</div>)}
++      <button className="mt-1 underline" onClick={copy}>{copied ? 'Copied ✓' : 'Copy full report'}</button>
++    </div>
++  )
++}
+diff --git a/src/components/SceneHost.tsx b/src/components/SceneHost.tsx
+index 5b7ebd7..469cf13 100644
+--- a/src/components/SceneHost.tsx
++++ b/src/components/SceneHost.tsx
+@@ -1,19 +1,22 @@
+ import { ReactNode, Suspense, useEffect, useState } from 'react'
+ import { hasWebGL } from '../state/prefs'
+ import { GL_EVENT, GlState, SceneBoundary } from '../three/light'
++import { diag, diagEnabled } from '../state/diagnostics'
++import DiagOverlay from './DiagOverlay'
+ // Full-stage lazy 3D scene with loading, error and graphics-recovery fallbacks. Pages decide what to render when WebGL is missing (see hasWebGL).
+ export default function SceneHost({ children }: { children: ReactNode }) {
+   const [lost, setLost] = useState(false), [epoch, setEpoch] = useState(0)
+   useEffect(() => {
+-    const on = (e: Event) => setLost((e as CustomEvent<GlState>).detail === 'lost')
++    const on = (e: Event) => { const d = (e as CustomEvent<GlState>).detail; diag('scene-host', { gl: d }); setLost(d === 'lost') }
+     window.addEventListener(GL_EVENT, on); return () => window.removeEventListener(GL_EVENT, on)
+   }, [])
+   // If the browser does not hand the context back within a few seconds, rebuild the canvas from scratch.
+-  useEffect(() => { if (!lost) return; const t = setTimeout(() => { setLost(false); setEpoch(n => n + 1) }, 3500); return () => clearTimeout(t) }, [lost])
++  useEffect(() => { if (!lost) return; const t = setTimeout(() => { diag('scene-host-remount', { reason: 'no context restore within 3.5s' }); setLost(false); setEpoch(n => n + 1) }, 3500); return () => clearTimeout(t) }, [lost])
+   const note = (t: string) => <div className="absolute inset-0 grid place-items-center text-sm p-6 text-center hud-text" style={{ color: 'var(--muted)' }}>{t}</div>
+   if (!hasWebGL()) return note('3D view unavailable on this device.')
+   return <SceneBoundary fallback={note('The 3D view failed to load. Use the index (top right) to navigate.')}>
+     <div className="absolute inset-0" key={epoch}><Suspense fallback={<div className="absolute inset-0 grid place-items-center text-xs tracking-[.3em] uppercase hud-text" style={{ color: 'var(--muted)' }}>Entering the universe…</div>}>{children}</Suspense></div>
+     {lost && <div className="absolute inset-0 z-20 grid place-items-center text-xs tracking-[.25em] uppercase hud-text pointer-events-none" style={{ color: 'var(--muted)' }} role="status">Graphics interrupted · switching to a lighter mode…</div>}
++    {diagEnabled() && <DiagOverlay />}
+   </SceneBoundary>
+ }
+diff --git a/src/main.tsx b/src/main.tsx
+index 4c8b54c..4ce80b6 100644
+--- a/src/main.tsx
++++ b/src/main.tsx
+@@ -3,4 +3,6 @@ import { createRoot } from 'react-dom/client'
+ import { HashRouter } from 'react-router-dom'
+ import App from './App'
+ import './index.css'
++import { installDiagnostics } from './state/diagnostics'
++installDiagnostics()
+ createRoot(document.getElementById('root')!).render(<React.StrictMode><HashRouter><App /></HashRouter></React.StrictMode>)
+diff --git a/src/state/diagnostics.ts b/src/state/diagnostics.ts
+new file mode 100644
+index 0000000..8184530
+--- /dev/null
++++ b/src/state/diagnostics.ts
+@@ -0,0 +1,40 @@
++// Structured, bounded diagnostics for rendering problems. No three.js import: usable from anywhere.
++// Open the site with ?diag=1 for the on-screen panel (fps, tier, dpr, recent events, "Copy report"), or call window.__nlDiag.report() in the console.
++export interface DiagEvent { t: number; k: string; [key: string]: unknown }
++const MAX = 400, buf: DiagEvent[] = [], subs = new Set<() => void>(), providers = new Map<string, () => unknown>(), counters: Record<string, number> = {}
++const recent = new Map<string, number>()
++export const diagEnabled = () => { try { return new URLSearchParams(location.search).has('diag') || !!localStorage.getItem('nl-diag') } catch { return false } }
++/** Append an event. `every` rate-limits an event kind (ms) so a problem that repeats cannot flood the log. */
++export function diag(k: string, data: Record<string, unknown> = {}, every = 0) {
++  const now = Math.round(performance.now()); counters[k] = (counters[k] ?? 0) + 1
++  if (every && now - (recent.get(k) ?? -1e9) < every) return
++  recent.set(k, now); buf.push({ t: now, k, ...data }); if (buf.length > MAX) buf.shift()
++  subs.forEach(f => f())
++  if (diagEnabled()) console.debug('[nl]', k, data)
++}
++export const bump = (k: string, n = 1) => { counters[k] = (counters[k] ?? 0) + n }
++export const setGauge = (k: string, v: number) => { counters[k] = v }
++export const diagCounters = () => counters
++export const diagEvents = () => buf
++export const registerDiagProvider = (name: string, fn: () => unknown) => { providers.set(name, fn) }
++export const subscribeDiag = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
++export function diagReport() {
++  const extra: Record<string, unknown> = {}; providers.forEach((fn, n) => { try { extra[n] = fn() } catch (e) { extra[n] = String(e) } })
++  return { when: new Date().toISOString(), url: location.href.replace(/[?#].*$/, '') + location.hash, ua: navigator.userAgent, screen: `${screen.width}x${screen.height}@${devicePixelRatio}`, viewport: `${innerWidth}x${innerHeight}`, counters: { ...counters }, ...extra, events: buf.slice(-250) }
++}
++let installed = false
++/** Global listeners, installed once: page errors, visibility, resizes, and WebGL-related console output. */
++export function installDiagnostics() {
++  if (installed || typeof window === 'undefined') return; installed = true
++  ;(window as unknown as Record<string, unknown>).__nlDiag = { report: diagReport, clear: () => { buf.length = 0 } }
++  window.addEventListener('error', e => diag('page-error', { msg: String(e.message).slice(0, 200), src: String(e.filename).split('/').pop() }, 500))
++  window.addEventListener('unhandledrejection', e => diag('unhandled-rejection', { msg: String((e.reason as Error)?.message ?? e.reason).slice(0, 200) }, 500))
++  document.addEventListener('visibilitychange', () => diag('visibility', { hidden: document.hidden }))
++  let rt = 0; window.addEventListener('resize', () => { clearTimeout(rt); rt = window.setTimeout(() => diag('window-resize', { w: innerWidth, h: innerHeight, dpr: devicePixelRatio, fs: !!document.fullscreenElement }), 250) })
++  document.addEventListener('fullscreenchange', () => diag('fullscreen', { on: !!document.fullscreenElement }))
++  try { new PerformanceObserver(l => { for (const e of l.getEntries()) diag('longtask', { ms: Math.round(e.duration) }, 400) }).observe({ type: 'longtask', buffered: false }) } catch { /* not supported */ }   // main-thread blocks >50 ms
++  for (const lvl of ['warn', 'error'] as const) {
++    const orig = console[lvl].bind(console)
++    console[lvl] = (...a: unknown[]) => { const m = a.map(x => typeof x === 'string' ? x : '').join(' '); if (/three|webgl|shader|context/i.test(m)) diag('console-' + lvl, { msg: m.slice(0, 240) }, 400); orig(...a) }
++  }
++}
+diff --git a/src/state/exploration.ts b/src/state/exploration.ts
+index 63b60b1..1025ffc 100644
+--- a/src/state/exploration.ts
++++ b/src/state/exploration.ts
+@@ -1,4 +1,5 @@
+ import { useCallback, useEffect, useReducer, useRef } from 'react'
++import { diag } from './diagnostics'
+ 
+ interface State { selected: string | null; hovered: string | null; entering: string | null }
+ type Action = { type: 'select'; id: string | null } | { type: 'hover'; id: string | null } | { type: 'begin'; id: string }
+@@ -28,17 +29,17 @@ export function useExploration({ reduced, go, back, delay = 1100 }: Options) {
+   const enter = useCallback((id?: string | null) => {
+     const target = id ?? live.current.state.selected
+     if (!target || lock.current) return
+-    lock.current = true; dispatch({ type: 'begin', id: target })
++    lock.current = true; diag('nav-enter', { id: target }); dispatch({ type: 'begin', id: target })
+     if (live.current.reduced) live.current.go(target)
+     else timer.current = window.setTimeout(() => live.current.go(target), live.current.delay)
+   }, [])
+   const select = useCallback((id: string | null) => {
+     if (lock.current) return
+     const now = performance.now(), cur = live.current.state.selected
+-    if (id === null) { if (now - lastSel.current < DOUBLE_MS) return; dispatch({ type: 'select', id }); return }   // a "miss" right after selecting is the 2nd click of a double-click: the camera already moved the target
++    if (id === null) { if (now - lastSel.current < DOUBLE_MS) return; diag('nav-deselect'); dispatch({ type: 'select', id }); return }   // a "miss" right after selecting is the 2nd click of a double-click: the camera already moved the target
+     if (id === cur) { if (now - lastSel.current < DOUBLE_MS) enter(id); return }                                    // quick second tap on the selection opens it
+     if (cur !== null && now - lastSel.current < 350) return                                                        // camera is still flying: ignore re-targeting clicks
+-    lastSel.current = now; dispatch({ type: 'select', id })
++    lastSel.current = now; diag('nav-select', { id }); dispatch({ type: 'select', id })
+   }, [enter])
+   const hover = useCallback((id: string | null) => { if (!lock.current) dispatch({ type: 'hover', id }) }, [])
+ 
+diff --git a/src/state/governor.test.ts b/src/state/governor.test.ts
+new file mode 100644
+index 0000000..88d4d00
+--- /dev/null
++++ b/src/state/governor.test.ts
+@@ -0,0 +1,7 @@
++import { describe, expect, it } from 'vitest'
++import { DPR_FLOOR, clampDpr } from './governor'
++describe('pixel-ratio governor', () => {
++  it('stays inside [floor, ceiling]', () => { expect(clampDpr(5, 1.25)).toBe(1.25); expect(clampDpr(0.1, 1.25)).toBe(DPR_FLOOR); expect(clampDpr(1, 1.25)).toBe(1) })
++  it('a ceiling below the floor wins (light tier on very small ceilings)', () => expect(clampDpr(1, 0.5)).toBe(0.5))
++  it('produces stable, rounded values so equal inputs never look like a change', () => expect(clampDpr(0.8500000001, 1.25)).toBe(0.85))
++})
+diff --git a/src/state/governor.ts b/src/state/governor.ts
+new file mode 100644
+index 0000000..359fbb9
+--- /dev/null
++++ b/src/state/governor.ts
+@@ -0,0 +1,27 @@
++import { useLayoutEffect, useSyncExternalStore } from 'react'
++import { diag } from './diagnostics'
++/**
++ * The single source of truth for the canvas pixel ratio.
++ * R3F re-applies the <Canvas dpr> prop on EVERY re-render and reallocates the drawing buffer whenever it differs from the live value.
++ * So the governor (frame-time controller in three/stability.tsx) never calls setDpr itself: it writes here, the scene passes this number
++ * to <Canvas dpr={...}>, and prop and renderer can never disagree (no per-hover reallocation, no ping-pong).
++ */
++export const DPR_FLOOR = 0.6
++export const clampDpr = (v: number, ceiling: number) => Math.round(Math.max(Math.min(DPR_FLOOR, ceiling), Math.min(ceiling, v)) * 100) / 100
++interface S { dpr: number; ceiling: number }
++let st: S = { dpr: typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, ceiling: 2 }
++const subs = new Set<() => void>()
++const emit = () => subs.forEach(f => f())
++export const getGoverned = () => st
++export function setGovernedDpr(v: number, why: string) {
++  const dpr = clampDpr(v, st.ceiling); if (dpr === st.dpr) return
++  diag('dpr', { from: st.dpr, to: dpr, why }); st = { ...st, dpr }; emit()
++}
++export function setCeiling(c: number) { if (c === st.ceiling) return; diag('dpr-ceiling', { from: st.ceiling, to: c }); st = { ceiling: c, dpr: clampDpr(st.dpr, c) }; emit() }
++const subscribe = (f: () => void) => { subs.add(f); return () => { subs.delete(f) } }
++/** The value to hand to <Canvas dpr>. Already clamped to the tier's ceiling during render, so a tier change never yields one stale frame. */
++export function useGovernedDpr(ceiling: number) {
++  const s = useSyncExternalStore(subscribe, getGoverned)
++  useLayoutEffect(() => { setCeiling(ceiling) }, [ceiling])
++  return clampDpr(Math.min(s.dpr, ceiling), ceiling)
++}
+diff --git a/src/state/gpu.test.ts b/src/state/gpu.test.ts
+new file mode 100644
+index 0000000..7464ea2
+--- /dev/null
++++ b/src/state/gpu.test.ts
+@@ -0,0 +1,18 @@
++import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
++import { hasWebGL, probeGpu, resetGpuProbeForTests } from './gpu'
++describe('GPU probe', () => {
++  let contexts = 0, lost = 0
++  beforeEach(() => {
++    contexts = 0; lost = 0; resetGpuProbeForTests()
++    const gl = { getExtension: (n: string) => n === 'WEBGL_lose_context' ? { loseContext: () => { lost++ } } : n === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : null, getParameter: () => 'Test GPU', RENDERER: 2 }
++    vi.stubGlobal('document', { createElement: () => ({ getContext: () => { contexts++; return gl } }) })
++    vi.stubGlobal('performance', { now: () => 0 }); vi.stubGlobal('location', { search: '', hash: '' }); vi.stubGlobal('navigator', { userAgent: 'test' })
++  })
++  afterEach(() => vi.unstubAllGlobals())
++  it('creates at most ONE WebGL context no matter how often it is called (regression: it used to leak one per render)', () => {
++    for (let i = 0; i < 500; i++) hasWebGL()
++    expect(contexts).toBe(1)
++  })
++  it('releases the probe context immediately', () => { probeGpu(); expect(lost).toBe(1) })
++  it('reports the renderer and support', () => { expect(probeGpu()).toEqual({ supported: true, renderer: 'Test GPU' }) })
++})
+diff --git a/src/state/gpu.ts b/src/state/gpu.ts
+new file mode 100644
+index 0000000..bf69898
+--- /dev/null
++++ b/src/state/gpu.ts
+@@ -0,0 +1,24 @@
++import { diag } from './diagnostics'
++export interface GpuInfo { supported: boolean; renderer: string }
++let cached: GpuInfo | null = null
++/**
++ * Probe the GPU ONCE per page load and release the probe context immediately.
++ * (hasWebGL() used to create a new canvas and a new live WebGL context on every call, and it is called while rendering pages that re-render on every
++ *  hover, selection, resolution and tier change. Dozens of leaked contexts blocked the main thread and exceeded Chrome's ~16-context limit, at which point
++ *  the browser destroys the OLDEST context: the scene's own. That was the "graphics vanish, then come back" bug.)
++ */
++export function probeGpu(): GpuInfo {
++  if (cached) return cached
++  let info: GpuInfo = { supported: false, renderer: 'none' }
++  try {
++    const gl = (document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl')) as WebGLRenderingContext | null
++    if (gl) {
++      const ext = gl.getExtension('WEBGL_debug_renderer_info')
++      info = { supported: true, renderer: String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)) }
++      gl.getExtension('WEBGL_lose_context')?.loseContext()
++    }
++  } catch { info = { supported: false, renderer: 'unknown' } }
++  cached = info; diag('gpu-probe', { supported: info.supported, renderer: info.renderer }); return info
++}
++export const hasWebGL = () => probeGpu().supported
++export const resetGpuProbeForTests = () => { cached = null }
+diff --git a/src/state/prefs.ts b/src/state/prefs.ts
+index 13032dd..5df9812 100644
+--- a/src/state/prefs.ts
++++ b/src/state/prefs.ts
+@@ -8,7 +8,7 @@ let reduced = stored === null ? os() : stored === '1'
+ const subs = new Set<() => void>()
+ export const setReducedMotion = (v: boolean) => { reduced = v; try { localStorage.setItem(KEY, v ? '1' : '0') } catch { /* ignore */ } subs.forEach(f => f()) }
+ export const useReducedMotion = () => useSyncExternalStore(f => { subs.add(f); return () => { subs.delete(f) } }, () => reduced)
+-export function hasWebGL() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')) } catch { return false } }
++export { hasWebGL } from './gpu'
+ /** Heuristic for modest hardware: fewer particles and a capped pixel ratio keep the scene smooth on student laptops. */
+ export function isLowPower() {
+   const n = navigator as Navigator & { deviceMemory?: number }
+diff --git a/src/state/quality.ts b/src/state/quality.ts
+index ade6fcf..329985c 100644
+--- a/src/state/quality.ts
++++ b/src/state/quality.ts
+@@ -1,5 +1,7 @@
+ import { useSyncExternalStore } from 'react'
+ import { ORDER, Tier, isTier, pickTier } from './tierPolicy'
++import { diag, registerDiagProvider } from './diagnostics'
++import { probeGpu } from './gpu'
+ export type { Tier } from './tierPolicy'
+ /**
+  * Graphics tiers. The site must never blank the screen, so quality is adaptive:
+@@ -7,49 +9,43 @@ export type { Tier } from './tierPolicy'
+  * - lowered (and remembered) every time the browser loses the WebGL context
+  * - overridable by the visitor (HUD "Graphics" button) or with ?q=high|balanced|light in the URL
+  */
+-export interface TierSpec { dpr: number; points: number; sprite: number; oct: number; dof: number; stars: number; planetFx: boolean }
++export interface TierSpec { dpr: number; points: number; sprite: number; near: number; oct: number; dof: number; stars: number; planetFx: boolean }
+ export const TIERS: Record<Tier, TierSpec> = {
+-  high: { dpr: 1.25, points: 1, sprite: 64, oct: 4, dof: 1, stars: 1, planetFx: true },
+-  balanced: { dpr: 1, points: 0.65, sprite: 36, oct: 3, dof: 0.4, stars: 0.6, planetFx: true },
+-  light: { dpr: 0.85, points: 0.4, sprite: 20, oct: 2, dof: 0, stars: 0.35, planetFx: false },
++  high: { dpr: 1.25, points: 1, sprite: 64, near: 11, oct: 4, dof: 1, stars: 1, planetFx: true },
++  balanced: { dpr: 1, points: 0.65, sprite: 36, near: 14, oct: 3, dof: 0.4, stars: 0.6, planetFx: true },
++  light: { dpr: 0.85, points: 0.4, sprite: 20, near: 18, oct: 2, dof: 0, stars: 0.35, planetFx: false },
+ }
+ export const TIER_LABEL: Record<Tier, string> = { high: 'High', balanced: 'Balanced', light: 'Light' }
+ const KEY = 'nl-tier', SRC = 'nl-tier-src'     // SRC: 'user' (chosen in the HUD / URL) or 'auto' (lowered after a crash)
+ const store = (() => { try { return window.localStorage } catch { return null } })()
+ 
+-function sniffRenderer(): string {
+-  try {
+-    const c = document.createElement('canvas'), gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null
+-    if (!gl) return 'none'
+-    const ext = gl.getExtension('WEBGL_debug_renderer_info'), name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER))
+-    gl.getExtension('WEBGL_lose_context')?.loseContext(); return name
+-  } catch { return 'unknown' }
+-}
+ function initial(renderer: string): Tier {
+   const n = navigator as Navigator & { deviceMemory?: number }
+   return pickTier({ query: new URLSearchParams(location.search).get('q'), saved: store?.getItem(KEY) ?? null, renderer, cores: n.hardwareConcurrency ?? 8, memoryGb: n.deviceMemory ?? 8, coarsePointer: matchMedia('(pointer: coarse)').matches })
+ }
+-const renderer = sniffRenderer()
++const renderer = probeGpu().renderer
+ export interface Quality { tier: Tier; losses: number; renderer: string; failed: boolean; manual: boolean }
+ const q0 = new URLSearchParams(location.search).get('q'), manualAtStart = isTier(q0) || store?.getItem(SRC) === 'user'
+ let state: Quality = { tier: initial(renderer), losses: 0, renderer, failed: false, manual: manualAtStart }
+ const listeners = new Set<() => void>()
+-const set = (p: Partial<Quality>) => { state = { ...state, ...p }; listeners.forEach(l => l()) }
++const set = (p: Partial<Quality>, why = '') => { const from = state.tier; state = { ...state, ...p }; if (state.tier !== from) diag('tier', { from, to: state.tier, why }); listeners.forEach(l => l()) }
++registerDiagProvider('quality', () => ({ tier: state.tier, manual: state.manual, losses: state.losses, failed: state.failed, renderer: state.renderer }))
+ export const getQuality = () => state
+ /** The visitor's own choice: remembered, and never overridden by the slow-frame governor. */
+-export const setTier = (tier: Tier) => { store?.setItem(KEY, tier); store?.setItem(SRC, 'user'); set({ tier, manual: true }) }
++export const setTier = (tier: Tier) => { store?.setItem(KEY, tier); store?.setItem(SRC, 'user'); set({ tier, manual: true }, 'user') }
+ export const cycleTier = () => setTier(ORDER[(ORDER.indexOf(state.tier) + 1) % ORDER.length])
+ /** Called on every WebGL context loss: step down one tier (and remember it); after repeated losses at the lowest tier, give up on 3D. */
+ export function reportContextLoss() {
+   const losses = state.losses + 1, i = ORDER.indexOf(state.tier)
+-  if (i < ORDER.length - 1) { store?.setItem(KEY, ORDER[i + 1]); store?.setItem(SRC, 'auto'); set({ losses, tier: ORDER[i + 1], manual: false }) }   // a crash overrides even a manual choice
+-  else set({ losses, failed: losses >= 4 })
++  if (i < ORDER.length - 1) { store?.setItem(KEY, ORDER[i + 1]); store?.setItem(SRC, 'auto'); set({ losses, tier: ORDER[i + 1], manual: false }, 'context-loss') }   // a crash overrides even a manual choice
++  else { set({ losses, failed: losses >= 4 }, 'context-loss-at-floor'); if (losses >= 4) diag('gave-up-3d', { losses }) }
+ }
+ /** Sustained slow frames even at minimum resolution (reported by the governor in stability.tsx). Session-only, and never overrides a manual choice. */
++let lastSlowAt = -1e9
+ export function reportSlow() {
+-  const i = ORDER.indexOf(state.tier)
+-  if (state.manual || i >= ORDER.length - 1) return false
+-  set({ tier: ORDER[i + 1] }); return true
++  const i = ORDER.indexOf(state.tier), now = performance.now()
++  if (state.manual || i >= ORDER.length - 1 || now - lastSlowAt < 20000) return false      // at most one automatic step every 20 s
++  lastSlowAt = now; set({ tier: ORDER[i + 1] }, 'slow-frames'); return true
+ }
+ const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l) } }
+ export const useQuality = () => useSyncExternalStore(subscribe, getQuality)
+diff --git a/src/three/FrameMonitor.tsx b/src/three/FrameMonitor.tsx
+new file mode 100644
+index 0000000..c6e4c17
+--- /dev/null
++++ b/src/three/FrameMonitor.tsx
+@@ -0,0 +1,49 @@
++import { useEffect, useRef } from 'react'
++import { useFrame, useThree } from '@react-three/fiber'
++import * as THREE from 'three'
++import { bump, diag, setGauge } from '../state/diagnostics'
++import { getQuality } from '../state/quality'
++import { getGoverned } from '../state/governor'
++import { dof, spriteCap } from './cosmos'
++
++/**
++ * Permanent, cheap diagnostics (mounted once inside every Canvas, next to Stability). It answers "were we rendering, and what did the scene look like?"
++ * - renderer-init / renderer-dispose: canvas lifecycle, GPU name, max point size, tier
++ * - shader-error: any program that fails to compile or link (with the driver's log)
++ * - empty-render: 8+ consecutive frames in which NOTHING was drawn (the scene exists but is invisible), with a snapshot of camera, visibility and render budget
++ * - stall / stall-end: the frame loop stopped delivering frames for >1.5 s while the page was visible
++ * - long-frame: single frames >250 ms (rate-limited)
++ * - canvas-resize: drawing-buffer reallocations (each one clears the canvas and churns GPU memory)
++ */
++export function FrameMonitor({ scene }: { scene: 'universe' | 'galaxy' }) {
++  const gl = useThree(s => s.gl), three = useThree(s => s.scene), camera = useThree(s => s.camera)
++  const s = useRef({ last: performance.now(), empty: 0, emptyOpen: false, stallOpen: false, frames: 0, w: 0, h: 0, pr: 0, fpsT: performance.now(), fpsN: 0 })
++  const snapshot = () => {
++    let total = 0, visible = 0, points = 0, meshes = 0; three.traverse(o => { total++; if (o.visible) visible++; if ((o as THREE.Points).isPoints) points++; if ((o as THREE.Mesh).isMesh) meshes++ })
++    const r = gl.info.render, p = camera.position, cam = camera as THREE.PerspectiveCamera
++    return { scene, cam: [p.x, p.y, p.z].map(v => +v.toFixed(1)), fov: cam.fov, near: cam.near, far: cam.far, objects: { total, visible, points, meshes }, lastFrame: { calls: r.calls, points: r.points, tris: r.triangles },
++      tier: getQuality().tier, dpr: getGoverned().dpr, spriteCap: spriteCap.value, dof: [+dof.amount.value.toFixed(2), +dof.focus.value.toFixed(1)], ctxLost: gl.getContext().isContextLost(), hidden: document.hidden }
++  }
++  useEffect(() => {
++    const ctx = gl.getContext() as WebGL2RenderingContext, ext = ctx.getExtension('WEBGL_debug_renderer_info'), st = s.current
++    diag('renderer-init', { scene, gpu: ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'n/a', pointSize: Array.from(ctx.getParameter(ctx.ALIASED_POINT_SIZE_RANGE) as Float32Array), maxTex: ctx.getParameter(ctx.MAX_TEXTURE_SIZE), dpr: gl.getPixelRatio(), tier: getQuality().tier })
++    gl.debug.onShaderError = (g, program) => diag('shader-error', { scene, log: String(g.getProgramInfoLog(program)).slice(0, 300) })
++    const iv = window.setInterval(() => {
++      if (!document.hidden && !ctx.isContextLost() && performance.now() - st.last > 1500 && !st.stallOpen) { st.stallOpen = true; diag('stall', { gapMs: Math.round(performance.now() - st.last), ...snapshot() }) }
++    }, 1000)
++    return () => { window.clearInterval(iv); diag('renderer-dispose', { scene, frames: st.frames }) }
++    // eslint-disable-next-line react-hooks/exhaustive-deps
++  }, [gl])
++  useFrame((_, dt) => {
++    const st = s.current, now = performance.now(), gap = now - st.last; st.last = now; st.frames++; st.fpsN++
++    if (st.stallOpen) { st.stallOpen = false; diag('stall-end', { gapMs: Math.round(gap) }) }
++    if (dt > 0.25) diag('long-frame', { ms: Math.round(dt * 1000), scene }, 1000)
++    const r = gl.info.render      // totals of the PREVIOUS frame (autoReset happens at the start of render())
++    if (r.calls === 0 && st.frames > 5 && !document.hidden && !gl.getContext().isContextLost()) { if (++st.empty === 8 && !st.emptyOpen) { st.emptyOpen = true; diag('empty-render', snapshot()) } }
++    else { if (st.emptyOpen) { st.emptyOpen = false; diag('empty-render-end', { frames: st.empty }) } st.empty = 0 }
++    const c = gl.domElement, pr = gl.getPixelRatio()
++    if (pr !== st.pr || c.width !== st.w || c.height !== st.h) { if (st.pr) { bump('canvas-resize'); diag('canvas-resize', { w: c.width, h: c.height, dpr: pr }, 500) } st.pr = pr; st.w = c.width; st.h = c.height }
++    if (now - st.fpsT >= 1000) { setGauge('fps', Math.round(st.fpsN * 1000 / (now - st.fpsT))); setGauge('drawCalls', r.calls); setGauge('points', r.points); setGauge('geometries', gl.info.memory.geometries); setGauge('textures', gl.info.memory.textures); st.fpsT = now; st.fpsN = 0 }
++  })
++  return null
++}
+diff --git a/src/three/GalaxyScene.tsx b/src/three/GalaxyScene.tsx
+index 54a35f1..f6b47a5 100644
+--- a/src/three/GalaxyScene.tsx
++++ b/src/three/GalaxyScene.tsx
+@@ -6,8 +6,12 @@ import * as THREE from 'three'
+ import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
+ import { CameraRig, DebugProbe, announce, usePulse } from './shared'
+ import { Stability } from './stability'
++import { FrameMonitor } from './FrameMonitor'
++import { Prewarm } from './Prewarm'
++import { useGovernedDpr } from '../state/governor'
++import { diag } from '../state/diagnostics'
+ import { TIERS, Tier } from '../state/quality'
+-import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, dof, galaxyGeometry, glowGeometry, spriteCap, useSpriteMaterial } from './cosmos'
++import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, dof, galaxyGeometry, glowGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
+ import { GALAXY_POINTS, galaxyKind } from './layout'
+ import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
+ 
+@@ -75,17 +79,20 @@ function HostGalaxy({ galaxy, index, pts, reduced }: { galaxy: Galaxy; index: nu
+   return <group position={[-6, -26, -30]} rotation={[0.5, 0, 0.2]} scale={9}><points geometry={geo} material={mat} frustumCulled={false} /><points geometry={core} material={coreMat} frustumCulled={false} /></group>
+ }
+ 
++/** Canvas props are module constants: R3F re-configures the renderer on every re-render, so anything that changes identity (or value) per render is applied again. */
++const CANVAS = { camera: { position: [0, 4, 27] as [number, number, number], fov: 50, near: 0.05, far: 600 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.setClearColor('#02060d', 1) } }
++
+ export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
+ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
+-  const T = TIERS[tier], lowPower = tier !== 'high'
+-  useLayoutEffect(() => { spriteCap.value = T.sprite; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
++  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
++  useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+   const targets = useRef(new Map<string, THREE.Object3D>())
+   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
+   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
+   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
+   return (
+-    <Canvas dpr={[0.6, T.dpr]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 4, 27], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+-      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
++    <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
++      gl={CANVAS.gl} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
+       <Nebula a={galaxy.color} b={second} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} />
+       <Stars radius={90} depth={50} count={Math.round((reduced ? 0.4 : 1) * 3500 * T.stars)} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
+       <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} pts={T.points} reduced={reduced} />
+@@ -93,7 +100,8 @@ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover
+       {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} fx={T.planetFx} oct={T.oct} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
+       <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+-      <Stability maxDpr={T.dpr} /><DebugProbe targets={targets} />
++      <Stability /><FrameMonitor scene="galaxy" /><DebugProbe targets={targets} />
++      <Prewarm tier={tier} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/Prewarm.tsx b/src/three/Prewarm.tsx
+new file mode 100644
+index 0000000..86e516a
+--- /dev/null
++++ b/src/three/Prewarm.tsx
+@@ -0,0 +1,24 @@
++import { useEffect } from 'react'
++import { useThree } from '@react-three/fiber'
++import { GL_EVENT } from './light'
++import { diag } from '../state/diagnostics'
++/**
++ * Compile every shader program up front (mounted once inside every Canvas, last). three.js only compiles a material when it is first drawn, so objects that
++ * start hidden (the selection reticle) or materials created by a tier change were compiled in the middle of an interaction: a multi-hundred-millisecond
++ * hitch (far worse through ANGLE/D3D on Windows) and a prime trigger for GPU-watchdog context loss. renderer.compile() traverses hidden objects too;
++ * compileAsync uses KHR_parallel_shader_compile when available so it does not block the frame loop. Re-run after a tier change and after a context restore.
++ */
++export function Prewarm({ tier }: { tier: string }) {
++  const gl = useThree(s => s.gl), scene = useThree(s => s.scene), camera = useThree(s => s.camera)
++  useEffect(() => {
++    let dead = false
++    const run = (why: string) => {
++      const t0 = performance.now(), before = gl.info.programs?.length ?? 0
++      gl.compileAsync(scene, camera).then(() => { if (!dead) diag('prewarm', { why, ms: Math.round(performance.now() - t0), programs: [before, gl.info.programs?.length ?? 0] }) }).catch(e => diag('prewarm-failed', { why, msg: String(e).slice(0, 160) }))
++    }
++    run('mount/tier')
++    const onGl = (e: Event) => { if ((e as CustomEvent).detail === 'restored') run('context-restored') }
++    window.addEventListener(GL_EVENT, onGl); return () => { dead = true; window.removeEventListener(GL_EVENT, onGl) }
++  }, [gl, scene, camera, tier])
++  return null
++}
+diff --git a/src/three/UniverseScene.tsx b/src/three/UniverseScene.tsx
+index 05925b2..f29b1c6 100644
+--- a/src/three/UniverseScene.tsx
++++ b/src/three/UniverseScene.tsx
+@@ -6,8 +6,12 @@ import * as THREE from 'three'
+ import { GALAXIES, Galaxy } from '../data/universe'
+ import { CameraRig, DebugProbe, announce, usePulse } from './shared'
+ import { Stability } from './stability'
++import { FrameMonitor } from './FrameMonitor'
++import { Prewarm } from './Prewarm'
++import { useGovernedDpr } from '../state/governor'
++import { diag } from '../state/diagnostics'
+ import { TIERS, Tier } from '../state/quality'
+-import { DeepField, Nebula, Reticle, coreFor, dof, galaxyGeometry, spriteCap, useSpriteMaterial } from './cosmos'
++import { DeepField, Nebula, Reticle, coreFor, dof, galaxyGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
+ import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
+ 
+ interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; pts: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
+@@ -41,21 +45,25 @@ function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHo
+   )
+ }
+ 
++/** Canvas props are module constants: R3F re-configures the renderer on every re-render, so anything that changes identity (or value) per render is applied again. */
++const CANVAS = { camera: { position: [0, 11, 40] as [number, number, number], fov: 50, near: 0.05, far: 600 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.setClearColor('#02060d', 1) } }
++
+ export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
+ export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
+-  const T = TIERS[tier], lowPower = tier !== 'high'
+-  useLayoutEffect(() => { spriteCap.value = T.sprite; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
++  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
++  useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
+   return (
+-    <Canvas dpr={[0.6, T.dpr]} onCreated={({ gl }) => gl.setClearColor('#02060d', 1)} style={{ background: '#02060d' }} camera={{ position: [0, 11, 40], fov: 50, near: 0.05, far: 600 }} onPointerMissed={() => onSelect(null)}
+-      gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
++    <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
++      gl={CANVAS.gl} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
+       <Nebula a="#1b3d7a" b="#5a2a6e" seed={3.7} amount={0.22} reduced={reduced} />
+       <Stars radius={110} depth={60} count={Math.round((reduced ? 0.35 : 1) * 5000 * T.stars)} factor={3.2} saturation={0.2} fade speed={reduced ? 0 : 0.25} />
+       <DeepField colors={colors} reduced={reduced} />
+       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} pts={T.points} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
+       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
+       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+-      <Stability maxDpr={T.dpr} /><DebugProbe targets={targets} />
++      <Stability /><FrameMonitor scene="universe" /><DebugProbe targets={targets} />
++      <Prewarm tier={tier} />
+     </Canvas>
+   )
+ }
+diff --git a/src/three/cosmos.tsx b/src/three/cosmos.tsx
+index fffc192..4001c65 100644
+--- a/src/three/cosmos.tsx
++++ b/src/three/cosmos.tsx
+@@ -11,6 +11,8 @@ const TAU = Math.PI * 2
+ export const dof = { focus: { value: 10 }, amount: { value: 0 }, max: { value: 1 } }
+ /** Largest on-screen sprite diameter in px; the main overdraw control (set per graphics tier). */
+ export const spriteCap = { value: 64 }
++/** Sprites stop growing closer than this distance (stars are point sources). Without it a sprite's area grows as 1/distance², so flying toward a galaxy multiplied the fill cost by up to ~30x. */
++export const spriteNear = { value: 10 }
+ 
+ /* ---------- Nebula backdrop: a procedural fbm-noise sky that follows the camera (infinitely distant) ---------- */
+ export const NOISE_GLSL = `
+@@ -66,14 +68,14 @@ export function Nebula({ a, b, seed, amount = 0.2, reduced }: { a: string; b: st
+ 
+ /* ---------- Soft round additive sprites with per-point differential rotation, twinkle and depth-of-field ---------- */
+ const PT_V = `attribute vec3 aColor; attribute float aSize; attribute float aOmega;
+-uniform float uPx, uTime, uFocus, uDof, uCap; varying vec3 vC; varying float vBlur;
++uniform float uPx, uTime, uFocus, uDof, uCap, uNear; varying vec3 vC; varying float vBlur;
+ void main(){
+   float a = uTime * aOmega, c = cos(a), s = sin(a);
+   vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
+   vec4 mv = modelViewMatrix * vec4(p, 1.0); float dist = max(-mv.z, 0.1);
+   float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
+   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
+-  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / dist, 1.0, uCap);
++  gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / max(dist, uNear), 1.0, uCap);
+   vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
+ }`
+ const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
+@@ -83,7 +85,7 @@ void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard;
+ }`
+ export function useSpriteMaterial(opacity = 0.9, reduced = false) {
+   const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: PT_V, fragmentShader: PT_F,
+-    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount, uCap: spriteCap } }), [opacity])
++    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uOpacity: { value: opacity }, uFocus: dof.focus, uDof: dof.amount, uCap: spriteCap, uNear: spriteNear } }), [opacity])
+   const h = useThree(s => s.size.height), dpr = useThree(s => s.viewport.dpr)
+   mat.uniforms.uPx.value = h * dpr * 0.058
+   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
+@@ -189,8 +191,8 @@ export function galaxyGeometry(kind: GalaxyKind, color: string, seed: number, co
+       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+         const x = (i / (n - 1) * 2 - 1) * half, z = (j / (n - 1) * 2 - 1) * half, rad = Math.hypot(x, z); if (rad > half) continue
+         const y = -0.55 * R * Math.exp(-Math.pow(rad / (0.42 * R), 2)) + 0.09 * R * Math.sin(8 * rad / R) * Math.exp(-rad / R) + 0.06 * R * Math.sin(5 * x / R) * Math.cos(5 * z / R)
+-        const k = THREE.MathUtils.clamp((y / R + 0.55) / 0.7, 0, 1); c.copy(warm).lerp(base, k).multiplyScalar(0.5 + 0.5 * k + 0.4 * Math.exp(-rad * rad)); const node = (i % 6 === 0 && j % 6 === 0)
+-        push(b, x + gauss(r) * 0.01, y, z + gauss(r) * 0.01, node ? c.clone().lerp(knot, 0.5) : c, node ? 2.4 : 0.7 + r() * 0.4, 0.07)
++        const k = THREE.MathUtils.clamp((y / R + 0.55) / 0.7, 0, 1); c.copy(warm).lerp(base, k).multiplyScalar(0.7 + 0.5 * k + 0.7 * Math.exp(-rad * rad * 2)); const node = (i % 6 === 0 && j % 6 === 0)
++        push(b, x + gauss(r) * 0.01, y, z + gauss(r) * 0.01, node ? c.clone().lerp(knot, 0.5) : c, node ? 3.2 : 1.1 + r() * 0.5, 0.07)
+       } break }
+     case 'polar-ring': {                                                                                   // an S0 disc wrapped by a polar ring orbiting over its poles
+       spiral(b, r, { count: Math.floor(count * 0.62), radius: 0.7 * R, arms: 0, twist: 0, bulge: 0.3, thick: 0.05, base: warm.clone().lerp(base, 0.25), warm, knot, omega: diff })
+diff --git a/src/three/layout.ts b/src/three/layout.ts
+index 26d226f..1434fa4 100644
+--- a/src/three/layout.ts
++++ b/src/three/layout.ts
+@@ -13,5 +13,5 @@ export type GalaxyKind = 'grand-spiral' | 'barred' | 'elliptical' | 'ring' | 'ne
+ export const GALAXY_KINDS: GalaxyKind[] = ['barred', 'elliptical', 'grand-spiral', 'ring', 'nebula', 'lorenz', 'collision', 'globular', 'lattice', 'polar-ring']
+ export const galaxyKind = (i: number): GalaxyKind => GALAXY_KINDS[i % GALAXY_KINDS.length]
+ /** Size (in sprite units) of the luminous core glow per kind; 0 = none. */
+-export const CORE_SIZE: Record<GalaxyKind, number> = { 'grand-spiral': 9, barred: 8, elliptical: 15, ring: 5, nebula: 0, lorenz: 3, collision: 6, globular: 13, lattice: 4, 'polar-ring': 7 }
++export const CORE_SIZE: Record<GalaxyKind, number> = { 'grand-spiral': 9, barred: 8, elliptical: 15, ring: 5, nebula: 0, lorenz: 3, collision: 6, globular: 13, lattice: 9, 'polar-ring': 7 }
+ export const GALAXY_POINTS = { full: 5200, low: 3000 }
+diff --git a/src/three/planets.tsx b/src/three/planets.tsx
+index 669448e..ddce817 100644
+--- a/src/three/planets.tsx
++++ b/src/three/planets.tsx
+@@ -67,7 +67,7 @@ void main(){
+   float ndl = dot(N, L); float diff = max(0.0, (ndl + 0.1) / 1.1); diff = diff * diff * (3.0 - 2.0 * diff) * 0.55 + diff * 0.45;
+   float sunPow = clamp(5.0 / (1.0 + length(vWP) * 0.45), 0.65, 1.15);
+   vec3 H = normalize(L + V); float sp = pow(max(dot(N, H), 0.0), shin) * spec * step(0.0, ndl);
+-  vec3 col = albedo * uSun * diff * sunPow * 1.0 + uSun * sp * 0.6 + albedo * 0.02 + emis;
++  vec3 col = albedo * uSun * diff * sunPow * 1.0 + uSun * sp * 0.6 + albedo * vec3(0.05, 0.06, 0.085) + emis;      // faint cool ambient keeps the night side readable against space
+   float fr = pow(1.0 - max(dot(normalize(vWN), V), 0.0), 3.0);                       // atmospheric scattering: blue day-side limb, warm near the terminator
+   float lit = smoothstep(-0.25, 0.5, dot(normalize(vWN), L)); float twi = smoothstep(0.45, 0.0, dot(normalize(vWN), L)) * smoothstep(-0.3, 0.05, dot(normalize(vWN), L));
+   col += mix(uAtmC, vec3(1.0, 0.5, 0.28), twi * 0.6) * fr * lit * uAtm * 1.25;
+diff --git a/src/three/shared.tsx b/src/three/shared.tsx
+index d52d74e..af85fea 100644
+--- a/src/three/shared.tsx
++++ b/src/three/shared.tsx
+@@ -51,11 +51,22 @@ export function DebugProbe({ targets }: { targets: MutableRefObject<Map<string,
+   const { camera, size, gl, scene } = useThree()
+   useEffect(() => {
+     if (!localStorage.getItem('nl-debug')) return
++    // fill budget: total pixel area of all additive sprites this frame (same maths as the vertex shader), as a multiple of the screen area
++    ;(window as unknown as Record<string, unknown>).__gl = gl
++    ;(window as unknown as Record<string, unknown>).__fill = () => {
++      const v = new THREE.Vector3(), pr = gl.getPixelRatio(), W = gl.domElement.width * gl.domElement.height; let area = 0, pts = 0, maxPx = 0
++      scene.updateMatrixWorld(true)
++      scene.traverse(o => { const pt = o as THREE.Points, m = pt.material as THREE.ShaderMaterial; if (!pt.isPoints || !m?.uniforms?.uPx) return
++        const pos = pt.geometry.getAttribute('position'), sz = pt.geometry.getAttribute('aSize'), u = m.uniforms, focus = u.uFocus.value as number, dd = u.uDof.value as number
++        for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(pt.matrixWorld).applyMatrix4(camera.matrixWorldInverse); const dist = Math.max(-v.z, 0.1); if (v.z > 0) continue
++          const blur = dd * Math.min(2, Math.abs(dist - focus) / Math.max(focus, 0.5)) * 0.4, d = Math.min(u.uCap.value as number, Math.max(1, sz.getX(i) * (1 + blur) * (u.uPx.value as number) / Math.max(dist, u.uNear.value as number))); area += Math.PI / 4 * d * d; pts++; if (d > maxPx) maxPx = d } })
++      return { overdraw: +(area / W).toFixed(1), megaPixels: +(area / 1e6).toFixed(2), sprites: pts, maxSpritePx: +maxPx.toFixed(0), screenMP: +(W / 1e6).toFixed(2), dpr: pr }
++    }
+     ;(window as unknown as Record<string, unknown>).__info = () => {
+       let cap: number | null = null, baked = false
+       scene.traverse(o => { const m = (o as THREE.Mesh).material as THREE.Material & { uniforms?: Record<string, { value: number }>; map?: unknown }
+         if (m?.uniforms?.uCap && cap === null) cap = m.uniforms.uCap.value; if (o.renderOrder === -10 && m?.type === 'MeshBasicMaterial' && m.map) baked = true })
+-      return { geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0, dpr: gl.getPixelRatio(), spriteCap: cap, nebulaBaked: baked }
++      return { geometries: gl.info.memory.geometries, textures: gl.info.memory.textures, programs: gl.info.programs?.length ?? 0, dpr: gl.getPixelRatio(), spriteCap: cap, nebulaBaked: baked, calls: gl.info.render.calls, points: gl.info.render.points, tris: gl.info.render.triangles }
+     }
+     ;(window as unknown as Record<string, unknown>).__probe = (id: string) => {
+       const o = targets.current.get(id); if (!o) return null
+diff --git a/src/three/stability.tsx b/src/three/stability.tsx
+index bb1e6a1..be68109 100644
+--- a/src/three/stability.tsx
++++ b/src/three/stability.tsx
+@@ -2,45 +2,43 @@ import { useEffect, useRef } from 'react'
+ import { useFrame, useThree } from '@react-three/fiber'
+ import { GL_EVENT, GlState } from './light'
+ import { reportContextLoss, reportSlow } from '../state/quality'
++import { DPR_FLOOR, getGoverned, setGovernedDpr } from '../state/governor'
++import { diag } from '../state/diagnostics'
+ 
+ /**
+- * Keeps the renderer alive and the frame rate steady (mounted once inside every Canvas).
+- * 1. WebGL context loss is intercepted (preventDefault, so the browser may restore it) and reported to SceneHost,
+- *    which shows an explanation instead of a silent blank stage and remounts the canvas if no restore arrives.
+- *    After a loss the pixel ratio is cut, because a GPU reset is usually the result of overload.
+- * 2. A small frame-time governor lowers the pixel ratio when the scene runs below ~30 fps and raises it again
+- *    after sustained headroom, so heavy shaders degrade resolution gracefully instead of stalling the GPU.
+- * 3. One quality chain, no competing systems: the governor works INSIDE the current graphics tier (maxDpr comes from the tier),
+- *    a context loss steps the tier down (state/quality), and if the governor is pinned at minimum resolution and the scene is
+- *    still slow, it asks for a lower tier too. All of it flows through the single listener/loop below.
++ * Keeps the renderer alive and the frame rate steady (mounted once inside every Canvas). ONE listener, ONE frame loop, ONE quality chain:
++ * 1. WebGL context loss is intercepted (preventDefault, so the browser may restore it), reported to the tier system (which steps down one tier)
++ *    and to SceneHost, which explains it on screen and rebuilds the canvas if no restore arrives. After a restore the pixel ratio is cut 25%.
++ * 2. A frame-time governor lowers the pixel ratio when the scene runs below ~30 fps and raises it again after sustained headroom.
++ *    It only writes to state/governor.ts; the scene hands that number to <Canvas dpr>, so the renderer is resized exactly once per decision.
++ *    (Previously it called setDpr itself while the Canvas prop said something else: every hover re-render made R3F reset the pixel ratio and
++ *    the governor undo it a frame later, reallocating the drawing buffer ~10x per hover.)
++ * 3. If the governor is pinned at the floor and the scene is still slow, it asks for a lower tier. Adaptation is damped: no decisions during a
++ *    grace period after start-up, a tier change or a context restore (those cause their own hitches), and no upward step for 30 s after a downward one.
+  */
+-export function Stability({ maxDpr, minDpr = 0.6 }: { maxDpr: number; minDpr?: number }) {
+-  const gl = useThree(s => s.gl), get = useThree(s => s.get), setDpr = useThree(s => s.setDpr), invalidate = useThree(s => s.invalidate)
+-  const dpr = useRef(Math.min(window.devicePixelRatio || 1, maxDpr)), win = useRef({ t: 0, n: 0, calm: 0, stuck: 0 })
+-  const apply = (v: number) => { dpr.current = Math.max(minDpr, Math.min(maxDpr, v)); setDpr(dpr.current) }
++export function Stability() {
++  const gl = useThree(s => s.gl), invalidate = useThree(s => s.invalidate)
++  const win = useRef({ t: 0, n: 0, calm: 0, stuck: 0 }), grace = useRef(performance.now() + 4000), noRaise = useRef(0), ceil = useRef(getGoverned().ceiling)
+   useEffect(() => {
+     const el = gl.domElement, send = (d: GlState) => window.dispatchEvent(new CustomEvent(GL_EVENT, { detail: d }))
+-    const lost = (e: Event) => { e.preventDefault(); reportContextLoss(); send('lost') }
+-    const restored = () => { apply(dpr.current * 0.75); send('restored'); invalidate() }
++    const lost = (e: Event) => { e.preventDefault(); diag('gl-context-lost'); reportContextLoss(); send('lost') }
++    const restored = () => { grace.current = performance.now() + 8000; setGovernedDpr(getGoverned().dpr * 0.75, 'context-restored'); diag('gl-context-restored'); send('restored'); invalidate() }
+     el.addEventListener('webglcontextlost', lost, false); el.addEventListener('webglcontextrestored', restored, false)
+     return () => { el.removeEventListener('webglcontextlost', lost); el.removeEventListener('webglcontextrestored', restored) }
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+   }, [gl, invalidate])
+-  // the tier changed: honour its new resolution ceiling immediately
+-  // eslint-disable-next-line react-hooks/exhaustive-deps
+-  useEffect(() => { if (dpr.current > maxDpr) apply(maxDpr) }, [maxDpr])
+   useFrame((_, dt) => {
+-    if (Math.abs(get().viewport.dpr - dpr.current) > 0.01) setDpr(dpr.current)   // R3F re-applies the Canvas dpr prop whenever the parent re-renders; keep the governed value
++    const g = getGoverned(), now = performance.now(), floor = Math.min(DPR_FLOOR, g.ceiling) + 0.01
++    if (g.ceiling !== ceil.current) { ceil.current = g.ceiling; grace.current = now + 15000; win.current = { t: 0, n: 0, calm: 0, stuck: 0 } }   // tier changed
+     if (document.hidden) { win.current = { t: 0, n: 0, calm: 0, stuck: 0 }; return }
+     const w = win.current; w.t += Math.min(dt, 0.5); w.n++
+     if (w.t < 1) return
+     const avg = w.t / w.n; w.t = 0; w.n = 0
++    if (now < grace.current) { w.calm = 0; w.stuck = 0; return }
+     if (avg > 1 / 30) {
+       w.calm = 0
+-      if (dpr.current > minDpr + 0.01) { w.stuck = 0; apply(dpr.current * 0.85) }
+-      else if (++w.stuck >= 6 && reportSlow()) w.stuck = 0               // pinned at minimum resolution for ~6 s and still slow: lower the tier
+-    }
+-    else if (avg < 1 / 50 && dpr.current < maxDpr) { if (++w.calm >= 5) { w.calm = 0; apply(dpr.current * 1.1) } }
++      if (g.dpr > floor) { w.stuck = 0; noRaise.current = now + 30000; setGovernedDpr(g.dpr * 0.85, `slow ${Math.round(1 / avg)}fps`) }
++      else if (++w.stuck >= 6 && reportSlow()) { w.stuck = 0; noRaise.current = now + 30000 }          // pinned at the floor for ~6 s and still slow
++    } else if (avg < 1 / 50 && g.dpr < g.ceiling && now > noRaise.current) { if (++w.calm >= 5) { w.calm = 0; setGovernedDpr(g.dpr * 1.1, 'headroom') } }
+     else { w.calm = 0; w.stuck = 0 }
+   })
+   return null
+-- 
+2.43.0
+
