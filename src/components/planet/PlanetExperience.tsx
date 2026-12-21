@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { Galaxy, Planet } from '../../data/universe'
 import type { PlanetKnowledge } from '../../data/planetKnowledge'
 import type { PlanetUnit } from '../../data/planetCurriculum'
+import PlanetHero from './PlanetHero'
 import './planet.css'
 
 type Props = {
@@ -58,15 +59,8 @@ function PlanetVisual({ id, color }: { id: string; color: string }) {
   </div>
 }
 
-function Orb({ color, id }: { color: string; id: string }) {
-  const n = [...id].reduce((a, c) => a + c.charCodeAt(0), 0)
-  return <div className="pw-orbit-stage" aria-hidden="true">
-    <div className="pw-orbit pw-orbit-a" style={{ transform: 'rotate(' + (n % 35 - 17) + 'deg)' }} />
-    <div className="pw-orbit pw-orbit-b" style={{ transform: 'rotate(' + (65 + n % 25) + 'deg)' }} />
-    <div className="pw-orb" style={{ '--orb-color': color, '--orb-shift': (n % 50) + 'deg' } as CSSProperties} />
-    <span className="pw-orbit-dot" />
-    <span className="pw-orbit-label">KNOWLEDGE WORLD · {id.toUpperCase()}</span>
-  </div>
+function scrollToSection(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 export default function PlanetExperience({ galaxy, planet, knowledge, units, sources, Study, Lab, studyAvailable }: Props) {
@@ -86,16 +80,16 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         <p className="pw-subtitle">{planet.blurb}</p>
         <p className="pw-promise">A dedicated learning world: theory, mathematical structure, visual intuition, experiments, applications and a curated research trail.</p>
         <div className="pw-hero-meta"><span>97 knowledge worlds</span><span>{units.length} learning stages</span><span>{sourceList.length} curated references</span></div>
-        <div className="pw-hero-actions"><a href="#overview" className="pw-primary">Explore this planet <span>↘</span></a><a href="#resources" className="pw-secondary">Research library ↗</a></div>
+        <div className="pw-hero-actions"><button type="button" className="pw-primary" onClick={() => scrollToSection('overview')}>Explore this planet <span>↘</span></button><button type="button" className="pw-secondary" onClick={() => scrollToSection('resources')}>Research library ↗</button></div>
       </div>
-      <Orb color={color} id={planet.id} />
+      <PlanetHero galaxy={galaxy} planet={planet} />
       <div className="pw-hero-index">NEURALIS / {String(galaxy.n).padStart(2, '0')} : {String(galaxy.planets.findIndex(p => p.id === planet.id) + 1).padStart(2, '0')}</div>
     </section>
 
     <div className="pw-layout">
       <aside className="pw-sidebar"><div className="pw-sidebar-sticky">
         <div className="pw-sidebar-label">PLANET NAVIGATION</div>
-        {SECTIONS.map(([id, label], i) => <a key={id} href={'#' + id}><span>{String(i + 1).padStart(2, '0')}</span>{label}</a>)}
+        {SECTIONS.map(([id, label], i) => <button type="button" key={id} className="pw-section-link" onClick={() => scrollToSection(id)}><span>{String(i + 1).padStart(2, '0')}</span>{label}</button>)}
         <div className="pw-sidebar-foot">A knowledge world is explored, not skimmed.</div>
       </div></aside>
 
