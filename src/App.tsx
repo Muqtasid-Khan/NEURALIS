@@ -12,6 +12,7 @@ import Planned from './components/Planned'
 import KnnLab from './pages/KnnLab'
 import KMeansLab from './pages/KMeansLab'
 import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab, PcaLab } from './pages/Labs2'
+import AtlasPage from './pages/AtlasPage'
 import { SECTIONS } from './data/sections'
 export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
