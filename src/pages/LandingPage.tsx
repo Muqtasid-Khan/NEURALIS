@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import SceneHost from '../components/SceneHost'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
@@ -8,10 +8,9 @@ const UniverseScene = lazy(() => import('../three/UniverseScene'))
 
 export default function LandingPage() {
   const reduced = useReducedMotion()
-  const navigate = useNavigate()
   const { tier, failed } = useQuality()
   const [selected, setSelected] = useState<string | null>(null)
-  const [hovered, setHovered] = useState<string | null>(null)
+  const [, setHovered] = useState<string | null>(null)
   // The landing scene is preview-only: pointer interaction may rotate/select,
   // but galaxy entry is reserved for the Enter the universe button.
   const canRenderScene = hasWebGL() && !failed
