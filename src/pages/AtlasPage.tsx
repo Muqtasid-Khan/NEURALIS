@@ -69,8 +69,7 @@ export default function AtlasPage() {
   const { gid = '', pid } = useParams()
   const galaxy = galaxyById(gid)
   const planet = pid ? galaxy?.planets.find(p => p.id === pid) : undefined
-  if (!galaxy || (pid && !planet)) return <Navigate to="/universe" replace />
-  const units = useMemo(() => planet ? buildAtlasUnits(galaxy, planet) : [], [galaxy, planet])
+  const units = useMemo(() => galaxy && planet ? buildAtlasUnits(galaxy, planet) : [], [galaxy, planet])
   const [features, setFeatures] = useState<CountryFeature[]>([])
   const [selected, setSelected] = useState('India')
   const [loadError, setLoadError] = useState(false)
@@ -83,6 +82,7 @@ export default function AtlasPage() {
   }, [])
   const assignments = useMemo(() => {
     const result: Record<string, Assignment> = {}
+    if (!galaxy) return result
     const sorted = [...features].sort((a, b) => continentName(a).localeCompare(continentName(b)) || countryName(a).localeCompare(countryName(b)))
     const counters: Record<string, number> = {}
     for (const feature of sorted) {
@@ -98,6 +98,7 @@ export default function AtlasPage() {
     }
     return result
   }, [features, galaxy, planet, units])
+  if (!galaxy || (pid && !planet)) return <Navigate to="/universe" replace />
   const selectedAssignment = assignments[selected]
   const parentHref = planet ? '/galaxy/' + galaxy.id + '/' + planet.id : '/galaxy/' + galaxy.id
   return <main className="min-h-screen" style={{ background: 'var(--bg)' }}>
