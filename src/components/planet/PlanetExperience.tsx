@@ -100,7 +100,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
             <article className="pw-feature-card pw-feature-main"><span className="pw-card-label">THE QUESTION</span><h3>{knowledge.question}</h3><p>{knowledge.concept}</p></article>
             <article className="pw-feature-card"><span className="pw-card-label">WHY IT MATTERS</span><p>{planet.blurb} The goal is to understand not only what the method does, but why it works, when it is useful and where it can fail.</p></article>
           </div>
-          <div className="pw-visual-grid">
+          <div id="visual" className="pw-visual-grid">
             <div><div className="pw-section-head compact"><div><span className="pw-overline">VISUAL INTUITION</span><h3>See the mechanism</h3></div></div><PlanetVisual id={planet.id} color={color} /></div>
             <aside className="pw-side-note"><span className="pw-card-label">HOW TO READ THIS PLANET</span><ol><li><b>Understand</b><span>Start with intuition and precise definitions.</span></li><li><b>Derive</b><span>Connect the idea to its mathematical model.</span></li><li><b>Experiment</b><span>Change inputs and inspect the consequences.</span></li><li><b>Apply</b><span>Use evidence to decide when the method fits.</span></li></ol></aside>
           </div>
