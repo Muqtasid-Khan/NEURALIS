@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Galaxy, Planet } from '../../data/universe'
@@ -14,14 +14,16 @@ function PlanetModel({ galaxy, planet }: { galaxy: Galaxy; planet: Planet }) {
   const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, new THREE.Color(galaxy.color), profile.seed, new THREE.Color('#fff2df'), 4, true), [profile, galaxy.color])
   const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.13), [profile])
   const ring = useMemo(() => new THREE.MeshStandardMaterial({ color: styleFor(profile.kind, profile.variant).c3, metalness: 0.55, roughness: 0.38, transparent: true, opacity: 0.72, side: THREE.DoubleSide }), [profile])
-  const group = useMemo(() => new THREE.Group(), [])
+  const group = useRef<THREE.Group>(null)
   useFrame(({ clock }) => {
-    group.rotation.y = clock.elapsedTime * profile.spin
-    group.rotation.z = Math.sin(clock.elapsedTime * 0.22 + profile.phase) * profile.wobble
+    if (group.current) {
+      group.current.rotation.y = clock.elapsedTime * profile.spin
+      group.current.rotation.z = Math.sin(clock.elapsedTime * 0.22 + profile.phase) * profile.wobble
+    }
     material.uniforms.uTime.value = clock.elapsedTime
   })
-  return <group ref={node => { if (node && node !== group) node.add(group) }}>
-    <group>
+  return <group>
+    <group ref={group}>
       <mesh geometry={surface} material={material} />
       <mesh scale={1.13}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
       {profile.ringed && <mesh rotation={[Math.PI / 2 + profile.ringTilt, 0, profile.tilt]} material={ring}><torusGeometry args={[1.43, 0.025, 8, 144]} /></mesh>}
