@@ -17,7 +17,7 @@ export function visualFor(id: string, galaxyIndex: number, index: number): Plane
   const unit = (n: number) => ((mix >>> (n % 24)) ^ Math.imul(mix, n + 31)) >>> 0
   const signed = (n: number) => (unit(n) / 0xffffffff) * 2 - 1
   return {
-    kind: SEQUENCE[mix % SEQUENCE.length], variant: mix, seed: (mix % 100000) * 0.0137,
+    kind: SEQUENCE[mix % SEQUENCE.length], variant: mix, seed: mix * 0.0001,
     shape: unit(3) % 8, spin: signed(5) * (0.09 + (unit(7) % 100) / 520),
     axis: (unit(11) % 3) as 0 | 1 | 2, wobble: 0.008 + (unit(13) % 30) / 1000,
     wobbleRate: 0.25 + (unit(17) % 100) / 45, phase: (unit(19) % 6283) / 1000,
