@@ -18,7 +18,7 @@ export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
   useEffect(() => {                                                       // every page gets a meaningful tab title
     const [, area, gid, pid] = pathname.split('/'), g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined, pl = g?.planets.find(x => x.id === pid)
-    const name = pl ? `${pl.title} · ${g!.short}` : g ? `${g.title}` : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'From Mathematics to Machine Intelligence'
+    const name = pl ? `${pl.title} · ${g!.short}` : g ? `${g.title}` : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Machine Learning in Orbit'
     document.title = `NEURALIS — ${name}`
   }, [pathname])
   // The universe and galaxy views are full-screen stages with their own minimal HUD; every other page keeps the standard bar.
