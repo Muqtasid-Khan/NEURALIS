@@ -122,7 +122,7 @@ export default function AtlasPage() {
 
   useEffect(() => {
     let alive = true
-    fetch(`${import.meta.env.BASE_URL}data/countries-110m.geojson`)
+    fetch('/data/countries-110m.geojson')
       .then(response => {
         if (!response.ok) throw new Error('Country boundary data could not be loaded')
         return response.json() as Promise<CountryCollection>
