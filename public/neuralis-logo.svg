@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 276 48" fill="none">
+  <defs><linearGradient id="n" x1="5" y1="5" x2="43" y2="43" gradientUnits="userSpaceOnUse"><stop stop-color="#83F0D8"/><stop offset=".52" stop-color="#58BFE8"/><stop offset="1" stop-color="#A99BFF"/></linearGradient><radialGradient id="core" cx="0" cy="0" r="1" gradientTransform="matrix(0 14 -14 0 24 24)" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF"/><stop offset=".35" stop-color="#B8F8EA"/><stop offset="1" stop-color="#7B8DFF" stop-opacity="0"/></radialGradient></defs>
+  <g stroke="url(#n)" stroke-width="1.5"><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(-34 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(34 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(90 24 24)"/></g>
+  <circle cx="24" cy="24" r="8" fill="url(#core)"/><circle cx="24" cy="24" r="2.3" fill="#F5FFFC"/>
+  <text x="59" y="32.5" fill="#F4F4F2" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="600" letter-spacing="3.5">NEURALIS</text>
+</svg>
