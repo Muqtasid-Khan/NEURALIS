@@ -1,9 +1,8 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import SceneHost from '../components/SceneHost'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
-import { useExploration } from '../state/exploration'
 
 const UniverseScene = lazy(() => import('../three/UniverseScene'))
 
@@ -11,11 +10,10 @@ export default function LandingPage() {
   const reduced = useReducedMotion()
   const navigate = useNavigate()
   const { tier, failed } = useQuality()
-  const ex = useExploration({
-    reduced,
-    go: id => navigate(`/galaxy/${id}`),
-    back: () => {},
-  })
+  const [selected, setSelected] = useState<string | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
+  // The landing scene is preview-only: pointer interaction may rotate/select,
+  // but galaxy entry is reserved for the Enter the universe button.
   const canRenderScene = hasWebGL() && !failed
 
   return (
@@ -25,12 +23,12 @@ export default function LandingPage() {
           <SceneHost>
             <Suspense fallback={null}>
               <UniverseScene
-                selected={ex.selected}
-                onSelect={ex.select}
-                onHover={ex.hover}
-                onEnter={ex.enter}
+                selected={selected}
+                onSelect={setSelected}
+                onHover={setHovered}
+                onEnter={() => {}}
                 reduced={reduced}
-                entering={ex.entering}
+                entering={false}
                 tier={tier}
               />
             </Suspense>
@@ -66,7 +64,7 @@ export default function LandingPage() {
       </section>
 
       <p className="pointer-events-none absolute bottom-5 right-6 z-10 hidden text-[10px] tracking-[.16em] text-white/50 sm:block lg:right-10">
-        DRAG TO ROTATE · SCROLL TO EXPLORE
+        DRAG TO ROTATE · SELECT TO PREVIEW
       </p>
     </main>
   )
