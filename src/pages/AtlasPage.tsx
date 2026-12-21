@@ -16,7 +16,7 @@ type CountryFeature = {
   geometry: { type: 'Polygon' | 'MultiPolygon'; coordinates: PolygonCoordinates | PolygonCoordinates[] }
 }
 type CountryCollection = { type: 'FeatureCollection'; features: CountryFeature[] }
-type Assignment = { id: string; title: string; description: string; detail?: string; index: number; activity?: string; checkpoint?: string }
+type Assignment = { id: string; title: string; description: string; detail?: string; index: number; continent: string; activity?: string; checkpoint?: string }
 const countryName = (f: CountryFeature) => String(f.properties.name ?? f.properties.ADMIN ?? f.properties.NAME ?? 'Unknown territory')
 const continentName = (f: CountryFeature) => String(f.properties.continent ?? f.properties.CONTINENT ?? 'World')
 
@@ -90,10 +90,10 @@ export default function AtlasPage() {
       counters[continent] = index + 1
       if (planet) {
         const unitIndex = index % units.length, unit: AtlasUnit | undefined = units[unitIndex]
-        if (unit) result[countryName(feature)] = { id: unit.id, title: unit.title, description: unit.explanation, detail: unit.focus, index: unitIndex, activity: unit.activity, checkpoint: unit.checkpoint }
+        if (unit) result[countryName(feature)] = { id: unit.id, title: unit.title, description: unit.explanation, detail: unit.focus, index: unitIndex, continent, activity: unit.activity, checkpoint: unit.checkpoint }
       } else {
         const planetIndex = index % galaxy.planets.length, target = galaxy.planets[planetIndex], detail = DETAILS[target.id]
-        result[countryName(feature)] = { id: target.id, title: target.title, description: target.blurb, detail: detail?.idea, index: planetIndex }
+        result[countryName(feature)] = { id: target.id, title: target.title, description: target.blurb, detail: detail?.idea, index: planetIndex, continent }
       }
     }
     return result
@@ -122,6 +122,7 @@ export default function AtlasPage() {
       <aside className="rounded-xl border p-5 sm:p-6 flex flex-col" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
         <p className="text-xs tracking-[.2em] uppercase" style={{ color: 'var(--muted)' }}>Selected country</p>
         <h2 className="font-display text-2xl mt-3">{selected || 'Choose a country'}</h2>
+        {selectedAssignment && <p className="text-xs mt-1 tracking-wider uppercase" style={{ color: 'var(--muted)' }}>{selectedAssignment.continent} · Country learning station</p>}
         {selectedAssignment ? <>
           <p className="text-xs mt-2 tracking-[.12em] uppercase" style={{ color: '#35c8b5' }}>{planet ? 'Learning region ' + (selectedAssignment.index + 1) + ' of ' + units.length : 'Planet ' + (selectedAssignment.index + 1) + ' of ' + galaxy.planets.length}</p>
           <h3 className="text-lg font-semibold mt-5">{selectedAssignment.title}</h3>
