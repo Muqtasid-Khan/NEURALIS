@@ -1,21 +1,15 @@
 import { lazy, Suspense } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import SceneHost from '../components/SceneHost'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
-import { useExploration } from '../state/exploration'
 
 const UniverseScene = lazy(() => import('../three/UniverseScene'))
+const noLandingNavigation = () => {}
 
 export default function LandingPage() {
   const reduced = useReducedMotion()
-  const navigate = useNavigate()
   const { tier, failed } = useQuality()
-  const ex = useExploration({
-    reduced,
-    go: id => navigate(`/galaxy/${id}`),
-    back: () => {},
-  })
   const canRenderScene = hasWebGL() && !failed
 
   return (
@@ -25,12 +19,12 @@ export default function LandingPage() {
           <SceneHost>
             <Suspense fallback={null}>
               <UniverseScene
-                selected={ex.selected}
-                onSelect={ex.select}
-                onHover={ex.hover}
-                onEnter={ex.enter}
+                selected={null}
+                onSelect={noLandingNavigation}
+                onHover={noLandingNavigation}
+                onEnter={noLandingNavigation}
                 reduced={reduced}
-                entering={ex.entering}
+                entering={false}
                 tier={tier}
               />
             </Suspense>
