@@ -33,7 +33,7 @@ function One({ b, Lab, language }: { b: Block; Lab?: ComponentType; language: Co
       <div className="edu-answer"><b>{l.answer}</b> <Rich text={b.answer} /></div><div className="edu-ex-row"><b>{l.interpretation}</b> <Rich text={b.interpretation} /></div></section>
     case 'code': return <figure className="edu-code">{b.caption && <figcaption><Rich text={b.caption} /></figcaption>}<pre dir="ltr"><code>{b.code}</code></pre></figure>
     case 'details': return <details className="edu-details"><summary><Rich text={b.summary} /></summary><div><Blocks blocks={b.blocks} Lab={Lab} language={language} /></div></details>
-    case 'quiz': return <Quiz items={b.items} />
+    case 'quiz': return <Quiz items={b.items} language={language} />
     case 'exercises': return <ol className="edu-ex-list">{b.items.map((e, i) => <li key={i}><div className="edu-exh"><span className="edu-lvl" data-l={e.level}>{LEVEL[language][e.level]}</span></div><div><Rich text={e.q} /></div>
       {e.hint && <p className="edu-hint">{l.hint} <Rich text={e.hint} /></p>}<details className="edu-details inline"><summary>{l.reveal}</summary><div><Rich text={e.answer} /></div></details></li>)}</ol>
     case 'lab': return Lab ? <div className="edu-lab" dir="ltr"><Lab /></div> : null
