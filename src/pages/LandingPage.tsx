@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import SceneHost from '../components/SceneHost'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
@@ -58,10 +58,10 @@ export default function LandingPage() {
           <p className="mt-6 max-w-lg text-base leading-relaxed text-[#b5c0ce] sm:mt-7 sm:text-lg">
             A library of ten galaxies — from mathematical foundations to working models.
           </p>
-          <a href="/universe" className="landing-enter mt-8 inline-flex min-h-14 items-center gap-5 px-7 text-sm font-semibold sm:mt-9 sm:px-8 sm:text-base">
+          <Link to="/universe" className="landing-enter mt-8 inline-flex min-h-14 items-center gap-5 px-7 text-sm font-semibold sm:mt-9 sm:px-8 sm:text-base">
             <span>Enter the universe</span>
             <span aria-hidden="true" className="text-lg">↗</span>
-          </a>
+          </Link>
         </div>
       </section>
 
