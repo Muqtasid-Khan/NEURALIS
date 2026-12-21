@@ -1,9 +1,10 @@
-// Content model for the Urdu knowledge reader. Content files contain data only; rendering lives in src/components/edu.
+// Language-aware content model. English is the default for new Neuralis lessons; Urdu remains an optional translation.
+export type ContentLanguage = 'en' | 'ur'
 export type ChapterKind = 'fundamentals' | 'concepts' | 'math' | 'advanced' | 'applications' | 'lab' | 'practice'
 export interface Param { id: string; label: string; min: number; max: number; step: number; init: number }
 export interface Series { name: string; pts: [number, number][]; kind?: 'line' | 'scatter' | 'bar'; dashed?: boolean }
 export interface ChartSpec {
-  title: string; xLabel: string; yLabel: string; caption: string            // caption = Urdu interpretation
+  title: string; xLabel: string; yLabel: string; caption: string
   series?: Series[]; params?: Param[]; build?: (p: Record<string, number>) => Series[]
   xMin?: number; xMax?: number; yMin?: number; yMax?: number; square?: boolean; xCats?: string[]
 }
@@ -26,5 +27,15 @@ export type Block =
   | { t: 'lab' }
   | { t: 'refs'; items: string[] }
 export interface Chapter { id: string; title: string; kind: ChapterKind; blocks: Block[] }
-export interface PlanetContent { id: string; titleUr: string; subtitleUr: string; intro: string; chapters: Chapter[] }
+export interface PlanetContent {
+  id: string
+  language?: ContentLanguage
+  title?: string
+  subtitle?: string
+  /** Legacy Urdu fields are retained for existing translations; do not use them for new English-first lessons. */
+  titleUr?: string
+  subtitleUr?: string
+  intro: string
+  chapters: Chapter[]
+}
 export type ContentStatus = 'complete' | 'partial'
