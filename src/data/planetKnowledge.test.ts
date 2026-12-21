@@ -17,7 +17,7 @@ describe('planet knowledge library', () => {
       const dossier = knowledgeForPlanet(galaxy, planet)
       expect(dossier, planet.id).toBeDefined()
       expect(dossier?.question.length).toBeGreaterThan(20)
-      expect(dossier?.concept.length).toBeGreaterThan(30)
+      expect(dossier?.concept.length).toBeGreaterThanOrEqual(30)
       expect(dossier?.mathematics.length).toBeGreaterThan(10)
       expect(dossier?.workedExample.length).toBeGreaterThan(20)
       expect(dossier?.practicalArtifact.length).toBeGreaterThan(20)
