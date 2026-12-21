@@ -12,6 +12,7 @@ import Planned from './components/Planned'
 import KnnLab from './pages/KnnLab'
 import KMeansLab from './pages/KMeansLab'
 import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab, PcaLab } from './pages/Labs2'
+import AtlasPage from './pages/AtlasPage'
 import { SECTIONS } from './data/sections'
 export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
@@ -42,7 +43,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Library />} /><Route path="/universe" element={<UniverseHome />} />
         <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
-        <Route path="/readiness" element={<Readiness />} />
+        <Route path="/readiness" element={<Readiness />} /><Route path="/atlas/algorithms/naive-bayes" element={<AtlasPage />} />
         <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/pca" element={<PcaLab />} />
         {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}
       </Routes>
