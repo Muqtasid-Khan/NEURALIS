@@ -1,36 +1,36 @@
-# NEURALIS — Urdu knowledge universe: handoff (milestone 2 in progress)
+# NEURALIS — Learning-content implementation handoff
 
-Branch: `feature/urdu-knowledge` (from `main`). Do NOT push to `main` without review. Baseline before work: tsc clean, 32 tests, build OK.
+Working branch: `feature/urdu-knowledge-integration`. Keep `main` untouched until the owner reviews and merges the pull request.
 
-## Status
-- Architecture: DONE (reader, renderers, audit, registry, live checklist at `/#/readiness`, generated `docs/URDU_CONTENT_STATUS.md`).
-- Planets with complete Urdu content: **2 / 97** — `knn` and `naive-bayes` (9 chapters, 14 equations, 7 tables, 4 charts, 7 solved examples, 9 quiz items, 8 exercises, ~2,500 Urdu words, lab embedded). `knn` (reference planet: 9 chapters, 16 equations, 10 tables, 5 charts, 7 solved examples, 10-question quiz, 9 exercises, embedded lab).
-- Pending: 95. Remaining labs (linear-regression, logistic-regression, decision-tree, kmeans, pca) are untouched and still work.
+## Current verified repository state
+- Universe catalogue: 97 planets across 10 galaxies.
+- Existing registered study guides: `knn` and `naive-bayes`; both are legacy Urdu content.
+- The lesson reader, block renderer, audit, registry, and live readiness checklist are present.
+- The original implementation incorrectly treated Urdu script as a required quality signal. This has been replaced with language-neutral word counting and an explicit English/Urdu language model.
+- English is the default for new content. Urdu remains supported as an optional language and the two existing guides are preserved.
+- The readiness page and checklist now use language-neutral terminology.
+- Direct GitHub API commits have been made to this branch. No local TypeScript, Vitest, or production build has been executed by this connector; do not claim those checks passed until CI or a local run confirms them.
 
-## Architecture
-- `src/content/types.ts` — data model (Chapter, Block: p/h3/eq/def/note/list/table/chart/example/code/details/quiz/exercises/lab/refs).
-- `src/content/<galaxy>/<planet>.ts` + `<planet>/chN.ts` — content only. Inline syntax: `$tex$`, `**bold**`. Use `String.raw` for any string with LaTeX.
-- `src/content/registry.ts` — `CONTENT` (lazy loaders) and `CONTENT_STATUS`. Set `'complete'` only if the audit passes.
-- `src/content/audit.ts` — objective rubric. Complete = chapter kinds fundamentals/concepts/math/advanced/applications/practice, eq>=8, tables>=4, charts>=3, examples>=4, quiz>=8, exercises>=6, >=2500 Urdu words, no structural problems, lab chapter iff the planet has a lab.
-- `src/components/edu/*` — Reader (RTL, chapter TOC), Blocks, Rich (KaTeX inline/display as LTR islands, Latin terms isolated), Chart (SVG, optional sliders), Quiz. Lazy-loaded (`StudyPlanet`) so the 3D bundle is unchanged. Font: Noto Naskh Arabic.
-- `src/pages/PlanetPage.tsx` — renders the reader when the planet is in `CONTENT`, otherwise the old behaviour (lab or placeholder). `universe.ts` and all 3D code are untouched (`universe.test.ts` still asserts the original statuses).
-- Tests: `registry.test.ts` (structure + honest status), `render.test.tsx` (every chapter renders, no KaTeX errors).
+## Content model
+- `src/content/types.ts`: `ContentLanguage = 'en' | 'ur'`; language-aware `PlanetContent` with English-first `title` and `subtitle`, plus legacy `titleUr` and `subtitleUr`.
+- `src/content/<galaxy>/<planet>.ts`: lazy-loaded planet content.
+- `src/content/registry.ts`: `CONTENT` loaders and `CONTENT_STATUS`.
+- `src/content/audit.ts`: language-neutral audit for chapter coverage, equations, tables, charts, worked examples, quizzes, exercises, word count, math delimiters, and lab consistency.
+- `src/components/edu/Reader.tsx`: chooses LTR English or RTL Urdu from the content language.
+- `src/components/edu/Blocks.tsx`: localizes reader labels while preserving shared content blocks.
+- `src/components/edu/edu.css`: English-first typography with Urdu font support.
+- `src/pages/Readiness.tsx`: live 97-planet status.
+- `scripts_status.ts`: generates `docs/CONTENT_STATUS.md`.
 
-## Adding a planet (procedure)
-1. Create `src/content/<galaxy>/<id>.ts` (+ chapter files). Charts must come from real formulas or computations via `src/ml/*`; never invent numbers, datasets, results or references (cite only sources you are certain exist).
-2. Register in `CONTENT` and `CONTENT_STATUS` (start as `'partial'`).
-3. If the planet has a lab (`lab` in universe.ts) include a `{t:'lab'}` block; otherwise do not.
-4. `npx tsc --noEmit && npx vitest run && npm run build`; then promote to `'complete'` only if tests pass.
-5. Regenerate checklist: `npx vite-node scripts_status.ts > docs/URDU_CONTENT_STATUS.md`.
+## Completion policy
+A planet must not be marked complete merely because a page, description, or lab exists. The content should teach the concept from fundamentals through advanced reasoning and applications, include mathematically correct derivations, reproducible numerical examples, meaningful computed visualizations, code where relevant, at least 8 quiz questions and 6 exercises with answers, and all required chapter kinds. If a planet has an existing lab, its reader must embed that lab. Mark it `partial` until the content and required implementation are actually present and verified.
 
-## Content-type guidance for the 97 planets
-Algorithms (11): same 9-chapter pattern as kNN. Math Foundations (12) and Data Science (12): textbook chapters. Artifacts/Visualization/Simulation/What-If/Applications/Python/Assessment: Urdu documentation + the functional tool (new interactive components still need to be built; do not mark complete until they exist).
+## Authoring sequence
+1. Preserve the existing kNN and Naive Bayes material.
+2. Complete the algorithm galaxy in a coherent order: Linear Regression, Logistic Regression, Decision Trees, k-Means, PCA, then SVM, Random Forests, Manifold Learning, and Face Detection.
+3. Build the mathematics and data-science foundations that support those algorithms.
+4. Implement each artifact, visualization, simulator, comparison tool, application, Python tool, and assessment planet as an actual usable experience—not just descriptive prose.
+5. Add tests for every new content module; run typecheck, tests, and production build before promoting statuses.
 
-## Next steps (in order)
-Linear Regression, Logistic Regression, Decision Trees, k-Means, PCA (labs exist; Naive Bayes done) → SVM, Random Forests, Manifold Learning, Face Detection → Mathematical Foundations galaxy → Data Science → remaining galaxies.
-
-## User preferences
-Urdu is the educational language; keep English technical terms; premium academic UI; explain mathematics for understanding (concept, formula, variables, interpretation, how to explain to a professor). Update this handoff after each milestone.
-
-## Chapter template that passes the audit (copy from naive-bayes)
-intro(fundamentals) → concepts → math → concepts → concepts → lab → advanced (+refs) → applications (+code) → practice. Verify every number in examples with a script before writing it; label illustrative data as illustrative. Note the audit's word threshold is close to the floor for naive-bayes; prefer more prose in new planets.
+## Educational standard
+Write in clear academic English by default. Define every symbol, explain assumptions, show derivations step by step, distinguish illustrative examples from measured data, show units where relevant, explain what results mean, discuss limitations and failure modes, and include references only when the source is known and verifiable. Keep the existing premium Neuralis visual identity and lazy-load lesson content so the 3D universe does not pay the initial bundle cost.
