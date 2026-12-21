@@ -18,6 +18,7 @@ export default function PlanetPage() {
       <Link to="/universe" className="underline">Universe</Link> › <Link to={`/galaxy/${g.id}`} className="underline">{g.title}</Link> › {p.title} <span className="ml-2"><StatusBadge s={p.status} /></span>
       {CONTENT_STATUS[p.id] && <span className="ml-2 text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: 'var(--line)', color: '#48D6C1' }}>{CONTENT_STATUS[p.id] === 'complete' ? 'Study guide: complete' : 'Study guide: in progress'}</span>}
     </nav></div>
+    {p.id === 'naive-bayes' && <div className="max-w-6xl mx-auto px-6 pt-5"><Link to="/atlas/algorithms/naive-bayes" className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm" style={{ borderColor: 'var(--line)', color: '#35c8b5' }}>Explore the 3D geographical learning atlas →</Link></div>}
     {!CONTENT[p.id] && DETAILS[p.id] && <dl className="max-w-6xl mx-auto px-6 pt-6 grid md:grid-cols-3 gap-5 text-sm">
       {([['The idea', DETAILS[p.id].idea], ['How it works', DETAILS[p.id].how], ['Where it is used', DETAILS[p.id].use]] as const).map(([h, t]) => <div key={h} className="border-t pt-3" style={{ borderColor: g.color }}><dt className="font-display text-lg">{h}</dt><dd className="mt-1" style={{ color: 'var(--muted)' }}>{t}</dd></div>)}
     </dl>}
