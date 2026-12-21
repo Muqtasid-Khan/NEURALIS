@@ -1,7 +1,7 @@
 import { DETAILS } from './details'
 import type { Galaxy, Planet } from './universe'
 
-export interface AtlasUnit {
+export interface PlanetUnit {
   id: string
   title: string
   focus: string
@@ -45,7 +45,7 @@ const stepNames = [
   ['Practice and mastery', 'Test understanding and explain the result in your own words.'],
 ] as const
 
-export function buildAtlasUnits(galaxy: Galaxy, planet: Planet): AtlasUnit[] {
+export function buildPlanetUnits(galaxy: Galaxy, planet: Planet): PlanetUnit[] {
   const detail = DETAILS[planet.id]
   const idea = detail?.idea ?? planet.blurb
   const mechanics = detail?.how ?? 'Study the inputs and outputs of this topic, identify its assumptions, and trace how each stage transforms information.'
