@@ -1,0 +1,262 @@
+From f7a918620c41d67a43c82ee38ee696dd34304800 Mon Sep 17 00:00:00 2001
+From: Muqtasid Khan <muqtasid@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 15:40:12 +0000
+Subject: [PATCH] Add library front page with particle figure; richer algorithm
+ descriptions
+
+---
+ src/App.tsx                      |  5 +--
+ src/components/ParticleField.tsx | 49 +++++++++++++++++++++++++
+ src/data/details.ts              | 15 ++++++++
+ src/pages/GalaxyPage.tsx         | 10 +++---
+ src/pages/Library.tsx            | 62 ++++++++++++++++++++++++++++++++
+ src/pages/PlanetPage.tsx         |  6 +++-
+ 6 files changed, 139 insertions(+), 8 deletions(-)
+ create mode 100644 src/components/ParticleField.tsx
+ create mode 100644 src/data/details.ts
+ create mode 100644 src/pages/Library.tsx
+
+diff --git a/src/App.tsx b/src/App.tsx
+index 91f6875..bfbcf7d 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,6 +1,7 @@
+ import { useEffect, useState } from 'react'
+ import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+ import UniverseHome from './pages/UniverseHome'
++import Library from './pages/Library'
+ import GalaxyPage from './pages/GalaxyPage'
+ import PlanetPage from './pages/PlanetPage'
+ import CustomCursor from './components/CustomCursor'
+@@ -20,7 +21,7 @@ export default function App() {
+     document.title = `NEURALIS — ${name}`
+   }, [pathname])
+   // The universe and galaxy views are full-screen stages with their own minimal HUD; every other page keeps the standard bar.
+-  const immersive = pathname === '/' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
++  const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
+   const [theme, setTheme] = useState<'dark'|'light'>('dark')
+   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+   const link = ({isActive}:{isActive:boolean}) => 'px-2 py-1 rounded text-sm whitespace-nowrap ' + (isActive ? 'bg-teal text-midnight' : '')
+@@ -39,7 +40,7 @@ export default function App() {
+         </div>
+       </nav>}
+       <Routes>
+-        <Route path="/" element={<UniverseHome />} />
++        <Route path="/" element={<Library />} /><Route path="/universe" element={<UniverseHome />} />
+         <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
+         <Route path="/readiness" element={<Readiness />} />
+         <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/pca" element={<PcaLab />} />
+diff --git a/src/components/ParticleField.tsx b/src/components/ParticleField.tsx
+new file mode 100644
+index 0000000..5724d0f
+--- /dev/null
++++ b/src/components/ParticleField.tsx
+@@ -0,0 +1,49 @@
++import { useEffect, useRef } from 'react'
++type P = [number, number, number]
++const TAU = Math.PI * 2, U = 150, V = 18
++/** Closed curves that a tube of points is wrapped around. */
++const CURVES: ((t: number) => P)[] = [
++  t => [(Math.sin(t) + 2 * Math.sin(2 * t)) / 3, (Math.cos(t) - 2 * Math.cos(2 * t)) / 3, -Math.sin(3 * t) / 2.5],
++  t => [Math.cos(t), Math.sin(t), Math.sin(2 * t) * 0.25],
++  t => { const r = 0.7 + 0.28 * Math.cos(5 * t); return [r * Math.cos(2 * t), r * Math.sin(2 * t), 0.35 * Math.sin(5 * t)] },
++]
++function tube(curve: (t: number) => P) {
++  const out = new Float32Array(U * V * 3)
++  for (let i = 0; i < U; i++) {
++    const t = i / U * TAU, c = curve(t), n = curve(t + 0.001)
++    let d = [n[0] - c[0], n[1] - c[1], n[2] - c[2]]; const l = Math.hypot(...d); d = d.map(x => x / l)
++    let a = [-d[1], d[0], 0]; const al = Math.hypot(...a) || 1; a = a.map(x => x / al)
++    const b = [d[1] * a[2] - d[2] * a[1], d[2] * a[0] - d[0] * a[2], d[0] * a[1] - d[1] * a[0]]
++    for (let j = 0; j < V; j++) { const q = j / V * TAU; for (let k = 0; k < 3; k++) out[(i * V + j) * 3 + k] = c[k] + 0.24 * (Math.cos(q) * a[k] + Math.sin(q) * b[k]) }
++  }
++  return out
++}
++export default function ParticleField({ shape, moving }: { shape: number; moving: boolean }) {
++  const ref = useRef<HTMLCanvasElement>(null), live = useRef({ shape, moving }); live.current = { shape, moving }
++  useEffect(() => {
++    const c = ref.current!, x = c.getContext('2d'); if (!x) return
++    const shapes = CURVES.map(tube), pts = shapes[0].slice(), coarse = matchMedia('(pointer: coarse)').matches
++    let raf = 0, angle = 0.4, last = performance.now()
++    const draw = (now: number) => {
++      const dt = Math.min(0.05, (now - last) / 1000); last = now
++      const { shape: s, moving: m } = live.current, goal = shapes[s % shapes.length]
++      if (m) angle += dt * 0.22
++      const k = m ? 1 - Math.exp(-dt * 3) : 1
++      const dpr = Math.min(devicePixelRatio, coarse ? 1.25 : 1.75), w = c.clientWidth, h = c.clientHeight
++      if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr) }
++      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'
++      const ca = Math.cos(angle), sa = Math.sin(angle), cb = Math.cos(0.45), sb = Math.sin(0.45), R = Math.min(w, h) * 0.34, step = coarse ? 2 : 1
++      for (let i = 0; i < U * V; i += step) {
++        const n = i * 3; for (let j = 0; j < 3; j++) pts[n + j] += (goal[n + j] - pts[n + j]) * k
++        const px = pts[n] * ca + pts[n + 2] * sa, z0 = pts[n + 2] * ca - pts[n] * sa, py = pts[n + 1] * cb - z0 * sb, z = pts[n + 1] * sb + z0 * cb
++        const f = 3 / (3 - z), r = Math.max(0.7, 1.1 * f + z * 0.5)
++        x.fillStyle = i % 7 < 3 ? '#63d8ff' : '#b39dff'; x.globalAlpha = Math.max(0.15, 0.55 + z * 0.35)
++        x.fillRect(w / 2 + px * R * f, h / 2 + py * R * f, r, r)
++      }
++      raf = requestAnimationFrame(draw)
++    }
++    raf = requestAnimationFrame(draw)
++    return () => cancelAnimationFrame(raf)
++  }, [])
++  return <canvas ref={ref} aria-hidden className="w-full h-full block" />
++}
+diff --git a/src/data/details.ts b/src/data/details.ts
+new file mode 100644
+index 0000000..44415a0
+--- /dev/null
++++ b/src/data/details.ts
+@@ -0,0 +1,15 @@
++export interface Detail { idea: string; how: string; use: string }
++const D = (idea: string, how: string, use: string): Detail => ({ idea, how, use })
++export const DETAILS: Record<string, Detail> = {
++  knn: D('A new point takes the label most common among its nearest labelled examples.', 'Measure the distance to every training point, keep the k closest and let them vote. A small k follows noise; a large k smooths over real boundaries.', 'Recommendation, pattern recognition and quick baselines.'),
++  'naive-bayes': D("Bayes' theorem picks the most probable class for the evidence.", 'Multiply each class prior by the likelihood of every feature, assuming features are independent given the class.', 'Spam filtering and text categorisation.'),
++  'linear-regression': D('A straight line, or hyperplane, predicts a continuous quantity.', 'Choose the weights that minimise the sum of squared residuals, directly or by gradient descent.', 'Price, demand and trend estimation.'),
++  'logistic-regression': D('A linear score becomes a probability between 0 and 1.', 'Pass the score through the sigmoid, fit by minimising cross-entropy, then apply a decision threshold.', 'Pass or fail, churn and risk scoring.'),
++  svm: D('The best separator leaves the widest margin between classes.', 'Only the closest points, the support vectors, fix the boundary. Kernels allow curved boundaries.', 'Text and image classification with many features.'),
++  'decision-trees': D('A sequence of simple questions leads to a prediction.', 'At each node, pick the split that most reduces impurity, measured by Gini or entropy. Limit depth to avoid overfitting.', 'Decisions that must be explained.'),
++  'random-forests': D('Many varied trees together are steadier than one.', 'Train each tree on a bootstrap sample with random feature subsets, then vote or average.', 'Strong general-purpose prediction on tables.'),
++  'k-means': D('Unlabelled points are grouped around k centres.', 'Assign each point to its nearest centre, move each centre to the mean of its points, and repeat until stable.', 'Customer segments and image colour compression.'),
++  pca: D('Fewer axes can keep most of the variation in the data.', 'Centre the data, find the eigenvectors of the covariance matrix and project onto the leading ones.', 'Compression, noise reduction and plotting.'),
++  'manifold-learning': D('High-dimensional data often lies on a curved, low-dimensional surface.', 'MDS preserves distances, Isomap preserves distances along the surface and LLE preserves local neighbourhoods.', 'Unrolling structures that PCA would flatten.'),
++  'face-detection': D('The task is to locate faces in an image, not to identify anyone.', 'Slide a window across positions and scales, score its features and keep detections above a threshold.', 'Camera focus and photo organisation.'),
++}
+diff --git a/src/pages/GalaxyPage.tsx b/src/pages/GalaxyPage.tsx
+index e75411f..4c292c2 100644
+--- a/src/pages/GalaxyPage.tsx
++++ b/src/pages/GalaxyPage.tsx
+@@ -15,25 +15,25 @@ export const StatusBadge = ({ s }: { s: string }) => <span className="text-xs fo
+ 
+ export default function GalaxyPage() {
+   const { gid = '' } = useParams(), g = galaxyById(gid)
+-  if (!g) return <Navigate to="/" replace />
++  if (!g) return <Navigate to="/universe" replace />
+   const { failed } = useQuality()
+   return hasWebGL() && !failed ? <Stage key={g.id} gid={g.id} /> : <ListView gid={g.id} />
+ }
+ 
+ function Stage({ gid }: { gid: string }) {
+   const g = galaxyById(gid)!, index = GALAXIES.indexOf(g), nav = useNavigate(), reduced = useReducedMotion(), { tier } = useQuality()
+-  const ex = useExploration({ reduced, go: pid => nav(planetPath(gid, pid)), back: () => nav('/') })
++  const ex = useExploration({ reduced, go: pid => nav(planetPath(gid, pid)), back: () => nav('/universe') })
+   const shown = g.planets.find(p => p.id === (ex.hovered ?? ex.selected)), chosen = !!shown && shown.id === ex.selected
+   return (
+     <main className="stage" aria-label={g.title}>
+       <SceneHost><GalaxyScene galaxy={g} index={index} selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} tier={tier} /></SceneHost>
+-      <Hud crumbs={<><Link to="/" className="underline">Universe</Link> › <span style={{ color: g.color }}>{g.short}</span>{shown ? <> › {shown.title}</> : null}</>} indexTitle="Planets" activeId={ex.selected} onItem={ex.select} reduced={reduced}
++      <Hud crumbs={<><Link to="/universe" className="underline">Universe</Link> › <span style={{ color: g.color }}>{g.short}</span>{shown ? <> › {shown.title}</> : null}</>} indexTitle="Planets" activeId={ex.selected} onItem={ex.select} reduced={reduced}
+         items={g.planets.map(p => ({ id: p.id, label: p.title, color: g.color, note: p.lab ? 'lab' : undefined }))} hint="Drag to orbit · pinch or scroll to zoom · tap a planet" />
+       <div className="hidden md:block absolute left-6 top-20 z-10 hud-text pointer-events-none"><h1 className="font-display text-2xl" style={{ color: g.color }}>{g.title}</h1></div>
+       <AnimatePresence mode="wait">{shown && !ex.entering && (
+         <InfoPanel id={shown.id} reduced={reduced} title={shown.title} color={g.color} text={shown.blurb} chosen={chosen} action={shown.lab ? 'Land on planet →' : 'Open planet →'} onAction={() => ex.enter(shown.id)} idle="Select to approach"
+           eyebrow={<StatusBadge s={shown.status} />} />)}</AnimatePresence>
+-      <Link to="/" className="hud-btn hidden sm:inline-block absolute right-5 bottom-4 z-10 text-xs hud-text">← Universe</Link>
++      <Link to="/universe" className="hud-btn hidden sm:inline-block absolute right-5 bottom-4 z-10 text-xs hud-text">← Universe</Link>
+       {!ex.entering && <Speech line={galaxyLine(shown)} />}
+       <Fade entering={ex.entering} reduced={reduced} />
+     </main>
+@@ -45,7 +45,7 @@ function ListView({ gid }: { gid: string }) {
+   const g = galaxyById(gid)!, idx = GALAXIES.indexOf(g), prev = GALAXIES[(idx + GALAXIES.length - 1) % GALAXIES.length], next = GALAXIES[(idx + 1) % GALAXIES.length]
+   return (
+     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+-      <nav aria-label="Breadcrumb" className="text-sm mb-3" style={{ color: 'var(--muted)' }}><Link to="/" className="underline">Universe</Link> › {g.title}</nav>
++      <nav aria-label="Breadcrumb" className="text-sm mb-3" style={{ color: 'var(--muted)' }}><Link to="/universe" className="underline">Universe</Link> › {g.title}</nav>
+       <h1 className="font-display text-4xl" style={{ color: g.color }}>{g.title}</h1><p className="mt-2 max-w-2xl" style={{ color: 'var(--muted)' }}>{g.purpose}</p>
+       <ul className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-6">{g.planets.map(x => (
+         <li key={x.id}><Link to={planetPath(g.id, x.id)} className="block glass p-4 h-full"><div className="flex justify-between gap-2"><span className="font-semibold">{x.title}</span><StatusBadge s={x.status} /></div>
+diff --git a/src/pages/Library.tsx b/src/pages/Library.tsx
+new file mode 100644
+index 0000000..e78b0cc
+--- /dev/null
++++ b/src/pages/Library.tsx
+@@ -0,0 +1,62 @@
++import { useState } from 'react'
++import { Link } from 'react-router-dom'
++import ParticleField from '../components/ParticleField'
++import { GALAXIES, planetPath } from '../data/universe'
++import { DETAILS } from '../data/details'
++import { useReducedMotion } from '../state/prefs'
++
++const ABOUT: Record<string, string> = {
++  algorithms: 'Study how machines classify, predict and group, from nearest neighbours to principal components.',
++  artifacts: 'Practical tools that turn a method into something you can use on a real question.',
++  mathematics: 'Linear algebra, probability, calculus and optimisation: the language every model is written in.',
++  'data-science': 'Follow data from its source through cleaning and exploration to a form a model can learn from.',
++  visualization: 'Read patterns by eye, and watch how models change as they learn.',
++  simulation: 'Change one condition at a time and observe what it does to the outcome.',
++  'what-if': 'Place models and settings side by side and judge the trade-offs.',
++  applications: 'See where the course meets real problems and the semester project.',
++  python: 'The computing toolkit used to express, test and share the ideas.',
++  assessment: 'Check your understanding and revisit what needs another look.',
++}
++const round = 'rounded-full w-9 h-9 border border-white/15 hover:bg-white/10'
++
++export default function Library() {
++  const reduced = useReducedMotion(), [shape, setShape] = useState(0), [play, setPlay] = useState(true)
++  return (
++    <main style={{ background: '#08080f', color: '#f5f2ee', minHeight: '100vh' }}>
++      <header className="max-w-6xl mx-auto px-5 py-5 flex justify-between items-center">
++        <span className="font-semibold tracking-[.3em]">NEURALIS</span>
++        <Link to="/universe" className="text-sm underline underline-offset-4">Universe</Link>
++      </header>
++      <section className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 items-center gap-4 pb-12">
++        <div>
++          <h1 className="font-display text-5xl lg:text-7xl leading-[1.02]">Machine learning <em style={{ color: '#b9a8ff' }}>in orbit.</em></h1>
++          <p className="mt-6 max-w-md" style={{ color: '#a7a5b8' }}>A library of ten galaxies, from the mathematical foundations to working models.</p>
++          <Link to="/universe" className="inline-block mt-8 rounded-full px-7 py-3.5 font-semibold" style={{ background: '#e4dcff', color: '#12101f' }}>Enter the universe</Link>
++        </div>
++        <div>
++          <div className="h-[20rem] md:h-[32rem]"><ParticleField shape={shape} moving={play && !reduced} /></div>
++          <div className="flex justify-center gap-3">
++            <button className={round} aria-label="Previous figure" onClick={() => setShape(s => (s + 2) % 3)}>←</button>
++            <button className={round} aria-label={play ? 'Pause' : 'Play'} onClick={() => setPlay(p => !p)}>{play ? 'Ⅱ' : '▶'}</button>
++            <button className={round} aria-label="Next figure" onClick={() => setShape(s => (s + 1) % 3)}>→</button>
++          </div>
++        </div>
++      </section>
++      <section className="max-w-6xl mx-auto px-5 pb-16" aria-label="The library">
++        {GALAXIES.map(g => (
++          <article key={g.id} className="border-t border-white/10 py-8 grid md:grid-cols-[1fr_2fr] gap-4">
++            <div><h2 className="font-display text-2xl" style={{ color: g.color }}>{g.title}</h2>
++              <p className="mt-2 text-sm" style={{ color: '#a7a5b8' }}>{ABOUT[g.id]}</p>
++              <Link to={`/galaxy/${g.id}`} className="inline-block mt-3 text-sm underline underline-offset-4">Visit this galaxy</Link></div>
++            <details>
++              <summary className="cursor-pointer text-sm">Browse {g.planets.length} planets</summary>
++              <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-4 mt-4">{g.planets.map(p => (
++                <li key={p.id}><Link to={planetPath(g.id, p.id)} className="font-semibold hover:underline">{p.title}</Link>
++                  <p className="text-sm mt-1" style={{ color: '#a7a5b8' }}>{DETAILS[p.id]?.idea ?? p.blurb}</p></li>))}</ul>
++            </details>
++          </article>))}
++        <footer className="border-t border-white/10 pt-6 text-sm" style={{ color: '#a7a5b8' }}>MATH 461 · CASPAM, BZU Multan · Muqtasid Khan</footer>
++      </section>
++    </main>
++  )
++}
+diff --git a/src/pages/PlanetPage.tsx b/src/pages/PlanetPage.tsx
+index 3976170..b67d9d4 100644
+--- a/src/pages/PlanetPage.tsx
++++ b/src/pages/PlanetPage.tsx
+@@ -6,6 +6,7 @@ import { galaxyById, planetPath } from '../data/universe'
+ import { LABS } from './labs'
+ import { StatusBadge } from './GalaxyPage'
+ import { CONTENT, CONTENT_STATUS } from '../content/registry'
++import { DETAILS } from '../data/details'
+ const Study = lazy(() => import('../components/edu/StudyPlanet'))
+ export default function PlanetPage() {
+   const reduced = useReducedMotion()
+@@ -15,7 +16,10 @@ export default function PlanetPage() {
+   return (
+     <motion.div key={g.id + p.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.7 }}>
+       <div className="max-w-6xl mx-auto px-6 pt-6"><nav aria-label="Breadcrumb" className="text-sm" style={{ color: 'var(--muted)' }}>
+-        <Link to="/" className="underline">Universe</Link> › <Link to={`/galaxy/${g.id}`} className="underline">{g.title}</Link> › {p.title} <span className="ml-2"><StatusBadge s={p.status} /></span>{CONTENT_STATUS[p.id] && <span className="ml-2 text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: 'var(--line)', color: '#48D6C1' }}>اردو مطالعہ: {CONTENT_STATUS[p.id] === 'complete' ? 'مکمل' : 'جزوی'}</span>}</nav></div>
++        <Link to="/universe" className="underline">Universe</Link> › <Link to={`/galaxy/${g.id}`} className="underline">{g.title}</Link> › {p.title} <span className="ml-2"><StatusBadge s={p.status} /></span>{CONTENT_STATUS[p.id] && <span className="ml-2 text-xs font-mono px-2 py-0.5 rounded border" style={{ borderColor: 'var(--line)', color: '#48D6C1' }}>اردو مطالعہ: {CONTENT_STATUS[p.id] === 'complete' ? 'مکمل' : 'جزوی'}</span>}</nav></div>
++      {!CONTENT[p.id] && DETAILS[p.id] && <dl className="max-w-6xl mx-auto px-6 pt-6 grid md:grid-cols-3 gap-5 text-sm">
++        {([['The idea', DETAILS[p.id].idea], ['How it works', DETAILS[p.id].how], ['Where it is used', DETAILS[p.id].use]] as const).map(([h, t]) => <div key={h} className="border-t pt-3" style={{ borderColor: g.color }}><dt className="font-display text-lg">{h}</dt><dd className="mt-1" style={{ color: 'var(--muted)' }}>{t}</dd></div>)}
++      </dl>}
+       {CONTENT[p.id] ? <Suspense fallback={<p className="max-w-3xl mx-auto px-6 py-12" style={{ color: 'var(--muted)' }}>Loading…</p>}><Study planetId={p.id} title={p.title} color={g.color} Lab={Lab} /></Suspense> : Lab ? <Lab /> : (
+         <section className="max-w-3xl mx-auto px-6 py-12">
+           <h1 className="font-display text-4xl mb-3" style={{ color: g.color }}>{p.title}</h1><p style={{ color: 'var(--muted)' }}>{p.blurb}</p>
+-- 
+2.43.0
+

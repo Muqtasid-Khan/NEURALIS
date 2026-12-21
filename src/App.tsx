@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import UniverseHome from './pages/UniverseHome'
+import Library from './pages/Library'
 import GalaxyPage from './pages/GalaxyPage'
 import PlanetPage from './pages/PlanetPage'
 import CustomCursor from './components/CustomCursor'
@@ -20,7 +21,7 @@ export default function App() {
     document.title = `NEURALIS — ${name}`
   }, [pathname])
   // The universe and galaxy views are full-screen stages with their own minimal HUD; every other page keeps the standard bar.
-  const immersive = pathname === '/' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
+  const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   const link = ({isActive}:{isActive:boolean}) => 'px-2 py-1 rounded text-sm whitespace-nowrap ' + (isActive ? 'bg-teal text-midnight' : '')
@@ -39,7 +40,7 @@ export default function App() {
         </div>
       </nav>}
       <Routes>
-        <Route path="/" element={<UniverseHome />} />
+        <Route path="/" element={<Library />} /><Route path="/universe" element={<UniverseHome />} />
         <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
         <Route path="/readiness" element={<Readiness />} />
         <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/pca" element={<PcaLab />} />
