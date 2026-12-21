@@ -13,27 +13,40 @@ import { diag } from '../state/diagnostics'
 import { TIERS, Tier } from '../state/quality'
 import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, dof, galaxyGeometry, glowGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind } from './layout'
-import { SIZE_FACTOR, hasRing, kindFor, makeCloudMaterial, makeHalo, makePlanetMaterial, makeRingMaterial, styleFor } from './planets'
+import { SIZE_FACTOR, makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, styleFor, visualFor } from './planets'
 
 interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; fx: boolean; oct: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
 function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, fx, oct, onSelect, onEnter, onHover, targets }: PlanetProps) {
   const [hovered, setHovered] = useState(false)
   const mover = useRef<THREE.Group | null>(null), body = useRef<THREE.Group>(null), spinner = useRef<THREE.Mesh>(null), cloudMesh = useRef<THREE.Mesh>(null)
   const pulse = usePulse(hovered, reduced), ang = useRef(orbit.phase), rate = useRef(1)
-  const kind = kindFor(gIndex, index), variant = index + gIndex, st = styleFor(kind, variant), size = Math.min(0.62, orbit.size * SIZE_FACTOR[kind]), seed = orbit.phase * 10 + index * 1.7
+  const visual = visualFor(planet.id, gIndex, index)
+  const kind = visual.kind, variant = visual.variant, st = styleFor(kind, variant)
+  const size = Math.min(0.62, orbit.size * SIZE_FACTOR[kind]), seed = visual.seed
+  const seg = lowPower ? 32 : 64
+  const geometry = useDisposable(() => makePlanetGeometry(size, seg, visual.shape, seed), [size, seg, visual.shape, seed])
   const mat = useDisposable(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, oct, fx), [kind, variant, galaxyColor, seed, sun, oct, fx])
   const halo = useDisposable(() => makeHalo(kind, variant, 1.28), [kind, variant])
   const cloud = useDisposable(() => kind === 'terran' && fx ? makeCloudMaterial(seed, sun, oct) : null, [kind, seed, sun, oct, fx])
-  const ringed = hasRing(kind, index), ring = useDisposable(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
-  const tilt = 0.12 + orbit.hue * 0.55, seg = lowPower ? 32 : 64
+  const ringed = visual.ringed, ring = useDisposable(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
   const register = useCallback((g: THREE.Group | null) => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }, [planet.id, targets])   // stable identity: an inline ref would unregister and re-register the target on every render
   useFrame(({ clock }, dt) => {
     rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))          // orbits ease to a near stop under the cursor
     if (!reduced) ang.current += orbit.speed * Math.min(dt, 0.05) * rate.current
     const a = ang.current; mover.current?.position.set(Math.cos(a) * orbit.radius, 0, Math.sin(a) * orbit.radius)
-    const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1); body.current?.scale.setScalar(o.s)
-    const t = reduced ? 0 : clock.elapsedTime; mat.uniforms.uTime.value = t; if (cloud) cloud.uniforms.uTime.value = t
-    if (!reduced) { if (spinner.current) spinner.current.rotation.y += dt * st.spin; if (cloudMesh.current) cloudMesh.current.rotation.y += dt * st.spin * 1.35 }
+    const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1)
+    const t = reduced ? 0 : clock.elapsedTime
+    body.current?.scale.setScalar(o.s)
+    body.current?.position.set(0, reduced ? 0 : Math.sin(t * visual.wobbleRate + visual.phase) * visual.wobble, 0)
+    mat.uniforms.uTime.value = t; if (cloud) cloud.uniforms.uTime.value = t
+    if (!reduced) {
+      if (spinner.current) spinner.current.rotation.set(
+        spinner.current.rotation.x + (visual.axis === 0 ? dt * visual.spin : 0),
+        spinner.current.rotation.y + (visual.axis === 1 ? dt * visual.spin : 0),
+        spinner.current.rotation.z + (visual.axis === 2 ? dt * visual.spin : 0),
+      )
+      if (cloudMesh.current) cloudMesh.current.rotation.y += dt * visual.spin * 1.35
+    }
   })
   const active = hovered || selected
   return (
@@ -44,10 +57,10 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
           onPointerOver={e => { e.stopPropagation(); setHovered(true); onHover(planet.id); announce('planet') }}
           onPointerOut={() => { setHovered(false); onHover(null); announce('none') }}
           onClick={e => { e.stopPropagation(); onSelect(planet.id) }} onDoubleClick={e => { e.stopPropagation(); onEnter(planet.id) }}>
-          <group rotation={[0, 0, tilt]}>
-            <mesh ref={spinner}><sphereGeometry args={[size, seg, Math.round(seg * 0.75)]} /><primitive object={mat} attach="material" /></mesh>
-            {cloud && <mesh ref={cloudMesh} scale={1.014}><sphereGeometry args={[size, seg, Math.round(seg * 0.75)]} /><primitive object={cloud} attach="material" /></mesh>}
-            {ring && <mesh rotation-x={Math.PI / 2}><ringGeometry args={[size * 1.5, size * 2.65, 128, 1]} /><primitive object={ring} attach="material" /></mesh>}
+          <group rotation={[visual.tilt, orbit.hue * 0.55, visual.tilt * 0.4]}>
+            <mesh ref={spinner}><primitive object={geometry} attach="geometry" /><primitive object={mat} attach="material" /></mesh>
+            {cloud && <mesh ref={cloudMesh} scale={1.014}><primitive object={geometry} attach="geometry" /><primitive object={cloud} attach="material" /></mesh>}
+            {ring && <mesh rotation={[Math.PI / 2 + visual.ringTilt, visual.phase, visual.ringTilt * 0.35]}><ringGeometry args={[size * 1.5, size * 2.65, 128, 1]} /><primitive object={ring} attach="material" /></mesh>}
           </group>
           {fx && st.atmK > 0 && <mesh scale={1.28}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
           <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>

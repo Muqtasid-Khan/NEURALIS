@@ -5,7 +5,27 @@ import { NOISE_GLSL } from './cosmos'
 export type PlanetKind = 'rocky' | 'terran' | 'gas' | 'ice' | 'lava' | 'desert'
 const KIND_ID: Record<PlanetKind, number> = { rocky: 0, terran: 1, gas: 2, ice: 3, lava: 4, desert: 5 }
 const SEQUENCE: PlanetKind[] = ['terran', 'gas', 'rocky', 'ice', 'desert', 'lava', 'gas', 'terran', 'rocky', 'ice', 'desert', 'gas']
-export const kindFor = (galaxyIndex: number, i: number): PlanetKind => SEQUENCE[(i + galaxyIndex * 3) % SEQUENCE.length]
+const hashId = (id: string) => { let h = 2166136261; for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619) } return h >>> 0 }
+export interface PlanetVisual {
+  kind: PlanetKind; variant: number; seed: number; shape: number; spin: number;
+  axis: 0 | 1 | 2; wobble: number; wobbleRate: number; phase: number;
+  ringed: boolean; ringTilt: number; tilt: number;
+}
+/** Stable identity from the planet ID: no two course planets share the same seed or animation signature. */
+export function visualFor(id: string, galaxyIndex: number, index: number): PlanetVisual {
+  const h = hashId(id), mix = (h ^ Math.imul(galaxyIndex + 1, 0x9e3779b1) ^ Math.imul(index + 17, 0x85ebca6b)) >>> 0
+  const unit = (n: number) => ((mix >>> (n % 24)) ^ Math.imul(mix, n + 31)) >>> 0
+  const signed = (n: number) => (unit(n) / 0xffffffff) * 2 - 1
+  return {
+    kind: SEQUENCE[mix % SEQUENCE.length], variant: mix, seed: mix * 0.0001,
+    shape: unit(3) % 8, spin: signed(5) * (0.09 + (unit(7) % 100) / 520),
+    axis: (unit(11) % 3) as 0 | 1 | 2, wobble: 0.008 + (unit(13) % 30) / 1000,
+    wobbleRate: 0.25 + (unit(17) % 100) / 45, phase: (unit(19) % 6283) / 1000,
+    ringed: unit(23) % 5 < 2, ringTilt: signed(29) * 0.7,
+    tilt: signed(31) * 0.75,
+  }
+}
+export const kindFor = (galaxyIndex: number, i: number, id?: string): PlanetKind => id ? visualFor(id, galaxyIndex, i).kind : SEQUENCE[(i + galaxyIndex * 3) % SEQUENCE.length]
 export const SIZE_FACTOR: Record<PlanetKind, number> = { gas: 1.35, terran: 1.0, rocky: 0.78, ice: 0.9, desert: 0.88, lava: 0.82 }
 
 interface Style { c1: string; c2: string; c3: string; atm: string; atmK: number; bump: number; spin: number; clouds: number }
@@ -21,9 +41,45 @@ const STYLE: Record<Exclude<PlanetKind, 'gas'>, Style> = {
   lava: { c1: '#3a2018', c2: '#5c2d22', c3: '#ff6a2a', atm: '#ff7a40', atmK: 0.3, bump: 1.6, spin: 0.1, clouds: 0 },
   desert: { c1: '#b87a4b', c2: '#7c4a2c', c3: '#dcab78', atm: '#e8a070', atmK: 0.35, bump: 1.2, spin: 0.13, clouds: 0 },
 }
-export const styleFor = (kind: PlanetKind, variant: number): Style => kind === 'gas' ? GAS[variant % GAS.length] : STYLE[kind]
+export const styleFor = (kind: PlanetKind, variant: number): Style => {
+  const base = kind === 'gas' ? GAS[variant % GAS.length] : STYLE[kind]
+  const hueShift = ((variant >>> 3) % 360) / 360
+  const rotate = (hex: string, offset = 0) => {
+    const color = new THREE.Color(hex), hsl = { h: 0, s: 0, l: 0 }
+    color.getHSL(hsl); color.setHSL((hsl.h + hueShift + offset + 1) % 1, hsl.s, hsl.l); return '#' + color.getHexString()
+  }
+  return { ...base, c1: rotate(base.c1), c2: rotate(base.c2, 0.035), c3: rotate(base.c3, 0.07), atm: rotate(base.atm, 0.12) }
+}
 /** Rings: gas giants usually, ice worlds sometimes, otherwise rare. */
 export const hasRing = (kind: PlanetKind, i: number) => kind === 'gas' ? i % 3 !== 2 : kind === 'ice' ? i % 2 === 0 : i % 7 === 3
+
+/** Per-planet low-poly/organic silhouette. Built once per planet, never per frame. */
+export function makePlanetGeometry(radius: number, segments: number, shape: number, seed: number) {
+  const geometry = new THREE.SphereGeometry(radius, segments, Math.max(16, Math.round(segments * 0.75)))
+  const position = geometry.getAttribute('position') as THREE.BufferAttribute
+  const phase = (seed % 997) * 0.017
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i), y = position.getY(i), z = position.getZ(i)
+    const n = Math.sin(x * 13.1 + phase) * Math.sin(y * 9.7 - phase * 0.7) * Math.cos(z * 11.3 + phase * 0.4)
+    const wave = Math.sin(y * 18 + phase) * Math.cos(Math.atan2(z, x) * 5 + phase)
+    let sx = 1, sy = 1, sz = 1, ripple = 0.018 * n
+    switch (shape) {
+      case 1: sy = 0.72; ripple += 0.012 * wave; break
+      case 2: sy = 1.28; ripple += 0.01 * wave; break
+      case 3: sx = 0.82; sz = 1.18; ripple += 0.014 * n; break
+      case 4: ripple += 0.045 * Math.sin(x * 23 + y * 17 + z * 19 + phase); break
+      case 5: ripple += 0.055 * Math.pow(Math.max(0, Math.sin(Math.atan2(z, x) * 6 + phase)), 2) * (0.4 + Math.abs(y)); break
+      case 6: ripple += 0.04 * Math.sin(y * 28 + phase) * (0.4 + Math.abs(x * z)); break
+      case 7: sx = 0.9 + 0.08 * Math.sin(phase); sz = 0.9 + 0.08 * Math.cos(phase); ripple += 0.065 * n + 0.025 * wave; break
+    }
+    const scale = 1 + ripple
+    position.setXYZ(i, x * sx * scale, y * sy * scale, z * sz * scale)
+  }
+  position.needsUpdate = true
+  geometry.computeVertexNormals()
+  geometry.computeBoundingSphere()
+  return geometry
+}
 
 const VERT = `varying vec3 vP; varying vec3 vWP; varying vec3 vWN;
 void main(){ vP = normalize(position); vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; vWN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`
