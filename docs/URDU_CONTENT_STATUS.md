@@ -2,14 +2,14 @@
 
 Regenerate: `npx vite-node scripts_status.ts > docs/URDU_CONTENT_STATUS.md`
 
-Complete **1** / 97. Partial 0. Pending 96.
+Complete **2** / 97. Partial 0. Pending 95.
 
 ## 1. Algorithm Galaxy
 
 | Planet | Existing lab | Urdu content |
 |---|---|---|
 | k-Nearest Neighbors (`knn`) | yes | complete |
-| Naive Bayes (`naive-bayes`) | yes | pending |
+| Naive Bayes (`naive-bayes`) | yes | complete |
 | Linear Regression (`linear-regression`) | yes | pending |
 | Logistic Regression (`logistic-regression`) | yes | pending |
 | Support Vector Machines (`svm`) | no | pending |

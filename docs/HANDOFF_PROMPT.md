@@ -1,11 +1,11 @@
-# NEURALIS — Urdu knowledge universe: handoff (milestone 1)
+# NEURALIS — Urdu knowledge universe: handoff (milestone 2 in progress)
 
 Branch: `feature/urdu-knowledge` (from `main`). Do NOT push to `main` without review. Baseline before work: tsc clean, 32 tests, build OK.
 
 ## Status
 - Architecture: DONE (reader, renderers, audit, registry, live checklist at `/#/readiness`, generated `docs/URDU_CONTENT_STATUS.md`).
-- Planets with complete Urdu content: **1 / 97** — `knn` (reference planet: 9 chapters, 16 equations, 10 tables, 5 charts, 7 solved examples, 10-question quiz, 9 exercises, embedded lab).
-- Pending: 96. The other 6 labs (naive-bayes, linear-regression, logistic-regression, decision-tree, kmeans, pca) are untouched and still work.
+- Planets with complete Urdu content: **2 / 97** — `knn` and `naive-bayes` (9 chapters, 14 equations, 7 tables, 4 charts, 7 solved examples, 9 quiz items, 8 exercises, ~2,500 Urdu words, lab embedded). `knn` (reference planet: 9 chapters, 16 equations, 10 tables, 5 charts, 7 solved examples, 10-question quiz, 9 exercises, embedded lab).
+- Pending: 95. Remaining labs (linear-regression, logistic-regression, decision-tree, kmeans, pca) are untouched and still work.
 
 ## Architecture
 - `src/content/types.ts` — data model (Chapter, Block: p/h3/eq/def/note/list/table/chart/example/code/details/quiz/exercises/lab/refs).
@@ -27,7 +27,10 @@ Branch: `feature/urdu-knowledge` (from `main`). Do NOT push to `main` without re
 Algorithms (11): same 9-chapter pattern as kNN. Math Foundations (12) and Data Science (12): textbook chapters. Artifacts/Visualization/Simulation/What-If/Applications/Python/Assessment: Urdu documentation + the functional tool (new interactive components still need to be built; do not mark complete until they exist).
 
 ## Next steps (in order)
-Naive Bayes, Linear Regression, Logistic Regression, Decision Trees, k-Means, PCA (labs exist) → SVM, Random Forests, Manifold Learning, Face Detection → Mathematical Foundations galaxy → Data Science → remaining galaxies.
+Linear Regression, Logistic Regression, Decision Trees, k-Means, PCA (labs exist; Naive Bayes done) → SVM, Random Forests, Manifold Learning, Face Detection → Mathematical Foundations galaxy → Data Science → remaining galaxies.
 
 ## User preferences
 Urdu is the educational language; keep English technical terms; premium academic UI; explain mathematics for understanding (concept, formula, variables, interpretation, how to explain to a professor). Update this handoff after each milestone.
+
+## Chapter template that passes the audit (copy from naive-bayes)
+intro(fundamentals) → concepts → math → concepts → concepts → lab → advanced (+refs) → applications (+code) → practice. Verify every number in examples with a script before writing it; label illustrative data as illustrative. Note the audit's word threshold is close to the floor for naive-bayes; prefer more prose in new planets.
