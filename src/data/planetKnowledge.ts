@@ -143,10 +143,11 @@ const rows: Row[] = [
   ['progress','How can learning progress be measured without confusing activity with mastery?','Track completion, assessment evidence, revision and demonstrated competencies separately.','A learner may open every planet but still need evidence from exercises or a practical artifact.','A progress dashboard with per-topic status, assessment history and transparent completion criteria.','Verify calculations, persistence, privacy controls and accessible status labels.','Time-on-page and clicks are weak proxies for understanding; avoid misleading mastery claims.',['jupyter','nist']],
 ]
 
-const knowledge: Record<string, PlanetKnowledge> = Object.fromEntries(rows.map(([id, question, concept, mathematics, workedExample, practicalArtifact, validation, limitation, sourceKeys]) => [id, { question, concept, mathematics, workedExample, practicalArtifact, validation, limitation, sourceKeys }]))
+const knowledge: Record<string, Omit<PlanetKnowledge, 'concept'>> = Object.fromEntries(rows.map(([id, question, mathematics, workedExample, practicalArtifact, validation, limitation, sourceKeys]) => [id, { question, mathematics, workedExample, practicalArtifact, validation, limitation, sourceKeys }]))
 
 export function knowledgeForPlanet(_galaxy: Galaxy, planet: Planet): PlanetKnowledge | undefined {
-  return knowledge[planet.id]
+  const dossier = knowledge[planet.id]
+  return dossier ? { ...dossier, concept: planet.blurb } : undefined
 }
 
 export function knowledgeCoverage(): { total: number; populated: number; missing: string[] } {
