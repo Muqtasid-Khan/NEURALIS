@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { Link, Navigate, useParams } from 'react-router-dom'
+import { SceneBoundary } from '../three/light'
 import { galaxyById } from '../data/universe'
 import { DETAILS } from '../data/details'
 import { buildAtlasUnits, type AtlasUnit } from '../data/atlasCurriculum'
@@ -114,9 +115,21 @@ export default function AtlasPage() {
     </header>
     <section className="max-w-7xl mx-auto px-5 pb-10 grid lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,.8fr)] gap-5 items-stretch">
       <div className="relative rounded-xl overflow-hidden border min-h-[380px] h-[52vh] max-h-[650px]" style={{ borderColor: 'var(--line)', background: '#020b16' }}>
-        {features.length > 0 && <Canvas dpr={[1, 1.2]} camera={{ position: [0, 0, 3.35], fov: 42 }} gl={{ antialias: false, powerPreference: 'low-power' }}><Globe features={features} selected={selected} assignments={assignments} onSelect={setSelected} /></Canvas>}
+        {features.length > 0 && <SceneBoundary fallback={
+          <div className="absolute inset-0 overflow-y-auto p-5 text-slate-200" role="region" aria-label="Accessible country atlas">
+            <p className="text-sm font-semibold">The interactive globe is unavailable in this browser session.</p>
+            <p className="text-xs mt-1 mb-4 text-slate-400">You can still explore every mapped learning territory below.</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {features.map(feature => { const name = countryName(feature); return <button key={name} type="button" onClick={() => setSelected(name)} className="rounded-lg border px-3 py-2 text-left text-xs" style={{ borderColor: selected === name ? '#f5c66d' : 'rgba(169,213,223,.22)', background: selected === name ? 'rgba(245,198,109,.12)' : 'rgba(255,255,255,.04)' }}>{name}</button> })}
+            </div>
+          </div>
+        }>
+          <Canvas dpr={[1, 1]} camera={{ position: [0, 0, 3.35], fov: 42 }} gl={{ antialias: false, powerPreference: 'low-power' }}>
+            <Globe features={features} selected={selected} assignments={assignments} onSelect={setSelected} />
+          </Canvas>
+        </SceneBoundary>}
         {!features.length && !loadError && <div className="absolute inset-0 grid place-items-center text-sm text-slate-300">Preparing country boundaries…</div>}
-        {loadError && <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-slate-300">The map could not be loaded. The learning planet remains available from the breadcrumb above.</div>}
+        {loadError && <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-slate-300">Country boundary data could not be loaded. The learning content is still available below; use the country list when the data connection is restored.</div>}
         <div className="absolute left-4 bottom-4 rounded-lg px-3 py-2 text-xs text-slate-200" style={{ background: 'rgba(2,11,22,.82)' }}><span className="inline-block w-2 h-2 rounded-full mr-2" style={{ background: '#35a99f' }} />Learning territories <span className="mx-3 opacity-40">|</span><span className="inline-block w-2 h-2 rounded-full mr-2" style={{ background: '#f5c66d' }} />Selected</div>
       </div>
       <aside className="rounded-xl border p-5 sm:p-6 flex flex-col" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
