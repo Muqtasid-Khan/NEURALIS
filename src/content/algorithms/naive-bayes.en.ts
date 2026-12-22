@@ -127,6 +127,7 @@ const chapters: Chapter[] = [
 {q:'Does the largest posterior always minimise decision cost?',options:['Yes, for every cost matrix','No, only under equal misclassification costs','Only for Gaussian NB','Only with balanced classes'],correct:1,why:'Unequal error costs require an expected-cost decision rule.'},
 {q:'Why can Naive Bayes probabilities be overconfident?',options:['It never uses probabilities','Correlated features may contribute repeated evidence','It always sets priors to zero','It cannot handle multiple features'],correct:1,why:'The independence factorisation can double-count correlated evidence.'}
 ]},
+ ]},
 {t:'exercises',items:[
 {level:'basic',q:'Given P(A)=0.7, P(x|A)=0.2, P(B)=0.3 and P(x|B)=0.4, calculate both posteriors.',answer:'Scores are 0.14 and 0.12; evidence is 0.26. P(A|x)=0.53846 and P(B|x)=0.46154.'},
 {level:'basic',q:'Explain the difference between a likelihood and a posterior in one or two sentences.',answer:'A likelihood P(x|c) evaluates the observed data under a proposed class. A posterior P(c|x) updates the class probability after observing the data, combining likelihood and prior and normalising by evidence.'},
