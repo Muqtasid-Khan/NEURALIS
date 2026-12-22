@@ -168,6 +168,6 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         </section>
       </div>
     </div>
-    <footer className="pw-footer"><span><span className="noesitara-wordmark">NOESITARA</span> · KNOWLEDGE WORLDS</span><span>{galaxy.title} / {planet.title}</span><Link to={'/galaxy/' + galaxy.id}>Return to galaxy ↑</Link></footer>
+    <footer className="pw-footer"><span className="inline-flex items-center gap-2"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="inline-block h-[18px] w-auto" /> · KNOWLEDGE WORLDS</span><span>{galaxy.title} / {planet.title}</span><Link to={'/galaxy/' + galaxy.id}>Return to galaxy ↑</Link></footer>
   </main>
 }
