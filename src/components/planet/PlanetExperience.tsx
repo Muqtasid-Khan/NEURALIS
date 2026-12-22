@@ -32,6 +32,17 @@ function searchUrl(base: string, query: string) {
 }
 
 function PlanetVisual({ id, color }: { id: string; color: string }) {
+  // Every planet receives a stable, distinct synthetic sketch keyed by its own ID.
+  // This is explicitly illustrative, never presented as measured or real-world data.
+  let seed = [...id].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0, 2166136261)
+  const mode = seed % 3
+  const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296 }
+  const samples = Array.from({ length: 11 }, (_, i) => {
+    const x = 68 + i * 25
+    const slope = (mode === 0 ? -1 : mode === 1 ? 1 : -0.25) * (22 + (seed % 18))
+    const y = Math.max(48, Math.min(208, 132 + (i - 5) * slope / 5 + (random() - .5) * 76))
+    return [x, y] as [number, number]
+  })
   const common = { fill: 'none', stroke: color, strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
   const dots = (pts: [number, number, string][]) => pts.map(([x, y, c], i) => <circle key={i} cx={x} cy={y} r="5.5" fill={c} stroke="#071522" strokeWidth="1.5" />)
   const plot = (() => {
@@ -43,11 +54,11 @@ function PlanetVisual({ id, color }: { id: string; color: string }) {
     if (id === 'svm') return <><path d="M72 210 L300 62" {...common} /><path d="M60 182 L288 34 M84 238 L320 90" stroke="#e7b45b" strokeDasharray="5 5" opacity=".7" /><path d="M178 142 L190 160" stroke="#fff" strokeWidth="2" />{dots([[90,70,'#e7b45b'],[125,110,'#e7b45b'],[150,75,'#e7b45b'],[235,195,'#7aa7ff'],[270,165,'#7aa7ff'],[295,205,'#7aa7ff']])}</>
     if (id === 'naive-bayes') return <><path d="M60 210 C100 210 105 80 150 80 S205 210 240 210" stroke="#e7b45b" strokeWidth="2.5" fill="none" /><path d="M130 210 C170 210 175 80 220 80 S275 210 310 210" {...common} /><path d="M190 45 V215" stroke="#fff" strokeDasharray="4 5" opacity=".6" /></>
     if (id === 'decision-trees' || id === 'random-forests') return <><path d="M190 54 V92 M190 92 L105 145 M190 92 L275 145 M105 145 L65 205 M105 145 L145 205 M275 145 L235 205 M275 145 L315 205" {...common} /><rect x="169" y="34" width="42" height="24" rx="6" stroke={color} fill="#0c2335" /><rect x="84" y="132" width="42" height="24" rx="6" stroke="#e7b45b" fill="#0c2335" /><rect x="254" y="132" width="42" height="24" rx="6" stroke="#7aa7ff" fill="#0c2335" />{dots([[65,205,'#e7b45b'],[145,205,'#e7b45b'],[235,205,'#7aa7ff'],[315,205,'#7aa7ff']])}</>
-    return <><path d="M55 130 H110 L145 82 H205 L240 130 H320" {...common} /><path d="M145 82 L145 178 H205 L205 82" stroke="#e7b45b" strokeDasharray="4 5" fill="none" /><circle cx="55" cy="130" r="7" fill={color}/><circle cx="320" cy="130" r="7" fill="#e7b45b"/><circle cx="175" cy="130" r="8" fill="#fff"/></>
+    if (mode === 2) return <>{samples.slice(0, 9).map(([x, y], i) => <rect key={i} x={x - 7} y={y} width="14" height={210 - y} rx="2" fill={i % 2 ? '#e7b45b' : color} opacity=".82" />)}<path d="M55 210 H330" stroke="#91a4b5" opacity=".55" /></>\n    return <>{samples.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5.5" fill={i % 3 === 0 ? '#e7b45b' : color} />)}<polyline points={samples.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#e7b45b" strokeWidth="1.8" strokeDasharray={mode === 1 ? '4 4' : undefined} opacity=".72" /></>
   })()
-  const label = id === 'knn' ? 'Neighbour geometry' : id === 'pca' ? 'Principal directions' : id.includes('regression') ? 'Model response curve' : id === 'k-means' ? 'Centroid assignment' : id === 'svm' ? 'Maximum-margin separation' : id.includes('tree') || id === 'random-forests' ? 'Decision structure' : 'Conceptual process map'
+  const label = id === 'knn' ? 'Neighbour geometry' : id === 'pca' ? 'Principal directions' : id.includes('regression') ? 'Model response curve' : id === 'k-means' ? 'Centroid assignment' : id === 'svm' ? 'Maximum-margin separation' : id.includes('tree') || id === 'random-forests' ? 'Decision structure' : 'Planet-specific illustrative pattern'
   return <div className="pw-visual-frame">
-    <div className="pw-visual-top"><span>CONCEPTUAL MODEL</span><span>ILLUSTRATIVE · NOT A DATASET</span></div>
+    <div className="pw-visual-top"><span>PLANET-SPECIFIC VISUAL</span><span>SEEDED SYNTHETIC EXAMPLE</span></div>
     <svg viewBox="0 0 380 260" role="img" aria-label={label} className="pw-plot">
       <defs><pattern id="pw-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(160,184,205,.12)" strokeWidth="1" /></pattern></defs>
       <rect x="0" y="0" width="380" height="260" fill="url(#pw-grid)" rx="12" />
@@ -55,7 +66,7 @@ function PlanetVisual({ id, color }: { id: string; color: string }) {
       {plot}
       <text x="196" y="250" textAnchor="middle" fill="#91a4b5" fontSize="9" letterSpacing="2">FEATURE SPACE / MODEL DOMAIN</text>
     </svg>
-    <p className="pw-visual-note">Use this schematic to understand the mechanism. Open the practical lab or study guide for data-driven experiments and computed results.</p>
+    <p className="pw-visual-note">This illustrative sample is generated from this planet’s unique ID, so its plotted values differ from other planets. It is synthetic teaching data, not a measured dataset or a validated model result. Use the practical laboratory for topic-specific computed experiments where available.</p>
   </div>
 }
 
