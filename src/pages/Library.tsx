@@ -24,7 +24,7 @@ export default function Library() {
   return (
     <main style={{ background: '#08080f', color: '#f5f2ee', minHeight: '100vh' }}>
       <header className="max-w-6xl mx-auto px-5 py-5 flex justify-between items-center">
-        <span className="font-semibold tracking-[.3em]">NEURALIS</span>
+        <span className="font-semibold tracking-[.3em]">NOESITARA</span>
         <Link to="/universe" className="text-sm underline underline-offset-4">Universe</Link>
       </header>
       <section className="max-w-6xl mx-auto px-5 grid md:grid-cols-2 items-center gap-4 pb-12">
