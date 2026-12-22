@@ -101,8 +101,11 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
             <article className="pw-feature-card"><span className="pw-card-label">WHY IT MATTERS</span><p>{planet.blurb} The goal is to understand not only what the method does, but why it works, when it is useful and where it can fail.</p></article>
           </div>
           <div id="visual" className="pw-visual-grid">
-            <div><div className="pw-section-head compact"><div><span className="pw-overline">VISUAL INTUITION</span><h3>See the mechanism</h3></div></div><PlanetVisual id={planet.id} color={color} /></div>
-            <aside className="pw-side-note"><span className="pw-card-label">HOW TO READ THIS PLANET</span><ol><li><b>Understand</b><span>Start with intuition and precise definitions.</span></li><li><b>Derive</b><span>Connect the idea to its mathematical model.</span></li><li><b>Experiment</b><span>Change inputs and inspect the consequences.</span></li><li><b>Apply</b><span>Use evidence to decide when the method fits.</span></li></ol></aside>
+            <div>
+              <div className="pw-section-head compact"><div><span className="pw-overline">LIVE VISUAL LABORATORY</span><h3>Change inputs. See the model respond.</h3></div></div>
+              {Lab ? <div className="pw-live-visual"><Lab /></div> : <><PlanetVisual id={planet.id} color={color} /><p className="pw-visual-development">This is an explanatory schematic, not a computed model. The topic-specific interactive experiment is being developed; it will be connected to real calculations and live graph updates before this planet is marked complete.</p></>}
+            </div>
+            <aside className="pw-side-note"><span className="pw-card-label">EXPERIMENT METHOD</span><ol><li><b>Set parameters</b><span>Change the model's inputs, data or hyperparameters.</span></li><li><b>Observe the graph</b><span>Watch the plotted points, boundaries, curves or clusters update.</span></li><li><b>Inspect metrics</b><span>Compare computed outputs and evaluation measures.</span></li><li><b>Explain the result</b><span>Connect what changed to the underlying mathematics.</span></li></ol></aside>
           </div>
         </section>
 
@@ -134,7 +137,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         <section id="practice" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">05 / APPLICATION</span><h2>Practical laboratory</h2></div><span className="pw-section-tag">LEARN BY DOING</span></div>
           <div className="pw-practical-card"><div><span className="pw-card-label">BUILD / REPRODUCE</span><h3>Turn the concept into a working artifact</h3><p>{knowledge.practicalArtifact}</p><p className="pw-practical-hint">A proper practical should expose its inputs, parameters, outputs, evaluation and failure cases—not just display a result.</p></div>
-            {Lab ? <div className="pw-lab-frame"><Lab /></div> : <div className="pw-lab-empty"><span>LAB MODULE</span><b>Interactive experiment planned</b><small>The planet's practical artifact specification is available above. A working lab is added only when its behaviour and outputs can be tested.</small></div>}
+            {Lab ? <div className="pw-lab-empty"><span>LIVE EXPERIMENT</span><b>Open the visual laboratory above</b><small>The interactive controls, computed graph and live metrics are shown in the Visual Laboratory section. Use them to test the model, then return here to connect your observations to the practical artifact.</small></div> : <div className="pw-lab-empty"><span>LAB MODULE</span><b>Interactive experiment planned</b><small>The planet's practical artifact specification is available above. A working lab will be added when its calculations, controls and outputs can be tested.</small></div>}
           </div>
         </section>
 
