@@ -17,7 +17,7 @@ export default function UniverseHome() {
   if (!hasWebGL() || failed) return <ListHome />
   const shown = galaxyById(ex.hovered ?? ex.selected ?? ''), chosen = ex.selected === shown?.id
   return (
-    <main className="stage" aria-label="NEURALIS universe">
+    <main className="stage" aria-label="NOESITARA universe">
       <SceneHost><UniverseScene selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} tier={tier} /></SceneHost>
       <Hud crumbs={<>Universe{shown ? <> › {shown.short}</> : null}</>} indexTitle="Galaxies" activeId={ex.selected} onItem={id => ex.select(id)} reduced={reduced}
         items={GALAXIES.map(g => ({ id: g.id, label: `${g.n}. ${g.short}`, color: g.color, note: `${g.planets.length}` }))} hint="Drag to look · pinch or scroll to travel · tap a galaxy" />
@@ -38,7 +38,7 @@ function ListHome() {
   return (
     <div>
       <header className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12 pb-6">
-        <h1 className="font-display text-4xl sm:text-5xl md:text-7xl leading-tight">NEURALIS</h1>
+        <h1 className="font-display text-4xl sm:text-5xl md:text-7xl leading-tight">NOESITARA</h1>
         <p className="font-display text-lg sm:text-xl md:text-2xl mt-1" style={{ color: 'var(--muted)' }}>The Machine Learning Universe</p>
         <p className="mt-4 max-w-2xl" style={{ color: 'var(--muted)' }}>Ten galaxies covering the 19 topics of MATH 461. The 3D universe could not run on this device's graphics, so every galaxy is listed below.</p>
         <p className="mt-2 text-sm font-mono">Developed by Muqtasid Khan · BS Mathematics, Semester VII · CASPAM, Bahauddin Zakariya University, Multan</p>

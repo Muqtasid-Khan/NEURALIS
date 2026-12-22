@@ -1,5 +1,9 @@
-# NEURALIS
-From Mathematics to Machine Intelligence. MATH 461 website competition project (Muqtasid Khan, BS-M-23-27).
+# NOESITARA
+**A Universe of Knowledge. A Galaxy of Discovery.**
+
+NOESITARA is an immersive machine-learning universe that turns the journey from mathematical foundations to intelligent models into an exploration across galaxies and planets.
+
+The name is coined from Greek *noesis* (understanding and intellect) and Persian *sitara* (star). Its identity represents understanding and discovery across a universe of stars.
 
 ## Run
 ```bash
@@ -7,10 +11,10 @@ npm install
 npm run dev
 npm test
 npm run build
-``
+```
 
-## Learning content
-Neuralis contains 97 planets across 10 galaxies. The lesson reader supports English and Urdu; **English is the default for all new educational content**, while existing Urdu lessons remain supported. Planet status is intentionally conservative: a planet is not marked complete until its content passes the structural and depth audit.
+## Learning universe
+NOESITARA contains 97 learning planets across 10 galaxies. The lesson reader supports English and Urdu; **English is the default for all new educational content**, while existing Urdu lessons remain supported. Planet status is intentionally conservative: a planet is not marked complete until its content passes the structural and depth audit.
 
 Open `/#/readiness` in the app for the live implementation checklist.
 
