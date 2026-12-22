@@ -28,7 +28,7 @@ export default function App() {
     <CustomCursor />
     {!immersive && <nav className="sticky top-0 z-10 border-b backdrop-blur" style={{background:'var(--bg)',borderColor:'var(--line)'}}>
       <div className="flex flex-wrap items-center gap-2 px-4 py-2">
-        <NavLink to="/" end className="font-display text-xl mr-3">NOESITARA</NavLink>
+        <NavLink to="/" end className="mr-3 inline-flex items-center" aria-label="NOESITARA home"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-7 w-auto" /></NavLink>
         {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/'+g.id} className={link}>{g.short}</NavLink>)}
         <NavLink to="/readiness" className={link}>Readiness</NavLink>
         <button className="ml-auto px-2 py-1 border rounded text-sm whitespace-nowrap" style={{borderColor:'var(--line)'}} aria-pressed={reduced} onClick={() => setReducedMotion(!reduced)}>{reduced?'Motion off':'Motion on'}</button>
