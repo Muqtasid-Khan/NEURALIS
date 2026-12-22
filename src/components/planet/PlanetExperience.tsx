@@ -96,7 +96,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         <div className="pw-hero-actions"><button type="button" className="pw-primary" onClick={() => scrollToSection('overview')}>Explore this planet <span>↘</span></button><button type="button" className="pw-secondary" onClick={() => scrollToSection('resources')}>Research library ↗</button></div>
       </div>
       <PlanetHero galaxy={galaxy} planet={planet} />
-      <div className="pw-hero-index">NOESITARA / {String(galaxy.n).padStart(2, '0')} : {String(galaxy.planets.findIndex(p => p.id === planet.id) + 1).padStart(2, '0')}</div>
+      <div className="pw-hero-index"><span className="noesitara-wordmark">NOESITARA</span> / {String(galaxy.n).padStart(2, '0')} : {String(galaxy.planets.findIndex(p => p.id === planet.id) + 1).padStart(2, '0')}</div>
     </section>
 
     <div className="pw-layout">
@@ -164,10 +164,10 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
             <a href={arxiv} target="_blank" rel="noreferrer"><span>03 / PREPRINTS</span><b>arXiv research archive</b><i>Explore open research ↗</i></a>
             <a href={kaggle} target="_blank" rel="noreferrer"><span>04 / DATA</span><b>Kaggle datasets & notebooks</b><i>Explore public artifacts ↗</i></a>
           </div>
-          <p className="pw-source-note">Discovery links are search entry points, not endorsements of every result. NEURALIS will distinguish verified, topic-specific papers, repositories, datasets and teaching notes from general search results as each planet's research library is curated.</p>
+          <p className="pw-source-note">Discovery links are search entry points, not endorsements of every result. NOESITARA will distinguish verified, topic-specific papers, repositories, datasets and teaching notes from general search results as each planet's research library is curated.</p>
         </section>
       </div>
     </div>
-    <footer className="pw-footer"><span>NEURALIS · KNOWLEDGE WORLDS</span><span>{galaxy.title} / {planet.title}</span><Link to={'/galaxy/' + galaxy.id}>Return to galaxy ↑</Link></footer>
+    <footer className="pw-footer"><span><span className="noesitara-wordmark">NOESITARA</span> · KNOWLEDGE WORLDS</span><span>{galaxy.title} / {planet.title}</span><Link to={'/galaxy/' + galaxy.id}>Return to galaxy ↑</Link></footer>
   </main>
 }
