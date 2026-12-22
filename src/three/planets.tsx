@@ -165,6 +165,13 @@ export function makeCloudMaterial(seed: number, sun: THREE.Color, oct = 4) {
 }
 
 /** Ring system: procedural bands and a Cassini-style gap; lit by the sun and darkened inside the planet's shadow. */
+export const PLANET_RING_INNER = 1.48
+export const PLANET_RING_OUTER = 2.48
+export function ringBounds(planetRadius: number): [number, number] {
+  return [planetRadius * PLANET_RING_INNER, planetRadius * PLANET_RING_OUTER]
+}
+
+/** Thin, translucent particulate ring: fine radial bands and gaps, never a solid rubber-like torus. */
 export function makeRingMaterial(color: THREE.Color, seed: number, inner: number, outer: number, planetR: number) {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: { uColor: { value: color.clone() }, uSeed: { value: seed }, uIn: { value: inner }, uOut: { value: outer }, uR: { value: planetR } },
@@ -172,13 +179,21 @@ export function makeRingMaterial(color: THREE.Color, seed: number, inner: number
     fragmentShader: `precision highp float; varying vec2 vXY; varying vec3 vWP; varying vec3 vWN; varying vec3 vCen; uniform vec3 uColor; uniform float uSeed, uIn, uOut, uR;
       ${NOISE_GLSL}
       void main(){
-        float t = (length(vXY) - uIn) / (uOut - uIn);
-        float bnd = 0.62 + 0.38 * sin(t * 34.0 + sin(t * 13.0 + uSeed) * 2.0); float grain = fbm(vec3(t * 9.0, uSeed, 0.5));
-        float dens = smoothstep(0.0, 0.1, t) * smoothstep(1.0, 0.86, t) * (0.3 + 0.7 * grain) * bnd; dens *= 1.0 - 0.92 * smoothstep(0.04, 0.0, abs(t - 0.56) - 0.025);
+        float t = clamp((length(vXY) - uIn) / (uOut - uIn), 0.0, 1.0);
+        float edge = smoothstep(0.0, 0.018, t) * (1.0 - smoothstep(0.975, 1.0, t));
+        float grain = fbm(vec3(t * 28.0, uSeed * 0.013, 0.7));
+        float fineBands = 0.58 + 0.18 * sin(t * 430.0 + grain * 5.0 + uSeed)
+          + 0.11 * sin(t * 1180.0 - grain * 8.0);
+        float gapA = 1.0 - 0.94 * (1.0 - smoothstep(0.002, 0.009, abs(t - 0.34)));
+        float gapB = 1.0 - 0.88 * (1.0 - smoothstep(0.002, 0.007, abs(t - 0.68)));
+        float gapC = 1.0 - 0.72 * (1.0 - smoothstep(0.001, 0.005, abs(t - 0.86)));
+        float density = edge * fineBands * (0.78 + 0.22 * grain) * gapA * gapB * gapC;
         vec3 C = vCen, L = normalize(-C); float tt = dot(C - vWP, L); float shadow = 1.0;
         if (tt > 0.0) { float d = length(vWP + L * tt - C); shadow = smoothstep(uR * 0.96, uR * 1.08, d); }
-        float lit = 0.3 + 0.7 * abs(dot(normalize(vWN), L));
-        vec3 col = uColor * (0.55 + 0.6 * grain) * lit * (0.12 + 0.88 * shadow); gl_FragColor = vec4(col, dens * 0.82);
+        float lit = 0.28 + 0.72 * abs(dot(normalize(vWN), L));
+        vec3 tint = uColor * (0.72 + 0.42 * grain) * lit * (0.18 + 0.82 * shadow);
+        float alpha = density * 0.46;
+        gl_FragColor = vec4(tint, alpha);
         #include <colorspace_fragment>
       }` })
 }
