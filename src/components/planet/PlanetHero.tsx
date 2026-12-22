@@ -1,10 +1,10 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Galaxy, Planet } from '../../data/universe'
-import { GALAXIES } from '../../data/universe'
+import { GALAXIES, orbitFor } from '../../data/universe'
 import { hasWebGL } from '../../state/prefs'
-import { makeHalo, makePlanetGeometry, makePlanetMaterial, styleFor, visualFor } from '../../three/planets'
+import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
 
 type PlanetInteraction = {
   rotation: React.MutableRefObject<{ x: number; y: number }>
@@ -16,15 +16,32 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
   const surface = useMemo(() => makePlanetGeometry(1, 96, profile.shape, profile.seed), [profile])
-  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, new THREE.Color(galaxy.color), profile.seed, new THREE.Color('#fff2df'), 4, true, new THREE.Vector3(3.2, 2.4, 4.5)), [profile, galaxy.color])
-  const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.13, new THREE.Vector3(3.2, 2.4, 4.5)), [profile])
-  const ring = useMemo(() => new THREE.MeshStandardMaterial({ color: styleFor(profile.kind, profile.variant).c3, metalness: 0.55, roughness: 0.38, transparent: true, opacity: 0.72, side: THREE.DoubleSide }), [profile])
+  // Match the GalaxyScene shader palette and lighting while keeping the hero self-contained.
+  const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color])
+  const sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color])
+  const light = useMemo(() => new THREE.Vector3(3.2, 2.4, 4.5), [])
+  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, color, profile.seed, sun, 4, true, light), [profile, color, sun, light])
+  const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.28, light), [profile, light])
+  const cloud = useMemo(() => profile.kind === 'terran' ? makeCloudMaterial(profile.seed, sun, 4, light) : null, [profile, sun, light])
+  const ring = useMemo(() => {
+    if (!profile.ringed) return null
+    const [inner, outer] = ringBounds(1)
+    return makeRingMaterial(new THREE.Color(styleFor(profile.kind, profile.variant).c3).lerp(color, 0.15), profile.seed, inner, outer, 1, light)
+  }, [profile, color, light])
+  const hue = orbitFor(planetIndex, galaxy.planets.length).hue
+  const spinner = useRef<THREE.Mesh>(null)
+  const clouds = useRef<THREE.Mesh>(null)
   const group = useRef<THREE.Group>(null)
+  useEffect(() => () => { [surface, material, halo, cloud, ring].forEach(item => item?.dispose()) }, [surface, material, halo, cloud, ring])
 
   useFrame(({ clock }, delta) => {
     if (group.current) {
       const target = interaction.rotation.current
-      if (!interaction.dragging.current) target.y += delta * profile.spin * 0.32
+      if (!interaction.dragging.current) {
+        const axis = (['x', 'y', 'z'] as const)[profile.axis]
+        if (spinner.current) spinner.current.rotation[axis] += delta * profile.spin
+        if (clouds.current) clouds.current.rotation.y += delta * profile.spin * 1.35
+      }
       group.current.rotation.x += (target.x - group.current.rotation.x) * Math.min(1, delta * 7)
       group.current.rotation.y += (target.y - group.current.rotation.y) * Math.min(1, delta * 7)
       group.current.rotation.z = Math.sin(clock.elapsedTime * 0.22 + profile.phase) * profile.wobble
@@ -32,13 +49,17 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
       group.current.position.x = Math.sin(clock.elapsedTime * 0.31 + profile.phase) * 0.018
     }
     material.uniforms.uTime.value = clock.elapsedTime
+    if (cloud) cloud.uniforms.uTime.value = clock.elapsedTime
   })
 
   return <group>
     <group ref={group}>
-      <mesh geometry={surface} material={material} />
-      <mesh scale={1.13}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
-      {profile.ringed && <mesh rotation={[Math.PI / 2 + profile.ringTilt, 0, profile.tilt]} material={ring}><torusGeometry args={[1.43, 0.025, 8, 144]} /></mesh>}
+      <group rotation={[profile.tilt, hue * 0.55, profile.tilt * 0.4]}>
+        <mesh ref={spinner} geometry={surface} material={material} />
+        {cloud && <mesh ref={clouds} scale={1.014} geometry={surface} material={cloud} />}
+        {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[1.48, 2.48, 128]} /></mesh>}
+      </group>
+      <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
     </group>
   </group>
 }
@@ -94,7 +115,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
       event.preventDefault()
     }}
   >
-    <Canvas camera={{ position: [0, 0, 4.25], fov: 38 }} dpr={[1, 1.35]} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
+    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 4.25], fov: 38 }} dpr={[1, 1.35]} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
       <pointLight position={[3.2, 2.4, 4.5]} intensity={2.2} color="#fff1d8" />
       <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} />
