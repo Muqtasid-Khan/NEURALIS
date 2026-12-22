@@ -13,7 +13,7 @@ import { diag } from '../state/diagnostics'
 import { TIERS, Tier } from '../state/quality'
 import { DeepField, NOISE_GLSL, Nebula, Reticle, coreFor, dof, galaxyGeometry, glowGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind } from './layout'
-import { SIZE_FACTOR, makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, styleFor, visualFor } from './planets'
+import { SIZE_FACTOR, makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from './planets'
 
 interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; fx: boolean; oct: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
 function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, fx, oct, onSelect, onEnter, onHover, targets }: PlanetProps) {
@@ -28,7 +28,7 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
   const mat = useDisposable(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, oct, fx), [kind, variant, galaxyColor, seed, sun, oct, fx])
   const halo = useDisposable(() => makeHalo(kind, variant, 1.28), [kind, variant])
   const cloud = useDisposable(() => kind === 'terran' && fx ? makeCloudMaterial(seed, sun, oct) : null, [kind, seed, sun, oct, fx])
-  const ringed = visual.ringed, ring = useDisposable(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, size * 1.5, size * 2.65, size) : null, [ringed, st.c3, galaxyColor, seed, size])
+  const ringed = visual.ringed, [ringInner, ringOuter] = ringBounds(size), ring = useDisposable(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(galaxyColor, 0.15), seed, ringInner, ringOuter, size) : null, [ringed, st.c3, galaxyColor, seed, size])
   const register = useCallback((g: THREE.Group | null) => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }, [planet.id, targets])   // stable identity: an inline ref would unregister and re-register the target on every render
   useFrame(({ clock }, dt) => {
     rate.current += ((hovered || selected ? 0.04 : 1) - rate.current) * (1 - Math.exp(-dt * 6))          // orbits ease to a near stop under the cursor
@@ -64,8 +64,8 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
           </group>
           {fx && st.atmK > 0 && <mesh scale={1.28}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
           <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
-          <Reticle radius={size * 2.1 + (ring ? size * 0.7 : 0)} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
-          <Html center position={[0, size * 2.2 + (ring ? size * 0.9 : 0), 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+          <Reticle radius={ring ? ringOuter * 1.08 : size * 2.1} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
+          <Html center position={[0, ring ? ringOuter * 1.16 : size * 2.2, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
             {active && <span className="scene-label" data-active>{planet.title}</span>}
           </Html>
         </group>
