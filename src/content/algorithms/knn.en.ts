@@ -1,4 +1,4 @@
-import type { PlanetContent, Chapter, Series } from '../../types'
+import type { PlanetContent, Chapter, Series } from '../types'
 
 const T = String.raw
 
