@@ -1,7 +1,7 @@
 # NOESITARA
 **A Universe of Knowledge. A Galaxy of Discovery.**
 
-NOESITARA is an immersive machine-learning learning universe that turns the journey from mathematical foundations to intelligent models into an exploration across galaxies and planets.
+NOESITARA is an immersive machine-learning universe that turns the journey from mathematical foundations to intelligent models into an exploration across galaxies and planets.
 
 The name is coined from Greek *noesis* (understanding and intellect) and Persian *sitara* (star). Its identity represents understanding and discovery across a universe of stars.
 
