@@ -36,11 +36,11 @@ export default function LandingPage() {
 
       <div className="landing-vignette pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center px-6 pt-7 sm:px-10 sm:pt-9 lg:px-14">
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center px-6 pt-7 sm:px-10 sm:pt-9 lg:px-14">
         <img src="/neuralis-logo.svg" alt="NEURALIS" className="h-8 w-auto sm:h-9" />
       </header>
 
-      <section className="pointer-events-none absolute inset-0 z-10 flex items-center px-6 pb-12 pt-20 sm:px-10 lg:px-14">
+      <section className="pointer-events-none absolute inset-x-0 bottom-0 top-24 z-10 flex items-center px-6 pb-10 sm:top-28 sm:px-10 sm:pb-12 lg:px-14">
         <div className="landing-copy pointer-events-auto max-w-2xl">
           <p className="landing-eyebrow mb-5 text-[10px] uppercase tracking-[.34em] text-[#7fd8d0] sm:text-xs">
             A universe of machine learning
