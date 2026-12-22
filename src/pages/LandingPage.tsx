@@ -13,7 +13,7 @@ export default function LandingPage() {
   const canRenderScene = hasWebGL() && !failed
 
   return (
-    <main className="landing-hero stage relative isolate h-[100svh] min-h-[100svh] overflow-hidden bg-[#02060d] text-[#f5f2ee]" aria-label="NEURALIS landing page">
+    <main className="landing-hero stage relative isolate h-[100svh] min-h-[100svh] overflow-hidden bg-[#02060d] text-[#f5f2ee]" aria-label="NOESITARA landing page">
       <div className="absolute inset-0 z-0" aria-hidden="true">
         {canRenderScene ? (
           <SceneHost>
@@ -37,7 +37,7 @@ export default function LandingPage() {
       <div className="landing-vignette pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center px-6 pt-7 sm:px-10 sm:pt-9 lg:px-14">
-        <img src="/neuralis-logo.svg" alt="NEURALIS" className="h-8 w-auto sm:h-9" />
+        <img src="/noesitara-logo.svg" alt="NOESITARA" className="h-8 w-auto sm:h-9" />
       </header>
 
       <section className="pointer-events-none absolute inset-x-0 bottom-0 top-24 z-10 flex items-center px-6 pb-10 sm:top-28 sm:px-10 sm:pb-12 lg:px-14">
