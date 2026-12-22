@@ -12,7 +12,7 @@ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduc
   return (
     <>
       <div className="absolute left-4 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-12.5rem)] sm:max-w-[calc(100vw-30rem)]" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
-        <Link to="/" className="pointer-events-auto font-display text-base sm:text-lg tracking-[.32em] sm:tracking-[.38em]">NOESITARA</Link>
+        <Link to="/" className="noesitara-wordmark pointer-events-auto font-display text-base sm:text-lg tracking-[.32em] sm:tracking-[.38em]">NOESITARA</Link>
         <nav aria-label="Location" className="mt-1 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto truncate" style={{ color: 'var(--muted)' }}>{crumbs}</nav>
       </div>
       <div className="absolute right-3 sm:right-4 z-10 flex gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
