@@ -20,7 +20,7 @@ export default function App() {
     const name = pl ? pl.title + ' · ' + g!.short : g ? g.title : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'A Universe of Knowledge'
     document.title = 'NOESITARA — ' + name
   }, [pathname])
-  const immersive = pathname === '/' || pathname === '/universe' || /^\\/galaxy\\/[^/]+\\/?$/.test(pathname)
+  const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   const link = ({isActive}:{isActive:boolean}) => 'px-2 py-1 rounded text-sm whitespace-nowrap ' + (isActive ? 'bg-teal text-midnight' : '')
