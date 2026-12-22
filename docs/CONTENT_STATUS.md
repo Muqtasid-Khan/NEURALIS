@@ -1,8 +1,108 @@
-# Neuralis learning-content checklist
+# NOESITARA content ledger
 
-This file is a snapshot. The live checklist is available in the app at `/#/readiness`.
+Generated from `src/data/universe.ts` and `src/content/audit.ts`. "Complete" means an English guide that passes the audit; review of mathematics and references is separate.
 
-**Registered study guides:** 2 / 97 (k-Nearest Neighbors and Naive Bayes). Both are preserved in their existing Urdu form. **English is the default for new guides.** The content audit is language-neutral; a planet is complete only when its content meets the structural and depth requirements and its associated lab/tool integration is correct.
+- Planets: 97
+- Guides passing the audit (any language): 2
+- English guides: 0
+- Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
-## Remaining work
-The other 95 planets remain pending. Existing lab availability does not mean the associated study guide or planet experience is complete. See `src/data/universe.ts` for the authoritative 97-planet catalogue and `src/content/registry.ts` for registered lesson modules.
+| # | Planet | ID | Status | Audit | English | Validation notes |
+|---|---|---|---|---|---|---|
+| 1 | k-Nearest Neighbors | `knn` | Partial | Pass (5570 words) | No | Registry: complete; language: ur. Maths, code and references not reviewed |
+| 2 | Naive Bayes | `naive-bayes` | Partial | Pass (4159 words) | No | Registry: complete; language: ur. Maths, code and references not reviewed |
+| 3 | Linear Regression | `linear-regression` | Pending | Not run: no guide | No | Has lab "linear-regression"; guide needs a lab block |
+| 4 | Logistic Regression | `logistic-regression` | Pending | Not run: no guide | No | Has lab "logistic-regression"; guide needs a lab block |
+| 5 | Support Vector Machines | `svm` | Pending | Not run: no guide | No | Has lab "svm"; guide needs a lab block |
+| 6 | Decision Trees | `decision-trees` | Pending | Not run: no guide | No | Has lab "decision-tree"; guide needs a lab block |
+| 7 | Random Forests | `random-forests` | Pending | Not run: no guide | No | Has lab "random-forest"; guide needs a lab block |
+| 8 | k-Means Clustering | `k-means` | Pending | Not run: no guide | No | Has lab "kmeans"; guide needs a lab block |
+| 9 | Principal Component Analysis | `pca` | Pending | Not run: no guide | No | Has lab "pca"; guide needs a lab block |
+| 10 | Manifold Learning | `manifold-learning` | Pending | Not run: no guide | No |  |
+| 11 | Face Detection | `face-detection` | Pending | Not run: no guide | No |  |
+| 12 | Student Performance Predictor | `student-performance` | Pending | Not run: no guide | No |  |
+| 13 | Customer Segmentation Studio | `customer-segmentation` | Pending | Not run: no guide | No |  |
+| 14 | House Price / Demand Estimator | `house-price` | Pending | Not run: no guide | No |  |
+| 15 | Spam / News Classification Tool | `text-classifier` | Pending | Not run: no guide | No |  |
+| 16 | Preprocessing and Model Evaluation Workbench | `eval-workbench` | Pending | Not run: no guide | No |  |
+| 17 | Customer Churn Demonstrator | `churn` | Pending | Not run: no guide | No |  |
+| 18 | Dimensionality Reduction Studio | `dimred-studio` | Pending | Not run: no guide | No |  |
+| 19 | Face Detection Demonstrator | `face-demo` | Pending | Not run: no guide | No |  |
+| 20 | Linear Algebra | `linear-algebra` | Pending | Not run: no guide | No |  |
+| 21 | Probability Theory | `probability` | Pending | Not run: no guide | No |  |
+| 22 | Statistics | `statistics` | Pending | Not run: no guide | No |  |
+| 23 | Differential Calculus | `calculus` | Pending | Not run: no guide | No |  |
+| 24 | Optimization | `optimization` | Pending | Not run: no guide | No |  |
+| 25 | Vectors and Matrices | `vectors-matrices` | Pending | Not run: no guide | No |  |
+| 26 | Eigenvalues and Eigenvectors | `eigen` | Pending | Not run: no guide | No |  |
+| 27 | Distance and Similarity | `distance` | Pending | Not run: no guide | No |  |
+| 28 | Loss Functions | `loss-functions` | Pending | Not run: no guide | No |  |
+| 29 | Gradient Descent | `gradient-descent` | Pending | Not run: no guide | No |  |
+| 30 | Bayes' Theorem | `bayes` | Pending | Not run: no guide | No |  |
+| 31 | Regularization | `regularization` | Pending | Not run: no guide | No |  |
+| 32 | Data Acquisition | `acquisition` | Pending | Not run: no guide | No |  |
+| 33 | Web Scraping | `scraping` | Pending | Not run: no guide | No |  |
+| 34 | Data Representation | `representation` | Pending | Not run: no guide | No |  |
+| 35 | Data Exploration | `exploration` | Pending | Not run: no guide | No |  |
+| 36 | Data Wrangling | `wrangling` | Pending | Not run: no guide | No |  |
+| 37 | Missing Values | `missing-values` | Pending | Not run: no guide | No |  |
+| 38 | Outlier Detection | `outliers` | Pending | Not run: no guide | No |  |
+| 39 | Feature Engineering | `feature-engineering` | Pending | Not run: no guide | No |  |
+| 40 | Feature Scaling | `scaling` | Pending | Not run: no guide | No |  |
+| 41 | Encoding | `encoding` | Pending | Not run: no guide | No |  |
+| 42 | Dataset Repository | `dataset-repository` | Pending | Not run: no guide | No |  |
+| 43 | Data Preprocessing | `preprocessing` | Pending | Not run: no guide | No |  |
+| 44 | 2D Visualization Lab | `viz-2d` | Pending | Not run: no guide | No |  |
+| 45 | 3D Visualization Lab | `viz-3d` | Pending | Not run: no guide | No |  |
+| 46 | Algorithm Animation Lab | `animation-lab` | Pending | Not run: no guide | No |  |
+| 47 | Neural Network Visualization | `neural-net` | Pending | Not run: no guide | No |  |
+| 48 | Decision Boundary Explorer | `decision-boundary` | Pending | Not run: no guide | No |  |
+| 49 | Regression Surface Explorer | `regression-surface` | Pending | Not run: no guide | No |  |
+| 50 | Clustering Visualizer | `clustering-viz` | Pending | Not run: no guide | No |  |
+| 51 | Dimensionality Reduction Explorer | `dimred-viz` | Pending | Not run: no guide | No |  |
+| 52 | Mathematical Geometry Lab | `geometry-lab` | Pending | Not run: no guide | No |  |
+| 53 | Scientific Plot Gallery | `plot-gallery` | Pending | Not run: no guide | No |  |
+| 54 | Model Training Simulator | `training-sim` | Pending | Not run: no guide | No |  |
+| 55 | Gradient Descent Simulator | `gd-sim` | Pending | Not run: no guide | No |  |
+| 56 | Classification Simulator | `classification-sim` | Pending | Not run: no guide | No |  |
+| 57 | Regression Simulator | `regression-sim` | Pending | Not run: no guide | No |  |
+| 58 | Clustering Simulator | `clustering-sim` | Pending | Not run: no guide | No |  |
+| 59 | Probability Simulator | `probability-sim` | Pending | Not run: no guide | No |  |
+| 60 | Overfitting and Underfitting Simulator | `overfitting-sim` | Pending | Not run: no guide | No |  |
+| 61 | Model Validation Simulator | `validation-sim` | Pending | Not run: no guide | No |  |
+| 62 | Hyperparameter Simulator | `hyperparameter-sim` | Pending | Not run: no guide | No |  |
+| 63 | Performance Analysis Simulator | `performance-sim` | Pending | Not run: no guide | No |  |
+| 64 | What-if Playground | `playground` | Pending | Not run: no guide | No |  |
+| 65 | Hyperparameter Explorer | `hyperparameter-explorer` | Pending | Not run: no guide | No |  |
+| 66 | Model Comparison Workbench | `model-comparison` | Pending | Not run: no guide | No |  |
+| 67 | Learning Rate Experiments | `learning-rate` | Pending | Not run: no guide | No |  |
+| 68 | Classification Threshold Explorer | `threshold` | Pending | Not run: no guide | No |  |
+| 69 | Feature Scaling Experiments | `scaling-experiments` | Pending | Not run: no guide | No |  |
+| 70 | Dataset Noise Experiments | `noise-experiments` | Pending | Not run: no guide | No |  |
+| 71 | Model Complexity Experiments | `complexity-experiments` | Pending | Not run: no guide | No |  |
+| 72 | Initialization Experiments | `initialization` | Pending | Not run: no guide | No |  |
+| 73 | Sensitivity Analysis | `sensitivity` | Pending | Not run: no guide | No |  |
+| 74 | Healthcare Demonstrations | `healthcare` | Pending | Not run: no guide | No |  |
+| 75 | Financial Applications | `finance` | Pending | Not run: no guide | No |  |
+| 76 | Education Applications | `education` | Pending | Not run: no guide | No |  |
+| 77 | Business Intelligence | `business` | Pending | Not run: no guide | No |  |
+| 78 | Image Recognition | `image-recognition` | Pending | Not run: no guide | No |  |
+| 79 | Face Detection Pipeline | `face-pipeline` | Pending | Not run: no guide | No |  |
+| 80 | Real-world ML Case Studies | `case-studies` | Pending | Not run: no guide | No |  |
+| 81 | Complete Semester Project | `semester-project` | Pending | Not run: no guide | No |  |
+| 82 | Python Fundamentals for ML | `python-basics` | Pending | Not run: no guide | No |  |
+| 83 | NumPy | `numpy` | Pending | Not run: no guide | No |  |
+| 84 | Pandas | `pandas` | Pending | Not run: no guide | No |  |
+| 85 | Matplotlib | `matplotlib` | Pending | Not run: no guide | No |  |
+| 86 | Scikit-learn | `sklearn` | Pending | Not run: no guide | No |  |
+| 87 | Model Implementation | `model-implementation` | Pending | Not run: no guide | No |  |
+| 88 | Code Examples | `code-examples` | Pending | Not run: no guide | No |  |
+| 89 | Interactive Python Laboratory | `python-lab` | Pending | Not run: no guide | No |  |
+| 90 | MCQ Assessment | `mcq` | Pending | Not run: no guide | No |  |
+| 91 | Numerical Exercises | `numerical` | Pending | Not run: no guide | No |  |
+| 92 | Algorithm Questions | `algorithm-questions` | Pending | Not run: no guide | No |  |
+| 93 | Mathematical Challenges | `math-challenges` | Pending | Not run: no guide | No |  |
+| 94 | Interactive Quizzes | `quizzes` | Pending | Not run: no guide | No |  |
+| 95 | Instant Feedback | `feedback` | Pending | Not run: no guide | No |  |
+| 96 | Viva Preparation | `viva` | Pending | Not run: no guide | No |  |
+| 97 | Learning Progress | `progress` | Pending | Not run: no guide | No |  |
