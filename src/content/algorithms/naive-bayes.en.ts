@@ -146,6 +146,7 @@ const chapters: Chapter[] = [
 ' scikit-learn API: BernoulliNB. https://scikit-learn.org/stable/modules/generated/sklearn.naive_bayes.BernoulliNB.html'
 ]}
 ]}
+]
 
 const content: PlanetContent = {
  id:'naive-bayes',
