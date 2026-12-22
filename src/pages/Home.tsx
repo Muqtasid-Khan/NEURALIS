@@ -7,7 +7,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto px-6 py-20">
           <h1 className="font-display text-5xl md:text-7xl leading-tight max-w-3xl">From Mathematics to Machine Intelligence.</h1>
           <p className="mt-6 max-w-xl text-lg" style={{color:'var(--muted)'}}>
-            NEURALIS is an interactive laboratory for the 19 topics of MATH 461. Algorithms are implemented from scratch and every result is computed live.
+            NOESITARA is an interactive laboratory for the 19 topics of MATH 461. Algorithms are implemented from scratch and every result is computed live.
           </p>
           <Link to="/readiness" className="inline-block mt-8 px-5 py-3 rounded font-semibold bg-teal text-midnight">Check build status</Link>
         </div>
