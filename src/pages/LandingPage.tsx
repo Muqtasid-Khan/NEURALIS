@@ -18,15 +18,7 @@ export default function LandingPage() {
         {canRenderScene ? (
           <SceneHost>
             <Suspense fallback={null}>
-              <UniverseScene
-                selected={null}
-                onSelect={noLandingNavigation}
-                onHover={noLandingNavigation}
-                onEnter={noLandingNavigation}
-                reduced={reduced}
-                entering={false}
-                tier={tier}
-              />
+              <UniverseScene selected={null} onSelect={noLandingNavigation} onHover={noLandingNavigation} onEnter={noLandingNavigation} reduced={reduced} entering={false} tier={tier} />
             </Suspense>
           </SceneHost>
         ) : (
@@ -36,23 +28,23 @@ export default function LandingPage() {
 
       <div className="landing-vignette pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center px-6 pt-7 sm:px-10 sm:pt-9 lg:px-14">
-        <img src="/noesitara-logo.svg" alt="NOESITARA" className="h-8 w-auto sm:h-9" />
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center px-6 pt-6 sm:px-10 sm:pt-8 lg:px-14">
+        <img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-9 w-auto sm:h-10" />
       </header>
 
-      <section className="pointer-events-none absolute inset-x-0 bottom-0 top-24 z-10 flex items-center px-6 pb-10 sm:top-28 sm:px-10 sm:pb-12 lg:px-14">
-        <div className="landing-copy pointer-events-auto max-w-2xl">
-          <p className="landing-eyebrow mb-5 text-[10px] uppercase tracking-[.34em] text-[#7fd8d0] sm:text-xs">
+      <section className="pointer-events-none absolute inset-x-0 bottom-0 top-24 z-10 flex items-center px-6 pb-8 sm:top-28 sm:px-10 sm:pb-10 lg:px-14">
+        <div className="landing-copy pointer-events-auto w-full max-w-3xl">
+          <p className="landing-eyebrow mb-5 text-[10px] font-semibold uppercase tracking-[.28em] text-[#a9c9c1] sm:mb-6 sm:text-xs sm:tracking-[.32em]">
             A universe of machine learning
           </p>
-          <h1 className="font-display text-[clamp(3.1rem,8vw,7.8rem)] leading-[.94] tracking-[-.055em]">
-            Machine learning
-            <span className="landing-title-accent block font-normal italic">in orbit.</span>
+          <h1 className="landing-heading max-w-[13ch] font-display text-[clamp(3rem,6.4vw,6.1rem)] font-medium leading-[.99] tracking-[-.052em]">
+            <span className="block">Machine learning</span>
+            <span className="landing-title-accent mt-1 block font-normal italic">in orbit.</span>
           </h1>
-          <p className="mt-6 max-w-lg text-base leading-relaxed text-[#b5c0ce] sm:mt-7 sm:text-lg">
-            A universe of ten galaxies — from mathematical foundations to working models.
+          <p className="mt-6 max-w-xl text-sm leading-7 text-[#c0cbd2] sm:mt-7 sm:text-base sm:leading-8">
+            Explore ten galaxies of machine learning, from mathematical foundations to intelligent models and interactive experiments.
           </p>
-          <Link to="/universe" className="landing-enter mt-8 inline-flex min-h-14 items-center gap-5 px-7 text-sm font-semibold sm:mt-9 sm:px-8 sm:text-base">
+          <Link to="/universe" className="landing-enter mt-7 inline-flex min-h-13 items-center gap-5 px-7 py-3 text-sm font-semibold sm:mt-8 sm:px-8 sm:text-base">
             <span>Enter the universe</span>
             <span aria-hidden="true" className="text-lg">↗</span>
           </Link>
