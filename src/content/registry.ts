@@ -4,13 +4,13 @@ type Loader = () => Promise<{ default: PlanetContent }>
 type Versions = Partial<Record<ContentLanguage, Loader>>
 // One entry per planet. Add an English guide as `en:` beside `ur:`; never replace the Urdu one.
 export const GUIDES: Record<string, Versions> = {
-  'knn': { ur: () => import('./algorithms/knn') },
+  'knn': { en: () => import('./algorithms/knn.en'), ur: () => import('./algorithms/knn') },
   'naive-bayes': { ur: () => import('./algorithms/naive-bayes') },
 }
 // English first, so it is the default wherever it exists.
 export const languagesFor = (v: Versions): ContentLanguage[] => (['en', 'ur'] as const).filter(l => v[l])
 export const CONTENT: Record<string, Loader> = Object.fromEntries(Object.entries(GUIDES).map(([id, v]) => [id, v[languagesFor(v)[0]]!]))
 export const CONTENT_STATUS: Record<string, ContentStatus> = {
-  'knn': 'complete',
+  'knn': 'partial',
   'naive-bayes': 'complete',
 }
