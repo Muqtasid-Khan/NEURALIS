@@ -16,8 +16,8 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
   const surface = useMemo(() => makePlanetGeometry(1, 96, profile.shape, profile.seed), [profile])
-  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, new THREE.Color(galaxy.color), profile.seed, new THREE.Color('#fff2df'), 4, true), [profile, galaxy.color])
-  const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.13), [profile])
+  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, new THREE.Color(galaxy.color), profile.seed, new THREE.Color('#fff2df'), 4, true, new THREE.Vector3(3.2, 2.4, 4.5)), [profile, galaxy.color])
+  const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.13, new THREE.Vector3(3.2, 2.4, 4.5)), [profile])
   const ring = useMemo(() => new THREE.MeshStandardMaterial({ color: styleFor(profile.kind, profile.variant).c3, metalness: 0.55, roughness: 0.38, transparent: true, opacity: 0.72, side: THREE.DoubleSide }), [profile])
   const group = useRef<THREE.Group>(null)
 
@@ -28,6 +28,8 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
       group.current.rotation.x += (target.x - group.current.rotation.x) * Math.min(1, delta * 7)
       group.current.rotation.y += (target.y - group.current.rotation.y) * Math.min(1, delta * 7)
       group.current.rotation.z = Math.sin(clock.elapsedTime * 0.22 + profile.phase) * profile.wobble
+      group.current.position.y = Math.sin(clock.elapsedTime * 0.62 + profile.phase) * 0.055
+      group.current.position.x = Math.sin(clock.elapsedTime * 0.31 + profile.phase) * 0.018
     }
     material.uniforms.uTime.value = clock.elapsedTime
   })
@@ -94,7 +96,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
   >
     <Canvas camera={{ position: [0, 0, 4.25], fov: 38 }} dpr={[1, 1.35]} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
-      <pointLight position={[3, 2, 4]} intensity={1.5} color="#fff1d8" />
+      <pointLight position={[3.2, 2.4, 4.5]} intensity={2.2} color="#fff1d8" />
       <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} />
     </Canvas>
     <span className="pw-planet-caption">DRAG / TOUCH TO ROTATE · {planet.id.toUpperCase()}</span>
