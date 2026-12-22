@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { GALAXIES } from '../data/universe'
-import { visualFor } from './planets'
+import { PLANET_RING_INNER, PLANET_RING_OUTER, ringBounds, visualFor } from './planets'
 
 describe('planet visual identities', () => {
   it('assigns a deterministic but distinct visual and animation signature to all 97 planets', () => {
@@ -24,6 +24,23 @@ describe('planet visual identities', () => {
     for (const [gIndex, galaxy] of GALAXIES.entries()) {
       for (const [index, planet] of galaxy.planets.entries()) {
         expect(visualFor(planet.id, gIndex, index)).toEqual(visualFor(planet.id, gIndex, index))
+      }
+    }
+  })
+})
+
+describe('planetary ring proportions', () => {
+  it('uses a thin annular disk with consistent proportions for every ringed planet', () => {
+    expect(PLANET_RING_INNER).toBeGreaterThan(1)
+    expect(PLANET_RING_OUTER).toBeGreaterThan(PLANET_RING_INNER)
+    expect(PLANET_RING_OUTER - PLANET_RING_INNER).toBeLessThan(1.1)
+    for (const galaxy of GALAXIES) {
+      for (const planet of galaxy.planets) {
+        const radius = 0.2
+        const [inner, outer] = ringBounds(radius)
+        expect(inner).toBeCloseTo(radius * PLANET_RING_INNER)
+        expect(outer).toBeCloseTo(radius * PLANET_RING_OUTER)
+        expect(inner).toBeLessThan(outer)
       }
     }
   })
