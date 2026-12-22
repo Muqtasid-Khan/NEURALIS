@@ -1,14 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 56" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 64" fill="none">
   <defs>
-    <linearGradient id="orbit" x1="5" y1="5" x2="51" y2="51" gradientUnits="userSpaceOnUse"><stop stop-color="#F3D9A2"/><stop offset=".52" stop-color="#8BCBCB"/><stop offset="1" stop-color="#8B9CEB"/></linearGradient>
-    <radialGradient id="star"><stop stop-color="#fff"/><stop offset=".3" stop-color="#F7E6BE"/><stop offset="1" stop-color="#D5B36B" stop-opacity="0"/></radialGradient>
+    <linearGradient id="orbit" x1="3" y1="4" x2="55" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9CCBC3"/><stop offset="1" stop-color="#D8B77D"/>
+    </linearGradient>
+    <radialGradient id="star"><stop stop-color="#FFF5D9"/><stop offset=".48" stop-color="#E8C98F"/><stop offset="1" stop-color="#D8B77D" stop-opacity="0"/></radialGradient>
   </defs>
-  <g transform="translate(28 28)" stroke="url(#orbit)" stroke-width="1.5">
-    <ellipse rx="23" ry="9" transform="rotate(-38)"/>
-    <ellipse rx="23" ry="9" transform="rotate(38)"/>
-    <ellipse rx="23" ry="9" transform="rotate(90)"/>
+  <g transform="translate(32 32)" stroke="url(#orbit)" stroke-width="1.65">
+    <ellipse rx="26" ry="10" transform="rotate(-38)"/>
+    <ellipse rx="26" ry="10" transform="rotate(38)"/>
+    <ellipse rx="26" ry="10" transform="rotate(90)"/>
   </g>
-  <circle cx="28" cy="28" r="12" fill="url(#star)"/>
-  <path d="M28 19.5 30.2 25.8 36.5 28 30.2 30.2 28 36.5 25.8 30.2 19.5 28 25.8 25.8 28 19.5Z" fill="#F8E9C9"/>
-  <text x="68" y="37" fill="#F4F1EA" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="600" letter-spacing="3.2">NOESITARA</text>
+  <circle cx="32" cy="32" r="14" fill="url(#star)"/>
+  <path d="M32 21 34.9 29.1 43 32 34.9 34.9 32 43 29.1 34.9 21 32 29.1 29.1 32 21Z" fill="#F2D8A5"/>
+  <text x="78" y="41" fill="#E8C98F" font-family="Arial,Helvetica,sans-serif" font-size="27" font-weight="600" letter-spacing="3.1">NOESITARA</text>
 </svg>
