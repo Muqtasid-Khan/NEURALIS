@@ -18,7 +18,7 @@ export default function App() {
   useEffect(() => {
     const [, area, gid, pid] = pathname.split('/'), g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined, pl = g?.planets.find(x => x.id === pid)
     const name = pl ? pl.title + ' · ' + g!.short : g ? g.title : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'Machine Learning in Orbit'
-    document.title = 'NEURALIS — ' + name
+    document.title = 'NOESITARA — ' + name
   }, [pathname])
   const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
@@ -28,7 +28,7 @@ export default function App() {
     <CustomCursor />
     {!immersive && <nav className="sticky top-0 z-10 border-b backdrop-blur" style={{background:'var(--bg)',borderColor:'var(--line)'}}>
       <div className="flex flex-wrap items-center gap-2 px-4 py-2">
-        <NavLink to="/" end className="font-display text-xl mr-3">NEURALIS</NavLink>
+        <NavLink to="/" end className="font-display text-xl mr-3">NOESITARA</NavLink>
         {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/'+g.id} className={link}>{g.short}</NavLink>)}
         <NavLink to="/readiness" className={link}>Readiness</NavLink>
         <button className="ml-auto px-2 py-1 border rounded text-sm whitespace-nowrap" style={{borderColor:'var(--line)'}} aria-pressed={reduced} onClick={() => setReducedMotion(!reduced)}>{reduced?'Motion off':'Motion on'}</button>
