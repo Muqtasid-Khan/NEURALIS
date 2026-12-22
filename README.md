@@ -1,4 +1,4 @@
-# NEURALIS
+# NOESITARA
 From Mathematics to Machine Intelligence. MATH 461 website competition project (Muqtasid Khan, BS-M-23-27).
 
 ## Run
@@ -10,7 +10,7 @@ npm run build
 ``
 
 ## Learning content
-Neuralis contains 97 planets across 10 galaxies. The lesson reader supports English and Urdu; **English is the default for all new educational content**, while existing Urdu lessons remain supported. Planet status is intentionally conservative: a planet is not marked complete until its content passes the structural and depth audit.
+NOESITARA contains 97 planets across 10 galaxies. The lesson reader supports English and Urdu; **English is the default for all new educational content**, while existing Urdu lessons remain supported. Planet status is intentionally conservative: a planet is not marked complete until its content passes the structural and depth audit.
 
 Open `/#/readiness` in the app for the live implementation checklist.
 
