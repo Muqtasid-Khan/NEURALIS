@@ -1,4 +1,4 @@
-import { Data, dist2 } from './core'
+import { Data, dist2, rng } from './core'
 // Gaussian Naive Bayes: P(c|x) ∝ P(c) Π_j N(x_j; μ_cj, σ²_cj)
 export function nbFit(d: Data) {
   const cls = [...new Set(d.y)].sort(), dim = d.X[0].length
@@ -28,15 +28,15 @@ export function logFit(d: Data, lr: number, epochs: number) { const dim = d.X[0]
 const gini = (y: number[]) => { const c = new Map<number, number>(); y.forEach(v => c.set(v, (c.get(v) ?? 0) + 1)); return 1 - [...c.values()].reduce((s, v) => s + (v / y.length) ** 2, 0) }
 export type Tree = { leaf: number; n: number } | { f: number; t: number; l: Tree; r: Tree }
 const maj = (y: number[]) => { const c = new Map<number, number>(); y.forEach(v => c.set(v, (c.get(v) ?? 0) + 1)); return [...c.entries()].sort((a, b) => b[1] - a[1])[0][0] }
-export function treeFit(X: number[][], y: number[], depth: number): Tree {
+export function treeFit(X: number[][], y: number[], depth: number, feats?: () => number[]): Tree {
   if (depth === 0 || gini(y) === 0 || y.length < 2) return { leaf: maj(y), n: y.length }
   let best = { g: gini(y), f: -1, t: 0 }
-  for (let f = 0; f < X[0].length; f++) { const v = [...new Set(X.map(p => p[f]))].sort((a, b) => a - b)
+  for (const f of feats ? feats() : X[0].map((_, i) => i)) { const v = [...new Set(X.map(p => p[f]))].sort((a, b) => a - b)
     for (let k = 0; k < v.length - 1; k++) { const t = (v[k] + v[k + 1]) / 2, L = y.filter((_, i) => X[i][f] <= t), R = y.filter((_, i) => X[i][f] > t)
       const g = (L.length * gini(L) + R.length * gini(R)) / y.length; if (g < best.g - 1e-12) best = { g, f, t } } }
   if (best.f < 0) return { leaf: maj(y), n: y.length }
   const li = X.map((p, i) => p[best.f] <= best.t ? i : -1).filter(i => i >= 0), ri = X.map((p, i) => p[best.f] > best.t ? i : -1).filter(i => i >= 0)
-  return { f: best.f, t: best.t, l: treeFit(li.map(i => X[i]), li.map(i => y[i]), depth - 1), r: treeFit(ri.map(i => X[i]), ri.map(i => y[i]), depth - 1) }
+  return { f: best.f, t: best.t, l: treeFit(li.map(i => X[i]), li.map(i => y[i]), depth - 1, feats), r: treeFit(ri.map(i => X[i]), ri.map(i => y[i]), depth - 1, feats) }
 }
 export const treePredict = (t: Tree, x: number[]): number => 'leaf' in t ? t.leaf : treePredict(x[t.f] <= t.t ? t.l : t.r, x)
 export const leaves = (t: Tree): number => 'leaf' in t ? 1 : leaves(t.l) + leaves(t.r)
@@ -47,3 +47,14 @@ export function pca2(X: number[][]) { const n = X.length, m = [0, 1].map(j => X.
   const l1 = tr / 2 + disc, l2 = tr / 2 - disc; let v = Math.abs(b) > 1e-12 ? [l1 - d, b] : (a >= d ? [1, 0] : [0, 1]); const nv = Math.hypot(v[0], v[1]); v = [v[0] / nv, v[1] / nv]
   return { mean: m, l1, l2, v1: v, v2: [-v[1], v[0]], cov: [a, b, d] } }
 export { dist2 }
+
+// Random forest: each tree sees a bootstrap sample and one random feature per split; prediction is the majority vote.
+export function forestFit(d: Data, trees: number, depth: number, seed: number): Tree[] {
+  const r = rng(seed), n = d.X.length, p = d.X[0].length
+  return Array.from({ length: trees }, () => {
+    const ids = Array.from({ length: n }, () => Math.floor(r() * n))
+    return treeFit(ids.map(i => d.X[i]), ids.map(i => d.y[i]), depth, () => [Math.floor(r() * p)])
+  })
+}
+/** Fraction of trees voting for class 1 (binary labels 0/1). */
+export const forestVote = (f: Tree[], x: number[]) => f.reduce((s, t) => s + treePredict(t, x), 0) / f.length

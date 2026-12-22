@@ -11,6 +11,8 @@ import Readiness from './pages/Readiness'
 import Planned from './components/Planned'
 import KnnLab from './pages/KnnLab'
 import KMeansLab from './pages/KMeansLab'
+import ForestLab from './pages/ForestLab'
+import SvmLab from './pages/SvmLab'
 import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab, PcaLab } from './pages/Labs2'
 import { SECTIONS } from './data/sections'
 export default function App() {
@@ -39,7 +41,7 @@ export default function App() {
       <Route path="/" element={<LandingPage />} /><Route path="/universe" element={<UniverseHome />} />
       <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
       <Route path="/readiness" element={<Readiness />} />
-      <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/pca" element={<PcaLab />} />
+      <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/random-forest" element={<ForestLab />} /><Route path="/svm" element={<SvmLab />} /><Route path="/pca" element={<PcaLab />} />
       {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}
     </Routes>
   </>
