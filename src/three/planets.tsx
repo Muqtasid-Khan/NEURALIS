@@ -154,11 +154,11 @@ export function makeHalo(kind: PlanetKind, variant: number, scale: number, light
 }
 
 /** Cloud deck (terran worlds): lit, drifting, casting a soft shadow tone. */
-export function makeCloudMaterial(seed: number, sun: THREE.Color, oct = 4) {
-  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: { OCT: oct }, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() } },
-    vertexShader: VERT, fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vWP; varying vec3 vWN; uniform float uSeed, uTime; uniform vec3 uSun;
+export function makeCloudMaterial(seed: number, sun: THREE.Color, oct = 4, lightPosition = new THREE.Vector3(0, 0, 0)) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: { OCT: oct }, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() }, uLightPosition: { value: lightPosition.clone() } },
+    vertexShader: VERT, fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vWP; varying vec3 vWN; uniform float uSeed, uTime; uniform vec3 uSun, uLightPosition;
       ${NOISE_GLSL}
-      void main(){ vec3 N = normalize(vWN), L = normalize(-vWP); float c = fbm(vP * 3.3 + uSeed * 1.3 + vec3(uTime * 0.004)); c = smoothstep(0.5, 0.74, c) * (0.65 + 0.35 * fbm(vP * 9.0));
+      void main(){ vec3 N = normalize(vWN), L = normalize(uLightPosition - vWP); float c = fbm(vP * 3.3 + uSeed * 1.3 + vec3(uTime * 0.004)); c = smoothstep(0.5, 0.74, c) * (0.65 + 0.35 * fbm(vP * 9.0));
         float diff = smoothstep(-0.12, 0.5, dot(N, L)); vec3 col = vec3(1.0) * uSun * (diff * 1.45 + 0.02); gl_FragColor = vec4(col, c * 0.88);
         #include <colorspace_fragment>
       }` })
@@ -172,11 +172,11 @@ export function ringBounds(planetRadius: number): [number, number] {
 }
 
 /** Thin, translucent particulate ring: fine radial bands and gaps, never a solid rubber-like torus. */
-export function makeRingMaterial(color: THREE.Color, seed: number, inner: number, outer: number, planetR: number) {
+export function makeRingMaterial(color: THREE.Color, seed: number, inner: number, outer: number, planetR: number, lightPosition = new THREE.Vector3(0, 0, 0)) {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { uColor: { value: color.clone() }, uSeed: { value: seed }, uIn: { value: inner }, uOut: { value: outer }, uR: { value: planetR } },
+    uniforms: { uColor: { value: color.clone() }, uSeed: { value: seed }, uIn: { value: inner }, uOut: { value: outer }, uR: { value: planetR }, uLightPosition: { value: lightPosition.clone() } },
     vertexShader: `varying vec2 vXY; varying vec3 vWP; varying vec3 vWN; varying vec3 vCen; void main(){ vXY = position.xy; vCen = modelMatrix[3].xyz; vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; vWN = normalize(mat3(modelMatrix) * vec3(0.0, 0.0, 1.0)); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `precision highp float; varying vec2 vXY; varying vec3 vWP; varying vec3 vWN; varying vec3 vCen; uniform vec3 uColor; uniform float uSeed, uIn, uOut, uR;
+    fragmentShader: `precision highp float; varying vec2 vXY; varying vec3 vWP; varying vec3 vWN; varying vec3 vCen; uniform vec3 uColor, uLightPosition; uniform float uSeed, uIn, uOut, uR;
       ${NOISE_GLSL}
       void main(){
         float t = clamp((length(vXY) - uIn) / (uOut - uIn), 0.0, 1.0);
@@ -188,7 +188,7 @@ export function makeRingMaterial(color: THREE.Color, seed: number, inner: number
         float gapB = 1.0 - 0.88 * (1.0 - smoothstep(0.002, 0.007, abs(t - 0.68)));
         float gapC = 1.0 - 0.72 * (1.0 - smoothstep(0.001, 0.005, abs(t - 0.86)));
         float density = edge * fineBands * (0.78 + 0.22 * grain) * gapA * gapB * gapC;
-        vec3 C = vCen, L = normalize(-C); float tt = dot(C - vWP, L); float shadow = 1.0;
+        vec3 C = vCen, L = normalize(uLightPosition - C); float tt = dot(C - vWP, L); float shadow = 1.0;
         if (tt > 0.0) { float d = length(vWP + L * tt - C); shadow = smoothstep(uR * 0.96, uR * 1.08, d); }
         float lit = 0.28 + 0.72 * abs(dot(normalize(vWN), L));
         vec3 tint = uColor * (0.72 + 0.42 * grain) * lit * (0.18 + 0.82 * shadow);
