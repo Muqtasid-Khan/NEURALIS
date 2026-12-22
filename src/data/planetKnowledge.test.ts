@@ -3,18 +3,30 @@ import { GALAXIES } from './universe'
 import { KNOWLEDGE_SOURCES, knowledgeForPlanet, knowledgeCoverage } from './planetKnowledge'
 
 describe('planet knowledge library', () => {
+  const planets = GALAXIES.flatMap(galaxy => galaxy.planets.map(planet => ({ galaxy, planet })))
+  const dossiers = planets.map(({ galaxy, planet }) => knowledgeForPlanet(galaxy, planet))
+
   it('contains one unique dossier for every planet in the 10-galaxy universe', () => {
-    const planets = GALAXIES.flatMap(galaxy => galaxy.planets.map(planet => ({ galaxy, planet })))
     const ids = planets.map(({ planet }) => planet.id)
     expect(planets).toHaveLength(97)
     expect(new Set(ids).size).toBe(97)
     expect(knowledgeCoverage().populated).toBe(97)
-    expect(planets.filter(({ galaxy, planet }) => !knowledgeForPlanet(galaxy, planet))).toEqual([])
+    expect(dossiers.every(Boolean)).toBe(true)
+  })
+
+  it('keeps the core learning identity distinct across all 97 planets', () => {
+    const fields = ['question', 'concept', 'mathematics', 'workedExample', 'practicalArtifact', 'validation', 'limitation'] as const
+    for (const field of fields) {
+      const values = dossiers.map(dossier => dossier?.[field]?.trim())
+      expect(values.every(value => !!value), field + ' must be populated for every planet').toBe(true)
+      expect(new Set(values).size, field + ' must not be copied verbatim between planets').toBe(97)
+    }
   })
 
   it('provides complete, topic-specific fields and valid source references', () => {
-    for (const galaxy of GALAXIES) for (const planet of galaxy.planets) {
-      const dossier = knowledgeForPlanet(galaxy, planet)
+    for (let i = 0; i < planets.length; i++) {
+      const { galaxy, planet } = planets[i]
+      const dossier = dossiers[i]
       expect(dossier, planet.id).toBeDefined()
       expect(dossier?.question.length).toBeGreaterThan(20)
       expect(dossier?.concept.trim().length).toBeGreaterThan(0)
@@ -24,6 +36,7 @@ describe('planet knowledge library', () => {
       expect(dossier?.validation.length).toBeGreaterThan(20)
       expect(dossier?.limitation.length).toBeGreaterThan(20)
       expect(dossier?.sourceKeys.length).toBeGreaterThan(0)
+      expect(new Set(dossier?.sourceKeys).size, planet.id + ' has duplicate source keys').toBe(dossier?.sourceKeys.length)
       for (const key of dossier?.sourceKeys ?? []) {
         expect(KNOWLEDGE_SOURCES[key], planet.id + ' -> ' + key).toBeDefined()
         expect(KNOWLEDGE_SOURCES[key].url.startsWith('https://')).toBe(true)
