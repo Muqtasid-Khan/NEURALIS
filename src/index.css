@@ -39,28 +39,19 @@ html.nc, html.nc *:not(input):not(textarea):not(select):not([contenteditable]){c
 .stage canvas{touch-action:none}
 
 
-/* NEURALIS landing hero */
-.landing-vignette {
-  background: linear-gradient(90deg,rgba(2,6,13,.97) 0%,rgba(2,6,13,.86) 32%,rgba(2,6,13,.42) 65%,rgba(2,6,13,.22) 100%),linear-gradient(0deg,rgba(2,6,13,.45),transparent 38%,rgba(2,6,13,.24));
-}
-.landing-visual { opacity:.9; }
-.landing-visual canvas { width:100%; height:100%; display:block; }
-
-.landing-copy { text-shadow: 0 2px 26px rgba(0,0,0,.32); }
-.landing-title-accent { background:linear-gradient(100deg,#c6f8e9 5%,#7bd5e7 48%,#b9a7ff 92%);-webkit-background-clip:text;background-clip:text;color:transparent; }
-.landing-eyebrow { text-shadow:0 0 20px rgba(89,215,201,.2); }
-.landing-enter { border:1px solid rgba(154,226,222,.56);border-radius:999px;color:#07131b;background:linear-gradient(110deg,#c8f5e9,#a9dff0 56%,#d1c8ff);box-shadow:0 0 34px rgba(91,201,203,.16),inset 0 1px rgba(255,255,255,.75);transition:transform .25s ease,box-shadow .25s ease,filter .25s ease; }
-.landing-enter:hover { transform:translateY(-2px);box-shadow:0 0 48px rgba(91,201,203,.28),inset 0 1px rgba(255,255,255,.85);filter:brightness(1.04); }
-.landing-enter:hover span:last-child { transform:translate(3px,-3px); }
-@media (max-width:640px) {
-  .landing-vignette { background:linear-gradient(90deg,rgba(2,6,13,.91),rgba(2,6,13,.62)),linear-gradient(0deg,rgba(2,6,13,.58),transparent 72%); }
-  .landing-visual { opacity:.56; }
-  .landing-copy { max-width:100%; }
-}
-@media (min-width:641px) and (max-width:1024px) {
-  .landing-visual { opacity:.78; }
-}
-@media (prefers-reduced-motion:reduce) { .landing-enter { transition:none; } }
+/* NOESITARA landing hero — shared champagne / muted-teal identity */
+.landing-vignette{background:linear-gradient(90deg,rgba(2,6,13,.96) 0%,rgba(2,6,13,.82) 38%,rgba(2,6,13,.38) 72%,rgba(2,6,13,.18) 100%),linear-gradient(0deg,rgba(2,6,13,.42),transparent 42%,rgba(2,6,13,.18)}
+.landing-copy{text-shadow:0 2px 26px rgba(0,0,0,.38)}
+.landing-heading{display:block;text-wrap:balance;overflow:visible}
+.landing-title-accent{background:linear-gradient(100deg,#e8c98f 0%,#b9cfc1 58%,#9ccbc3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+.landing-eyebrow{text-shadow:0 0 18px rgba(156,203,195,.18)}
+.landing-enter{border:1px solid rgba(216,183,125,.68);border-radius:999px;color:#07131b;background:linear-gradient(110deg,#e8c98f 0%,#c7d6c8 100%);box-shadow:0 0 30px rgba(216,183,125,.14),inset 0 1px rgba(255,255,255,.72);transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.landing-enter:hover{transform:translateY(-2px);box-shadow:0 0 42px rgba(216,183,125,.22),inset 0 1px rgba(255,255,255,.82);filter:brightness(1.04)}
+.landing-enter span:last-child{transition:transform .25s ease}
+.landing-enter:hover span:last-child{transform:translate(3px,-3px)}
+@media(max-width:640px){.landing-vignette{background:linear-gradient(90deg,rgba(2,6,13,.92),rgba(2,6,13,.66)),linear-gradient(0deg,rgba(2,6,13,.58),transparent 72%)}.landing-copy{max-width:100%}.landing-heading{font-size:clamp(2.8rem,11.2vw,4.2rem);line-height:1.02}.landing-eyebrow{max-width:24rem;line-height:1.7}}
+@media(min-width:641px) and (max-width:1024px){.landing-heading{font-size:clamp(3.8rem,7vw,5.3rem)}}
+@media(prefers-reduced-motion:reduce){.landing-enter{transition:none}}
 
 /* Quiet, narrow vertical scrollbar for the learning workspace. */
 html{scrollbar-width:thin;scrollbar-color:rgba(91,190,185,.58) rgba(145,164,181,.08)}
