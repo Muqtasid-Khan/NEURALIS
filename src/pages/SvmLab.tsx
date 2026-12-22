@@ -50,8 +50,8 @@ export default function SvmLab() {
     <div className="grid grid-cols-2 md:grid-cols-3 gap-3"><Stat k="Train accuracy" v={pc(tr.acc)} /><Stat k="Test accuracy" v={pc(te.acc)} /><Stat k="Precision / recall" v={`${pc(te.precision)} / ${pc(te.recall)}`} /><Stat k="Test TP FP FN TN" v={`${te.tp} ${te.fp} ${te.fn} ${te.tn}`} /><Stat k="Support vectors" v={m.sv.length} /><Stat k="Margin 2/‖w‖ (feature space)" v={isFinite(m.width) ? m.width.toFixed(3) : '—'} /></div>
     <h2 className="font-display text-2xl mt-6">3D decision surface</h2>
     <svg viewBox="0 0 360 280" className="w-full" role="img" aria-label="Rotatable surface of the decision value">
-      {axis.map((u, i) => line(axis.map(v => P(u, v, m.f([u, v])), i))}
-      {axis.map((v, i) => line(axis.map(u => P(u, v, m.f([u, v])), i + 20))}
+      {axis.map((u, i) => line(axis.map(v => P(u, v, m.f([u, v]))), i))}
+      {axis.map((v, i) => line(axis.map(u => P(u, v, m.f([u, v]))), i + 20))}
       {data.train.X.map((p, i) => { const [x, y] = P(p[0], p[1], m.f(p)); return <circle key={i} cx={x} cy={y} r="3" fill={COL[data.train.y[i]]} /> })}
     </svg>
     <p className="text-xs mb-2">Horizontal axes: x₁, x₂. Height: f(x), clipped to ±2.</p>
