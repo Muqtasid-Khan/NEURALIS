@@ -1,25 +1,15 @@
 {
- "name": "NOESITARA — A Universe of Knowledge",
- "short_name": "NOESITARA",
- "start_url": "/",
- "display": "standalone",
- "background_color": "#02060d",
- "theme_color": "#02060d",
- "icons": [
-  {
-   "src": "/icon-192.png",
-   "sizes": "192x192",
-   "type": "image/png"
-  },
-  {
-   "src": "/icon-512.png",
-   "sizes": "512x512",
-   "type": "image/png"
-  },
-  {
-   "src": "/favicon.svg",
-   "sizes": "any",
-   "type": "image/svg+xml"
-  }
- ]
+  "name": "NOESITARA — A Universe of Knowledge",
+  "short_name": "NOESITARA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#02060d",
+  "theme_color": "#02060d",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }
