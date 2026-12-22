@@ -27,7 +27,7 @@ export default function App() {
   return <>
     <CustomCursor />
     {!immersive && <nav className="sticky top-0 z-10 border-b backdrop-blur" style={{background:'var(--bg)',borderColor:'var(--line)'}}>
-      <div className="flex items-center gap-2 px-4 py-2 overflow-x-auto">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-2">
         <NavLink to="/" end className="font-display text-xl mr-3">NEURALIS</NavLink>
         {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/'+g.id} className={link}>{g.short}</NavLink>)}
         <NavLink to="/readiness" className={link}>Readiness</NavLink>
