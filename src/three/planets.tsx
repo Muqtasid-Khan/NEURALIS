@@ -86,7 +86,7 @@ void main(){ vP = normalize(position); vec4 w = modelMatrix * vec4(position, 1.0
 
 const FRAG = `precision highp float;
 varying vec3 vP; varying vec3 vWP; varying vec3 vWN;
-uniform float uKind, uSeed, uTime, uBump, uAtm; uniform vec3 uC1, uC2, uC3, uSun, uAtmC;
+uniform float uKind, uSeed, uTime, uBump, uAtm; uniform vec3 uC1, uC2, uC3, uSun, uAtmC, uLightPosition;
 ${NOISE_GLSL}
 vec3 bumpN(vec3 N, vec3 P, float hh, float k){
   vec3 dpx = dFdx(P), dpy = dFdy(P); float dhx = dFdx(hh), dhy = dFdy(hh);
@@ -94,7 +94,7 @@ vec3 bumpN(vec3 N, vec3 P, float hh, float k){
   vec3 g = sign(det) * (dhx * r1 + dhy * r2); return normalize(abs(det) * N - k * g);
 }
 void main(){
-  vec3 N = normalize(vWN), V = normalize(cameraPosition - vWP), L = normalize(-vWP);   // the galaxy's sun sits at the world origin
+  vec3 N = normalize(vWN), V = normalize(cameraPosition - vWP), L = normalize(uLightPosition - vWP);
   vec3 q = vP * 1.0 + uSeed; vec3 albedo; vec3 emis = vec3(0.0); float h = 0.0, spec = 0.0, shin = 40.0;
   if (uKind < 0.5) {                       // rocky: ridged, cratered highlands
     h = fbm(q * 2.2); float rg = 1.0 - abs(fbm(q * 4.5 + 3.0) * 2.0 - 1.0); float cr = smoothstep(0.58, 0.64, fbm(q * 6.5));
@@ -132,19 +132,19 @@ void main(){
   #include <colorspace_fragment>
 }`
 
-export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, oct = 4, fx = true) {
+export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: THREE.Color, seed: number, sun: THREE.Color, oct = 4, fx = true, lightPosition = new THREE.Vector3(0, 0, 0)) {
   const s = styleFor(kind, variant), tint = (hex: string, k = 0.1) => new THREE.Color(hex).lerp(galaxy, kind === 'lava' ? 0 : k)
   return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: oct }, uniforms: {
     uKind: { value: KIND_ID[kind] }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: fx ? s.bump : 0 }, uAtm: { value: s.atmK },
-    uC1: { value: tint(s.c1) }, uC2: { value: tint(s.c2) }, uC3: { value: tint(s.c3, kind === 'lava' ? 0 : 0.05) }, uSun: { value: sun.clone() }, uAtmC: { value: new THREE.Color(s.atm) },
+    uC1: { value: tint(s.c1) }, uC2: { value: tint(s.c2) }, uC3: { value: tint(s.c3, kind === 'lava' ? 0 : 0.05) }, uSun: { value: sun.clone() }, uAtmC: { value: new THREE.Color(s.atm) }, uLightPosition: { value: lightPosition.clone() },
   } })
 }
 
 /** Halo beyond the limb: day-side only, fading to nothing at the outer edge (back-faces of a larger sphere). */
-export function makeHalo(kind: PlanetKind, variant: number, scale: number) {
+export function makeHalo(kind: PlanetKind, variant: number, scale: number, lightPosition = new THREE.Vector3(0, 0, 0)) {
   const s = styleFor(kind, variant)
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
-    uniforms: { uColor: { value: new THREE.Color(s.atm) }, uK: { value: s.atmK * 0.9 }, uInner: { value: Math.sqrt(1 - 1 / (scale * scale)) } },
+    uniforms: { uColor: { value: new THREE.Color(s.atm) }, uK: { value: s.atmK * 0.9 }, uInner: { value: Math.sqrt(1 - 1 / (scale * scale)) }, uLightPosition: { value: lightPosition.clone() } },
     vertexShader: `varying vec3 vWN; varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; vWN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `varying vec3 vWN; varying vec3 vWP; uniform vec3 uColor; uniform float uK, uInner;
       void main(){ vec3 V = normalize(cameraPosition - vWP), L = normalize(-vWP); float q = clamp(-dot(vWN, V) / uInner, 0.0, 1.0);
