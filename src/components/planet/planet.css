@@ -1,3 +1,6 @@
+/* Shared NOESITARA wordmark: same champagne-to-muted-teal treatment as the landing hero. */
+.noesitara-wordmark{display:inline-block;background:linear-gradient(100deg,#e8c98f 0%,#b9cfc1 58%,#9ccbc3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+
 /* Premium, low-cost planet knowledge workspace. CSS orb avoids a second WebGL scene. */
 .pw-shell{--pw-accent:#13b8a6;max-width:1440px;margin:0 auto;padding:0 28px 48px;color:var(--text)}
 .pw-crumb{display:flex;gap:10px;align-items:center;padding:18px 0 10px;font-size:11px;letter-spacing:.06em;color:var(--muted);flex-wrap:wrap}
