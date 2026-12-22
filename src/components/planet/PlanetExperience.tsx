@@ -57,9 +57,9 @@ function PlanetVisual({ id, color }: { id: string; color: string }) {
     if (mode === 2) return <>{samples.slice(0, 9).map(([x, y], i) => <rect key={i} x={x - 7} y={y} width="14" height={210 - y} rx="2" fill={i % 2 ? '#e7b45b' : color} opacity=".82" />)}<path d="M55 210 H330" stroke="#91a4b5" opacity=".55" /></>
     return <>{samples.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="5.5" fill={i % 3 === 0 ? '#e7b45b' : color} />)}<polyline points={samples.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" stroke="#e7b45b" strokeWidth="1.8" strokeDasharray={mode === 1 ? '4 4' : undefined} opacity=".72" /></>
   })()
-  const label = id === 'knn' ? 'Neighbour geometry' : id === 'pca' ? 'Principal directions' : id.includes('regression') ? 'Model response curve' : id === 'k-means' ? 'Centroid assignment' : id === 'svm' ? 'Maximum-margin separation' : id.includes('tree') || id === 'random-forests' ? 'Decision structure' : 'Planet-specific illustrative pattern'
+  const seededFallback = !['knn', 'linear-regression', 'logistic-regression', 'k-means', 'pca', 'svm', 'naive-bayes', 'decision-trees', 'random-forests'].includes(id)\n  const label = id === 'knn' ? 'Neighbour geometry' : id === 'pca' ? 'Principal directions' : id.includes('regression') ? 'Model response curve' : id === 'k-means' ? 'Centroid assignment' : id === 'svm' ? 'Maximum-margin separation' : id.includes('tree') || id === 'random-forests' ? 'Decision structure' : 'Planet-specific illustrative pattern'
   return <div className="pw-visual-frame">
-    <div className="pw-visual-top"><span>PLANET-SPECIFIC VISUAL</span><span>SEEDED SYNTHETIC EXAMPLE</span></div>
+    <div className="pw-visual-top"><span>{seededFallback ? "PLANET-SPECIFIC VISUAL" : "TOPIC-SPECIFIC SCHEMATIC"}</span><span>{seededFallback ? "SEEDED SYNTHETIC EXAMPLE" : "ILLUSTRATIVE · NOT A DATASET"}</span></div>
     <svg viewBox="0 0 380 260" role="img" aria-label={label} className="pw-plot">
       <defs><pattern id="pw-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="rgba(160,184,205,.12)" strokeWidth="1" /></pattern></defs>
       <rect x="0" y="0" width="380" height="260" fill="url(#pw-grid)" rx="12" />
@@ -67,7 +67,7 @@ function PlanetVisual({ id, color }: { id: string; color: string }) {
       {plot}
       <text x="196" y="250" textAnchor="middle" fill="#91a4b5" fontSize="9" letterSpacing="2">FEATURE SPACE / MODEL DOMAIN</text>
     </svg>
-    <p className="pw-visual-note">This illustrative sample is generated from this planet’s unique ID, so its plotted values differ from other planets. It is synthetic teaching data, not a measured dataset or a validated model result. Use the practical laboratory for topic-specific computed experiments where available.</p>
+    <p className="pw-visual-note">{seededFallback ? "This illustrative sample is generated from this planet’s unique ID, so its plotted values differ from other planets. It is synthetic teaching data, not a measured dataset or a validated model result. Use the practical laboratory for topic-specific computed experiments where available." : "This is a topic-specific conceptual schematic, not a measured dataset or a validated model result. Use the practical laboratory for computed experiments and real data-driven outputs where available."}</p>
   </div>
 }
 
