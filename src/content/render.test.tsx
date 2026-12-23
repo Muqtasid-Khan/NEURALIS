@@ -9,7 +9,8 @@ describe('lesson content renders', () => {
     for (const chapter of content.chapters) {
       const html = renderToStaticMarkup(<Blocks blocks={chapter.blocks} Lab={() => <div>lab</div>} language="en" />)
       expect(html.length, chapter.id).toBeGreaterThan(200)
-      expect(html.includes('katex-error'), `KaTeX error in chapter ${chapter.id}`).toBe(false)
+      const katexError = html.match(/<span class="katex-error"[^>]*>/)?.[0]
+      expect(html.includes('katex-error'), `KaTeX error in chapter ${chapter.id}: ${katexError ?? 'unknown error'}`).toBe(false)
       expect(/\$[^$<]{1,80}\$/.test(html.replace(/<annotation[^>]*>[^<]*<\/annotation>/g, '')), `unrendered $ math in ${chapter.id}`).toBe(false)
     }
   })
