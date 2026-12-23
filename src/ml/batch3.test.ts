@@ -13,7 +13,7 @@ const X = [1, 2, 3, 4, 5, 6, 7, 8].map(v => [v]), y = [0, 0, 0, 1, 0, 1, 1, 1]
 describe('decision tree', () => {
   it('picks the Gini split and respects depth', () => { const t = treeFit(X, y, 1) as Extract<Tree, { f: number }>; expect(t.t).toBe(3.5); expect(leaves(t)).toBe(2); expect(leaves(treeFit(X, y, 0))).toBe(1) })
   it('fits the training data deterministically', () => { const t = treeFit(X, y, 8); expect(X.map(x => treePredict(t, x))).toEqual(y); expect(treeFit(X, y, 8)).toEqual(t) })
-  it('handles pure and constant data', () => { expect(leaves(treeFit(X, X.map(() => 1), 5))).toBe(1); expect(leaves(treeFit([[1], [1]], [0, 1], 5)).toBe(1) })
+  it('handles pure and constant data', () => { expect(leaves(treeFit(X, X.map(() => 1), 5))).toBe(1); expect(leaves(treeFit([[1], [1]], [0, 1], 5))).toBe(1) })
   it('rejects invalid input', () => { expect(() => treeFit([], [], 1)).toThrow(RangeError); expect(() => treeFit(X, y, -1)).toThrow(RangeError); expect(() => treeFit(X, y, 1.5)).toThrow(RangeError) })
 })
 describe('random forest', () => {
