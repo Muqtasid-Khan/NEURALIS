@@ -78,10 +78,12 @@ export function treeFit(X: number[][], y: number[], depth: number, feats?: () =>
 export const treePredict = (t: Tree, x: number[]): number => 'leaf' in t ? t.leaf : treePredict(x[t.f] <= t.t ? t.l : t.r, x)
 export const leaves = (t: Tree): number => 'leaf' in t ? 1 : leaves(t.l) + leaves(t.r)
 // PCA in 2D: eigen-decomposition of the covariance matrix (closed form)
-export function pca2(X: number[][]) { const n = X.length, m = [0, 1].map(j => X.reduce((s, p) => s + p[j], 0) / n)
+export function pca2(X: number[][]) {
+  if (X.length < 2 || X.some(p => p.length !== 2 || !p.every(Number.isFinite))) throw new RangeError('pca2 needs at least two finite 2D rows')
+  const n = X.length, m = [0, 1].map(j => X.reduce((s, p) => s + p[j], 0) / n)
   const c = (i: number, j: number) => X.reduce((s, p) => s + (p[i] - m[i]) * (p[j] - m[j]), 0) / (n - 1)
   const a = c(0, 0), b = c(0, 1), d = c(1, 1), tr = a + d, disc = Math.sqrt(Math.max(0, tr * tr / 4 - (a * d - b * b)))
-  const l1 = tr / 2 + disc, l2 = tr / 2 - disc; let v = Math.abs(b) > 1e-12 ? [l1 - d, b] : (a >= d ? [1, 0] : [0, 1]); const nv = Math.hypot(v[0], v[1]); v = [v[0] / nv, v[1] / nv]
+  const l1 = tr / 2 + disc, l2 = tr / 2 - disc; let v = Math.abs(b) > 1e-12 * (a + d) ? [l1 - d, b] : (a >= d ? [1, 0] : [0, 1]); const nv = Math.hypot(v[0], v[1]); v = [v[0] / nv, v[1] / nv]
   return { mean: m, l1, l2, v1: v, v2: [-v[1], v[0]], cov: [a, b, d] } }
 export { dist2 }
 
