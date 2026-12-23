@@ -13,6 +13,14 @@ describe('responsive metric tiles', () => {
     expect(html).toContain('0.000000000000000000004812')
   })
 
+  it('keeps ordinary and signed decimal values as intact strings', () => {
+    const html = renderToStaticMarkup(
+      <Stat k="Coefficient" v="3.27  ·  -0.045" />,
+    )
+    expect(html).toContain('white-space:nowrap')
+    expect(html).toContain('3.27  ·  -0.045')
+  })
+
   it('supports long metric values without fixed-width clipping', () => {
     const html = renderToStaticMarkup(<Stat k="Precision" v="0.999999999999999999" />)
     expect(html).toContain('whitespace-nowrap')
