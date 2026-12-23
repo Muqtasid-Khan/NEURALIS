@@ -67,8 +67,8 @@ export function LinRegLab() {
         </div>
         <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${r.o.b.toFixed(3)} + ${r.o.a.toFixed(3)}x`} display /></div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat k="Slope â" v={r.o.a.toFixed(4)} />
-          <Stat k="Intercept b̂" v={r.o.b.toFixed(4)} />
+          <Stat k="Slope estimate" v={r.o.a.toFixed(4)} />
+          <Stat k="Intercept estimate" v={r.o.b.toFixed(4)} />
           <Stat k="Training MSE" v={olsMse.toFixed(5)} />
           <Stat k="Training R²" v={olsR2.toFixed(5)} />
         </div>
