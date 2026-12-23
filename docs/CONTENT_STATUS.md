@@ -3,10 +3,10 @@
 Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Registered English guides: 7
+- Registered English guides: 10
 - Guides marked complete: 0
-- Batch 3 added SVM, Decision Trees and Random Forests guides. No guide is academically verified; 90 planets have no guide.
-- Guides awaiting academic review: 7
+- Batch 4 added k-Means, PCA and Manifold Learning (theory only, no lab). No guide is academically verified; 87 planets have no guide.
+- Guides awaiting academic review: 10
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
@@ -18,9 +18,9 @@ Generated from the current 97-planet catalogue and English-only content registry
 | 5 | Support Vector Machines | `svm` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
 | 6 | Decision Trees | `decision-trees` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
 | 7 | Random Forests | `random-forests` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
-| 8 | k-Means Clustering | `k-means` | Pending | Not run: no guide | No | Has lab "kmeans"; guide needs a lab block |
-| 9 | Principal Component Analysis | `pca` | Pending | Not run: no guide | No | Has lab "pca"; guide needs a lab block |
-| 10 | Manifold Learning | `manifold-learning` | Pending | Not run: no guide | No |  |
+| 8 | k-Means Clustering | `k-means` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
+| 9 | Principal Component Analysis | `pca` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
+| 10 | Manifold Learning | `manifold-learning` | Partial | Structural checks pending | Yes | English guide registered (theory only, no lab); academic review pending |
 | 11 | Face Detection | `face-detection` | Pending | Not run: no guide | No |  |
 | 12 | Student Performance Predictor | `student-performance` | Pending | Not run: no guide | No |  |
 | 13 | Customer Segmentation Studio | `customer-segmentation` | Pending | Not run: no guide | No |  |

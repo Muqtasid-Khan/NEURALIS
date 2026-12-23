@@ -34,7 +34,10 @@ export const accuracy = (a: number[], b: number[]) => a.filter((v, i) => v === b
 
 // k-Means (Lloyd): assign to nearest centroid, then move centroid to the cluster mean. Minimises inertia = sum of squared distances.
 export interface KState { cents: number[][]; labels: number[]; inertia: number; iter: number; converged: boolean }
+const rows = (X: number[][]) => { if (!X.length || !X[0].length || X.some(p => p.length !== X[0].length || !p.every(Number.isFinite))) throw new RangeError('need non-empty, finite rows of equal length') }
 export function kmInit(X: number[][], k: number, seed: number): KState {
+  rows(X)
+  if (!Number.isInteger(k) || k < 1 || k > X.length) throw new RangeError('need 1 <= k <= n')
   const r = rng(seed), pool = X.map((_, i) => i), cents: number[][] = []
   for (let j = 0; j < k; j++) cents.push([...X[pool.splice(Math.floor(r() * pool.length), 1)[0]]])
   return assign(X, cents, 0, false)
@@ -45,6 +48,8 @@ function assign(X: number[][], cents: number[][], iter: number, converged: boole
   return { cents, labels, inertia, iter, converged }
 }
 export function kmStep(X: number[][], s: KState): KState {
+  rows(X); rows(s.cents)
+  if (s.cents.length > X.length || s.cents[0].length !== X[0].length || s.labels.length !== X.length || s.labels.some(label => !Number.isInteger(label) || label < 0 || label >= s.cents.length)) throw new RangeError('state does not match data')
   const dim = X[0].length, k = s.cents.length
   const cents = s.cents.map((c, j) => { const m = X.filter((_, i) => s.labels[i] === j); return m.length ? Array.from({ length: dim }, (_, d) => m.reduce((t, p) => t + p[d], 0) / m.length) : c })
   const moved = cents.some((c, j) => dist2(c, s.cents[j]) > 1e-12)

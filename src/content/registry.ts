@@ -11,6 +11,9 @@ export const GUIDES: Record<string, Versions> = {
   'svm': { en: () => import('./algorithms/svm.en') },
   'decision-trees': { en: () => import('./algorithms/decision-trees.en') },
   'random-forests': { en: () => import('./algorithms/random-forests.en') },
+  'k-means': { en: () => import('./algorithms/k-means.en') },
+  'pca': { en: () => import('./algorithms/pca.en') },
+  'manifold-learning': { en: () => import('./algorithms/manifold-learning.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -25,4 +28,7 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'svm': 'partial',
   'decision-trees': 'partial',
   'random-forests': 'partial',
+  'k-means': 'partial',
+  'pca': 'partial',
+  'manifold-learning': 'partial',
 }
