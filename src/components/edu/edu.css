@@ -3,7 +3,7 @@
 .edu[lang=ur]{font-family:var(--ur);font-size:1.08rem;line-height:2.15}
 .edu :where(h1,h2,h3,h4){font-family:'Fraunces','IBM Plex Sans',serif;line-height:1.35}
 .edu[lang=ur] :where(h1,h2,h3,h4){font-family:var(--ur);line-height:1.6}
-.edu-latin{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:.92em;unicode-bidi:isolate}
+.edu-latin{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:.92em;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums lining-nums}
 .edu-head h1{font-size:clamp(1.9rem,5vw,2.9rem);color:var(--gc,var(--accent));margin:.2rem 0}
 .edu-eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .edu-sub{color:var(--muted);margin:0}.edu-intro{margin:.8rem 0 1rem;max-width:60rem}
