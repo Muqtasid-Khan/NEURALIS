@@ -1,10 +1,11 @@
+import { formatNumber, formatPercent, formatProbability } from '../lib/format'
 import { useMemo, useState } from 'react'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
 import { Tex } from '../components/edu/Rich'
 import { blobs, moons, split, accuracy, rng, gauss } from '../ml/core'
 import { nbFit, nbLogJoint, nbPosterior, olsFit, gdFit, mse, r2, logFit, treeFit, treePredict, leaves, pca2 } from '../ml/more'
-const pc = (v: number) => (v * 100).toFixed(1) + '%'
+const pc = (v: number) => formatPercent(v, 4)
 const SYN = 'Data: synthetic, generated in your browser with a seeded generator (not real-world data). All numbers are computed live.'
 export function NaiveBayesLab() {
   const [sep, setSep] = useState(2.5), [sd, setSd] = useState(1), [seed, setSeed] = useState(4), [px, setPx] = useState(1.2), [py, setPy] = useState(0.8)
@@ -22,7 +23,7 @@ export function NaiveBayesLab() {
     <section className="mt-5 overflow-hidden rounded-xl border" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3" style={{ borderColor: 'var(--line)' }}>
         <h2 className="font-display text-lg">Class-wise calculation</h2>
-        <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>Query: ({px.toFixed(2)}, {py.toFixed(2)})</span>
+        <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>Query: ({formatNumber(px, 6)}, {formatNumber(py, 6)})</span>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[44rem] border-collapse text-sm">
@@ -31,11 +32,11 @@ export function NaiveBayesLab() {
           </tr></thead>
           <tbody>{r.m.map((model, i) => <tr key={model.c} className="border-t" style={{ borderColor: 'var(--line)' }}>
             <th scope="row" className="whitespace-nowrap px-3 py-3 text-left font-semibold">Class {model.c}</th>
-            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">{model.prior.toFixed(4)}</td>
-            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">[{model.mu.map(v => v.toFixed(3)).join(', ')}]</td>
-            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">[{model.va.map(v => v.toFixed(4)).join(', ')}]</td>
-            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">{logScores[i].toFixed(5)}</td>
-            <td className="whitespace-nowrap px-3 py-3 font-mono font-semibold tabular-nums">{post[i].toFixed(5)}</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">{formatNumber(model.prior, 6)}</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">[{model.mu.map(v => formatNumber(v, 6)).join(', ')}]</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">[{model.va.map(v => formatNumber(v, 6)).join(', ')}]</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">{formatNumber(logScores[i], 6)}</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono font-semibold tabular-nums">{formatProbability(post[i])}</td>
           </tr>)}</tbody>
         </table>
       </div>
@@ -43,7 +44,7 @@ export function NaiveBayesLab() {
     </section>
     <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
       <Stat k="Predicted class" v={predictedClass === undefined ? '—' : `Class ${predictedClass}`} />
-      <Stat k="Posterior of selected class" v={post.length ? Math.max(...post).toFixed(5) : '—'} />
+      <Stat k="Posterior of selected class" v={post.length ? formatProbability(Math.max(...post)) : '—'} />
       <Stat k="Held-out test accuracy" v={pc(r.acc)} />
     </div></Lab>
 }
@@ -65,12 +66,12 @@ export function LinRegLab() {
           <h2 className="font-display text-lg">Ordinary least squares · reference solution</h2>
           <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Closed form</span>
         </div>
-        <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${r.o.b.toFixed(3)} + ${r.o.a.toFixed(3)}x`} display /></div>
+        <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${formatNumber(r.o.b, 6)} + ${formatNumber(r.o.a, 6)}x`} display /></div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat k="Slope estimate" v={r.o.a.toFixed(4)} />
-          <Stat k="Intercept estimate" v={r.o.b.toFixed(4)} />
-          <Stat k="Training MSE" v={olsMse.toFixed(5)} />
-          <Stat k="Training R²" v={olsR2.toFixed(5)} />
+          <Stat k="Slope estimate" v={formatNumber(r.o.a, 6)} />
+          <Stat k="Intercept estimate" v={formatNumber(r.o.b, 6)} />
+          <Stat k="Training MSE" v={formatNumber(olsMse, 6)} />
+          <Stat k="Training R²" v={formatNumber(olsR2, 6)} />
         </div>
       </div>
       <div className="rounded-xl border p-4" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
@@ -78,12 +79,12 @@ export function LinRegLab() {
           <h2 className="font-display text-lg">Gradient descent · iterative estimate</h2>
           <span className="text-xs uppercase tracking-wider" style={{ color: diverged ? '#e07a8f' : 'var(--muted)' }}>{diverged ? 'Diverged / non-finite' : `${steps} updates completed`}</span>
         </div>
-        {!diverged && <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${r.d.b.toFixed(3)} + ${r.d.a.toFixed(3)}x`} display /></div>}
+        {!diverged && <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${formatNumber(r.d.b, 6)} + ${formatNumber(r.d.a, 6)}x`} display /></div>}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat k="Estimated slope" v={diverged ? '—' : r.d.a.toFixed(4)} />
-          <Stat k="Estimated intercept" v={diverged ? '—' : r.d.b.toFixed(4)} />
-          <Stat k="Initial objective" v={r.d.loss[0].toFixed(5)} />
-          <Stat k="Final objective" v={diverged ? 'Diverged' : gdFinalLoss.toFixed(5)} />
+          <Stat k="Estimated slope" v={diverged ? '—' : formatNumber(r.d.a, 6)} />
+          <Stat k="Estimated intercept" v={diverged ? '—' : formatNumber(r.d.b, 6)} />
+          <Stat k="Initial objective" v={formatNumber(r.d.loss[0], 6)} />
+          <Stat k="Final objective" v={diverged ? 'Diverged' : formatNumber(gdFinalLoss, 6)} />
         </div>
         <p className="mt-3 text-xs" style={{ color: 'var(--muted)' }}>The objective history records the value before optimisation and after every completed update; the final objective corresponds to the displayed final coefficients.</p>
       </div>
@@ -98,7 +99,7 @@ export function LogRegLab() {
     math={<><div>p(x) = σ(wᵀx + b) = 1 / (1 + e^−(wᵀx+b))</div><div>L = −(1/n) Σ [y log p + (1−y) log(1−p)]</div></>} note={SYN}
     controls={<><Slider label="Learning rate η" v={lr} set={setLr} min={0.01} max={1} step={0.01} /><Slider label="Epochs" v={ep} set={setEp} min={1} max={1000} /><Slider label="Threshold t" v={th} set={setTh} min={0.05} max={0.95} step={0.05} /><Slider label="Class gap" v={gap} set={setGap} min={0.5} max={4} step={0.5} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
     <Plot pts={[...r.train.X, ...r.test.X]} lab={[...r.train.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => pred([x, y])} />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="Test accuracy" v={pc(accuracy(yh, r.test.y))} /><Stat k="Precision" v={tp + fp ? pc(tp / (tp + fp)) : 'n/a'} /><Stat k="Recall" v={tp + fn ? pc(tp / (tp + fn)) : 'n/a'} /><Stat k="Train log-loss" v={r.m.loss.toFixed(4)} /></div></Lab>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="Test accuracy" v={pc(accuracy(yh, r.test.y))} /><Stat k="Precision" v={tp + fp ? pc(tp / (tp + fp)) : 'n/a'} /><Stat k="Recall" v={tp + fn ? pc(tp / (tp + fn)) : 'n/a'} /><Stat k="Train log-loss" v={formatNumber(r.m.loss, 6)} /></div></Lab>
 }
 export function TreeLab() {
   const [depth, setDepth] = useState(3), [noise, setNoise] = useState(0.25), [seed, setSeed] = useState(7)
@@ -120,6 +121,6 @@ export function PcaLab() {
     math={<><div>Σ = (1/(n−1)) Σᵢ (xᵢ−x̄)(xᵢ−x̄)ᵀ,   Σv = λv</div><div>explained variance ratio = λ₁ / (λ₁ + λ₂)</div></>} note={SYN + ' Amber = PC1, red = PC2.'}
     controls={<><Slider label="Rotation (degrees)" v={ang} set={setAng} min={0} max={90} /><Slider label="Spread ratio" v={ratio} set={setRatio} min={1} max={8} step={0.5} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
     <Plot pts={r.X} lab={r.X.map(() => 0)} lines={[ln(p.v1, 2 * Math.sqrt(p.l1), '#E8B45B'), ln(p.v2, 2 * Math.sqrt(p.l2), '#e07a8f')]} />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="λ₁ / λ₂" v={`${p.l1.toFixed(2)} / ${p.l2.toFixed(2)}`} /><Stat k="PC1 explains" v={pc(p.l1 / (p.l1 + p.l2))} /><Stat k="PC1 angle" v={(Math.atan2(p.v1[1], p.v1[0]) * 180 / Math.PI).toFixed(1) + '°'} /><Stat k="1-D recon. error" v={r.err.toFixed(3)} /></div>
-    <p className="text-sm mt-3" style={{ color: 'var(--muted)' }}>Check: the reconstruction error after keeping one component equals λ₂ ({p.l2.toFixed(3)}), the variance discarded.</p></Lab>
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="λ₁ / λ₂" v={`${formatNumber(p.l1, 6)} / ${formatNumber(p.l2, 6)}`} /><Stat k="PC1 explains" v={pc(p.l1 / (p.l1 + p.l2))} /><Stat k="PC1 angle" v={formatNumber(Math.atan2(p.v1[1], p.v1[0]) * 180 / Math.PI, 6) + '°'} /><Stat k="1-D recon. error" v={formatNumber(r.err, 6)} /></div>
+    <p className="text-sm mt-3" style={{ color: 'var(--muted)' }}>Check: the reconstruction error after keeping one component equals λ₂ ({formatNumber(p.l2, 6)}), the variance discarded.</p></Lab>
 }

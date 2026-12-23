@@ -1,3 +1,4 @@
+import { formatPercent } from '../lib/format'
 import { useMemo, useState } from 'react'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
@@ -12,7 +13,7 @@ export default function ForestLab() {
     const vote = (x: number[]) => (forestVote(f, x) > 0.5 ? 1 : 0)
     return { train, test, vote, forest: accuracy(test.X.map(vote), test.y), tree: accuracy(test.X.map(x => treePredict(t, x)), test.y) }
   }, [trees, depth, noise, seed])
-  const pc = (v: number) => (v * 100).toFixed(1) + '%'
+  const pc = (v: number) => formatPercent(v, 4)
   return <Lab title="Random forest" intro="Many trees, each trained on a bootstrap sample with one randomly chosen feature per split, vote on the class. Change the number of trees and compare with a single tree on the same split."
     math={<><div>ŷ(x) = majority vote of T₁(x), …, T_B(x)</div><div>split score = (|L|/|S|)·Gini(L) + (|R|/|S|)·Gini(R)</div></>}
     note="Data: synthetic two-moons, generated in your browser with a seeded generator. A tied vote goes to class 0."
