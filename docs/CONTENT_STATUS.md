@@ -3,10 +3,10 @@
 Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Registered English guides: 4
+- Registered English guides: 7
 - Guides marked complete: 0
-- Batch 2 added worked-example chapters to kNN, Naive Bayes and Linear Regression; Logistic Regression is unchanged. No guide is academically verified; 93 planets have no guide.
-- Guides awaiting academic review: 4
+- Batch 3 added SVM, Decision Trees and Random Forests guides. No guide is academically verified; 90 planets have no guide.
+- Guides awaiting academic review: 7
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
@@ -15,9 +15,9 @@ Generated from the current 97-planet catalogue and English-only content registry
 | 2 | Naive Bayes | `naive-bayes` | Partial | Structural checks pass | Yes | English guide registered; academic correctness, code and references still require review |
 | 3 | Linear Regression | `linear-regression` | Partial | Structural checks pending | Yes | English guide registered with a lab block; mathematical and reference review pending |
 | 4 | Logistic Regression | `logistic-regression` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
-| 5 | Support Vector Machines | `svm` | Pending | Not run: no guide | No | Has lab "svm"; guide needs a lab block |
-| 6 | Decision Trees | `decision-trees` | Pending | Not run: no guide | No | Has lab "decision-tree"; guide needs a lab block |
-| 7 | Random Forests | `random-forests` | Pending | Not run: no guide | No | Has lab "random-forest"; guide needs a lab block |
+| 5 | Support Vector Machines | `svm` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
+| 6 | Decision Trees | `decision-trees` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
+| 7 | Random Forests | `random-forests` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
 | 8 | k-Means Clustering | `k-means` | Pending | Not run: no guide | No | Has lab "kmeans"; guide needs a lab block |
 | 9 | Principal Component Analysis | `pca` | Pending | Not run: no guide | No | Has lab "pca"; guide needs a lab block |
 | 10 | Manifold Learning | `manifold-learning` | Pending | Not run: no guide | No |  |
