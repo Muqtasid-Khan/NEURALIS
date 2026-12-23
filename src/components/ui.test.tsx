@@ -15,8 +15,10 @@ describe('responsive metric tiles', () => {
 
   it('supports long metric values without fixed-width clipping', () => {
     const html = renderToStaticMarkup(<Stat k="Precision" v="0.999999999999999999" />)
-    expect(html).toContain('break-words')
+    expect(html).toContain('whitespace-nowrap')
+    expect(html).toContain('overflow-x-auto')
     expect(html).toContain('tabular-nums')
+    expect(html).toContain('white-space:nowrap')
     expect(html).toContain('0.999999999999999999')
   })
 })
