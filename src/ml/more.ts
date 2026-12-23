@@ -65,6 +65,7 @@ const gini = (y: number[]) => { const c = new Map<number, number>(); y.forEach(v
 export type Tree = { leaf: number; n: number } | { f: number; t: number; l: Tree; r: Tree }
 const maj = (y: number[]) => { const c = new Map<number, number>(); y.forEach(v => c.set(v, (c.get(v) ?? 0) + 1)); return [...c.entries()].sort((a, b) => b[1] - a[1])[0][0] }
 export function treeFit(X: number[][], y: number[], depth: number, feats?: () => number[]): Tree {
+  if (!y.length || X.length !== y.length || !Number.isInteger(depth) || depth < 0 || X.some(p => p.length !== X[0].length || !p.every(Number.isFinite))) throw new RangeError('treeFit needs finite, matching data and a whole depth >= 0')
   if (depth === 0 || gini(y) === 0 || y.length < 2) return { leaf: maj(y), n: y.length }
   let best = { g: gini(y), f: -1, t: 0 }
   for (const f of feats ? feats() : X[0].map((_, i) => i)) { const v = [...new Set(X.map(p => p[f]))].sort((a, b) => a - b)
@@ -86,6 +87,7 @@ export { dist2 }
 
 // Random forest: each tree sees a bootstrap sample and one random feature per split; prediction is the majority vote.
 export function forestFit(d: Data, trees: number, depth: number, seed: number): Tree[] {
+  if (!Number.isInteger(trees) || trees < 1 || !d.X.length || d.y.length !== d.X.length || d.y.some(v => v !== 0 && v !== 1)) throw new RangeError('forestFit needs trees >= 1, matching data and 0/1 labels')
   const r = rng(seed), n = d.X.length, p = d.X[0].length
   return Array.from({ length: trees }, () => {
     const ids = Array.from({ length: n }, () => Math.floor(r() * n))
