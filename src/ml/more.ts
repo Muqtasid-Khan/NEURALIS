@@ -1,6 +1,7 @@
 import { Data, dist2, rng } from './core'
 // Gaussian Naive Bayes: P(c|x) ∝ P(c) Π_j N(x_j; μ_cj, σ²_cj)
 export function nbFit(d: Data) {
+  if (!d.X.length || d.y.length !== d.X.length || d.X.some(p => p.length !== d.X[0].length || !p.every(Number.isFinite))) throw new RangeError('nbFit needs matching, finite rows')
   const cls = [...new Set(d.y)].sort(), dim = d.X[0].length
   return cls.map(c => { const R = d.X.filter((_, i) => d.y[i] === c); const mu = Array.from({ length: dim }, (_, j) => R.reduce((s, p) => s + p[j], 0) / R.length)
     const va = mu.map((m, j) => R.reduce((s, p) => s + (p[j] - m) ** 2, 0) / R.length + 1e-6); return { c, prior: R.length / d.X.length, mu, va } })
@@ -19,9 +20,11 @@ export function nbPosterior(m: ReturnType<typeof nbFit>, x: number[]) {
   return z > 0 && Number.isFinite(z) ? e.map(v => v / z) : e.map(() => 1 / e.length)
 }
 // Simple linear regression y = a x + b: closed form and gradient descent on MSE
-export function olsFit(x: number[], y: number[]) { const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n
+const pairs = (x: number[], y: number[]) => { if (!x.length || x.length !== y.length || ![...x, ...y].every(Number.isFinite)) throw new RangeError('need equal-length, finite, non-empty x and y') }
+export function olsFit(x: number[], y: number[]) { pairs(x, y); if (x.every(v => v === x[0])) throw new RangeError('slope is undefined for constant x'); const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n
   const a = x.reduce((s, v, i) => s + (v - mx) * (y[i] - my), 0) / x.reduce((s, v) => s + (v - mx) ** 2, 0); return { a, b: my - a * mx } }
 export function gdFit(x: number[], y: number[], lr: number, steps: number) {
+  pairs(x, y)
   let a = 0, b = 0
   const n = x.length
   const loss: number[] = [mse(x, y, a, b)]
@@ -40,7 +43,7 @@ export function gdFit(x: number[], y: number[], lr: number, steps: number) {
   return { a, b, loss }
 }
 export const mse = (x: number[], y: number[], a: number, b: number) => x.reduce((s, v, i) => s + (a * v + b - y[i]) ** 2, 0) / x.length
-export const r2 = (x: number[], y: number[], a: number, b: number) => { const my = y.reduce((p, q) => p + q) / y.length; return 1 - x.reduce((s, v, i) => s + (a * v + b - y[i]) ** 2, 0) / y.reduce((s, v) => s + (v - my) ** 2, 0) }
+export const r2 = (x: number[], y: number[], a: number, b: number) => { const my = y.reduce((p, q) => p + q) / y.length; if (y.every(v => v === y[0])) return NaN; return 1 - x.reduce((s, v, i) => s + (a * v + b - y[i]) ** 2, 0) / y.reduce((s, v) => s + (v - my) ** 2, 0) }
 // Logistic regression by batch gradient descent on binary cross-entropy
 export const sigmoid = (z: number) => z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z))
 /** Binary cross-entropy from the logit; stable for very large |z|. */

@@ -5,7 +5,7 @@ Generated from the current 97-planet catalogue and English-only content registry
 - Planets: 97
 - Registered English guides: 4
 - Guides marked complete: 0
-- Logistic Regression was expanded; kNN, Naive Bayes and Linear Regression text is unchanged. No guide is academically verified; 93 planets have no guide.
+- Batch 2 added worked-example chapters to kNN, Naive Bayes and Linear Regression; Logistic Regression is unchanged. No guide is academically verified; 93 planets have no guide.
 - Guides awaiting academic review: 4
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
