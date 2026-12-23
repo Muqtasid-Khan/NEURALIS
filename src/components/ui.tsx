@@ -10,7 +10,7 @@ export const Stat = ({ k, v }: { k: string; v: string | number }) => (
     <div className="min-w-0 text-[0.68rem] font-semibold uppercase leading-snug tracking-[0.09em]"
       style={{ color: 'var(--muted)', overflowWrap: 'anywhere' }}>{k}</div>
     <div className="mt-3 max-w-full overflow-x-auto whitespace-nowrap font-mono text-[clamp(0.9rem,1.8vw,1.3rem)] font-semibold leading-none tracking-tight tabular-nums"
-      style={{ color: 'var(--text)', fontVariantNumeric: 'tabular-nums lining-nums', scrollbarWidth: 'thin' }}>{v}</div>
+      style={{ color: 'var(--text)', fontVariantNumeric: 'tabular-nums lining-nums', whiteSpace: 'nowrap', scrollbarWidth: 'thin' }}>{v}</div>
   </div>)
 export const Lab = ({ title, intro, math, controls, children, note }: { title: string; intro: string; math: ReactNode; controls: ReactNode; children: ReactNode; note: string }) => (
   <section className="min-w-0 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
