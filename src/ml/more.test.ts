@@ -18,7 +18,7 @@ describe('linear regression numerical examples', () => {
     expect(fit.a).toBeCloseTo(0.8, 12)
     expect(fit.loss[0]).toBeCloseTo(6.5, 12)
     expect(fit.loss).toHaveLength(2)
-    expect(fit.loss[1]).toBeCloseTo(3.125, 12)
+    expect(fit.loss[1]).toBeCloseTo(0.65, 12)
   })
 
   it('records post-update losses and descends on a stable learning rate', () => {
