@@ -1,16 +1,17 @@
 # NOESITARA content ledger
 
-Generated from `src/data/universe.ts` and `src/content/audit.ts`. "Complete" means an English guide that passes the audit; review of mathematics and references is separate.
+Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Guides passing the audit (any language): 2
-- English guides: 0
+- Registered English guides: 2
+- Guides marked complete: 0
+- Guides awaiting academic review: 2
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
 |---|---|---|---|---|---|---|
-| 1 | k-Nearest Neighbors | `knn` | Partial | Pass (5570 words) | No | Registry: complete; language: ur. Maths, code and references not reviewed |
-| 2 | Naive Bayes | `naive-bayes` | Partial | Pass (4159 words) | No | Registry: complete; language: ur. Maths, code and references not reviewed |
+| 1 | k-Nearest Neighbors | `knn` | Partial | Structural checks pass | Yes | English guide registered; academic correctness, code and references still require review |
+| 2 | Naive Bayes | `naive-bayes` | Partial | Structural checks pass | Yes | English guide registered; academic correctness, code and references still require review |
 | 3 | Linear Regression | `linear-regression` | Pending | Not run: no guide | No | Has lab "linear-regression"; guide needs a lab block |
 | 4 | Logistic Regression | `logistic-regression` | Pending | Not run: no guide | No | Has lab "logistic-regression"; guide needs a lab block |
 | 5 | Support Vector Machines | `svm` | Pending | Not run: no guide | No | Has lab "svm"; guide needs a lab block |
