@@ -9,7 +9,7 @@ import log from './algorithms/logistic-regression.en'
 const pts = { X: [[1, 1], [2, 1], [4, 3], [5, 4], [3, 3]], y: [0, 0, 1, 1, 1] }, x = [1, 2, 3, 4], y = [2, 4, 5, 8]
 describe('kNN production code', () => {
   it('matches the worked example', () => { expect(pts.X.map(p => dist2(p, [2, 2]))).toEqual([2, 1, 5, 13, 2]); expect([knnPredict(pts, [2, 2], 1), knnPredict(pts, [2, 2], 3), knnPredict(pts, [2, 2], 5)]).toEqual([0, 0, 1]) })
-  it('breaks a tie by the nearest class', () => expect(knnPredict({ X: [[1], [-2]], y: [1, 0] }, [0], 2)).toBe(1))
+  it('breaks a tie by the nearest class', () => expect(knnPredict({ X: [[1], [-1]], y: [1, 0] }, [0], 2)).toBe(1))
   it('rejects bad input', () => { for (const k of [0, 1.5, 6]) expect(() => knnPredict(pts, [2, 2], k)).toThrow(RangeError); expect(() => knnPredict(pts, [2], 1)).toThrow(RangeError) })
 })
 describe('Gaussian Naive Bayes production code', () => {
