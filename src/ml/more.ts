@@ -5,16 +5,40 @@ export function nbFit(d: Data) {
   return cls.map(c => { const R = d.X.filter((_, i) => d.y[i] === c); const mu = Array.from({ length: dim }, (_, j) => R.reduce((s, p) => s + p[j], 0) / R.length)
     const va = mu.map((m, j) => R.reduce((s, p) => s + (p[j] - m) ** 2, 0) / R.length + 1e-6); return { c, prior: R.length / d.X.length, mu, va } })
 }
+/** Class-wise Gaussian log-joint scores. Log space avoids multiplying many tiny densities. */
+export function nbLogJoint(m: ReturnType<typeof nbFit>, x: number[]) {
+  return m.map(k => Math.log(k.prior) + x.reduce((s, v, j) =>
+    s - 0.5 * Math.log(2 * Math.PI * k.va[j]) - (v - k.mu[j]) ** 2 / (2 * k.va[j]), 0))
+}
 export function nbPosterior(m: ReturnType<typeof nbFit>, x: number[]) {
-  const lp = m.map(k => Math.log(k.prior) + x.reduce((s, v, j) => s - 0.5 * Math.log(2 * Math.PI * k.va[j]) - (v - k.mu[j]) ** 2 / (2 * k.va[j]), 0))
-  const mx = Math.max(...lp), e = lp.map(v => Math.exp(v - mx)), z = e.reduce((a, b) => a + b, 0); return e.map(v => v / z)
+  if (m.length === 0) return []
+  const lp = nbLogJoint(m, x)
+  const mx = Math.max(...lp)
+  const e = lp.map(v => Math.exp(v - mx))
+  const z = e.reduce((a, b) => a + b, 0)
+  return z > 0 && Number.isFinite(z) ? e.map(v => v / z) : e.map(() => 1 / e.length)
 }
 // Simple linear regression y = a x + b: closed form and gradient descent on MSE
 export function olsFit(x: number[], y: number[]) { const n = x.length, mx = x.reduce((a, b) => a + b) / n, my = y.reduce((a, b) => a + b) / n
   const a = x.reduce((s, v, i) => s + (v - mx) * (y[i] - my), 0) / x.reduce((s, v) => s + (v - mx) ** 2, 0); return { a, b: my - a * mx } }
-export function gdFit(x: number[], y: number[], lr: number, steps: number) { let a = 0, b = 0; const n = x.length; const loss: number[] = []
-  for (let t = 0; t < steps; t++) { let ga = 0, gb = 0, L = 0; x.forEach((v, i) => { const e = a * v + b - y[i]; ga += 2 * e * v / n; gb += 2 * e / n; L += e * e / n }); loss.push(L); a -= lr * ga; b -= lr * gb }
-  return { a, b, loss } }
+export function gdFit(x: number[], y: number[], lr: number, steps: number) {
+  let a = 0, b = 0
+  const n = x.length
+  const loss: number[] = [mse(x, y, a, b)]
+  for (let t = 0; t < steps; t++) {
+    let ga = 0, gb = 0
+    x.forEach((v, i) => {
+      const e = a * v + b - y[i]
+      ga += 2 * e * v / n
+      gb += 2 * e / n
+    })
+    a -= lr * ga
+    b -= lr * gb
+    // Store the objective after each update, so the last point is genuinely the final loss.
+    loss.push(mse(x, y, a, b))
+  }
+  return { a, b, loss }
+}
 export const mse = (x: number[], y: number[], a: number, b: number) => x.reduce((s, v, i) => s + (a * v + b - y[i]) ** 2, 0) / x.length
 export const r2 = (x: number[], y: number[], a: number, b: number) => { const my = y.reduce((p, q) => p + q) / y.length; return 1 - x.reduce((s, v, i) => s + (a * v + b - y[i]) ** 2, 0) / y.reduce((s, v) => s + (v - my) ** 2, 0) }
 // Logistic regression by batch gradient descent on binary cross-entropy
