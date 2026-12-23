@@ -8,6 +8,9 @@ export const GUIDES: Record<string, Versions> = {
   'naive-bayes': { en: () => import('./algorithms/naive-bayes.en') },
   'linear-regression': { en: () => import('./algorithms/linear-regression.en') },
   'logistic-regression': { en: () => import('./algorithms/logistic-regression.en') },
+  'svm': { en: () => import('./algorithms/svm.en') },
+  'decision-trees': { en: () => import('./algorithms/decision-trees.en') },
+  'random-forests': { en: () => import('./algorithms/random-forests.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -19,4 +22,7 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'naive-bayes': 'partial',
   'linear-regression': 'partial',
   'logistic-regression': 'partial',
+  'svm': 'partial',
+  'decision-trees': 'partial',
+  'random-forests': 'partial',
 }
