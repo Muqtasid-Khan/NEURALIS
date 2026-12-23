@@ -1,18 +1,20 @@
 # NOESITARA content ledger
 
-Generated from `src/data/universe.ts` and `src/content/audit.ts`. "Complete" means an English guide that passes the audit; review of mathematics and references is separate.
+Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Guides passing the audit (any language): 2
-- English guides: 0
+- Registered English guides: 4
+- Guides marked complete: 0
+- Logistic Regression was expanded; kNN, Naive Bayes and Linear Regression text is unchanged. No guide is academically verified; 93 planets have no guide.
+- Guides awaiting academic review: 4
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
 |---|---|---|---|---|---|---|
-| 1 | k-Nearest Neighbors | `knn` | Partial | Pass (5570 words) | No | Registry: complete; language: ur. Maths, code and references not reviewed |
-| 2 | Naive Bayes | `naive-bayes` | Partial | Pass (4159 words) | No | Registry: complete; language: ur. Maths, code and references not reviewed |
-| 3 | Linear Regression | `linear-regression` | Pending | Not run: no guide | No | Has lab "linear-regression"; guide needs a lab block |
-| 4 | Logistic Regression | `logistic-regression` | Pending | Not run: no guide | No | Has lab "logistic-regression"; guide needs a lab block |
+| 1 | k-Nearest Neighbors | `knn` | Partial | Structural checks pass | Yes | English guide registered; academic correctness, code and references still require review |
+| 2 | Naive Bayes | `naive-bayes` | Partial | Structural checks pass | Yes | English guide registered; academic correctness, code and references still require review |
+| 3 | Linear Regression | `linear-regression` | Partial | Structural checks pending | Yes | English guide registered with a lab block; mathematical and reference review pending |
+| 4 | Logistic Regression | `logistic-regression` | Partial | Structural checks pending | Yes | English guide registered with lab; academic review pending |
 | 5 | Support Vector Machines | `svm` | Pending | Not run: no guide | No | Has lab "svm"; guide needs a lab block |
 | 6 | Decision Trees | `decision-trees` | Pending | Not run: no guide | No | Has lab "decision-tree"; guide needs a lab block |
 | 7 | Random Forests | `random-forests` | Pending | Not run: no guide | No | Has lab "random-forest"; guide needs a lab block |

@@ -1,3 +1,4 @@
+import { formatNumber } from '../lib/format'
 import { useMemo, useState } from 'react'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
@@ -17,7 +18,7 @@ export default function KMeansLab() {
         <button className="px-3 py-2 rounded border" style={{ borderColor: 'var(--line)' }} disabled={s.converged} onClick={run}>Run to end</button>
         <button className="px-3 py-2 rounded border" style={{ borderColor: 'var(--line)' }} onClick={() => reset()}>Reset</button></div></>}>
     <Plot pts={X} lab={s.labels} cents={s.cents} />
-    <div className="grid grid-cols-3 gap-3 mt-4"><Stat k="Iteration" v={s.iter} /><Stat k="Inertia J" v={s.inertia.toFixed(2)} /><Stat k="Status" v={s.converged ? 'Converged' : 'Running'} /></div>
+    <div className="grid grid-cols-3 gap-3 mt-4"><Stat k="Iteration" v={s.iter} /><Stat k="Inertia J" v={formatNumber(s.inertia, 6)} /><Stat k="Status" v={s.converged ? 'Converged' : 'Running'} /></div>
     <p className="text-sm mt-3" style={{ color: 'var(--muted)' }}>Square markers are centroids. J never increases between steps, which is what guarantees convergence to a local minimum.</p>
   </Lab>
 }
