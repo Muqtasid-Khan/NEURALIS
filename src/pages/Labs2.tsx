@@ -1,33 +1,93 @@
 import { useMemo, useState } from 'react'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
+import { Tex } from '../components/edu/Rich'
 import { blobs, moons, split, accuracy, rng, gauss } from '../ml/core'
-import { nbFit, nbPosterior, olsFit, gdFit, mse, r2, logFit, treeFit, treePredict, leaves, pca2 } from '../ml/more'
+import { nbFit, nbLogJoint, nbPosterior, olsFit, gdFit, mse, r2, logFit, treeFit, treePredict, leaves, pca2 } from '../ml/more'
 const pc = (v: number) => (v * 100).toFixed(1) + '%'
 const SYN = 'Data: synthetic, generated in your browser with a seeded generator (not real-world data). All numbers are computed live.'
 export function NaiveBayesLab() {
   const [sep, setSep] = useState(2.5), [sd, setSd] = useState(1), [seed, setSeed] = useState(4), [px, setPx] = useState(1.2), [py, setPy] = useState(0.8)
   const r = useMemo(() => { const { train, test } = split(blobs(240, [[0, 0], [sep, sep * 0.7]], sd, seed), 0.3, seed); const m = nbFit(train)
     return { m, train, test, acc: accuracy(test.X.map(x => nbPosterior(m, x).indexOf(Math.max(...nbPosterior(m, x)))), test.y) } }, [sep, sd, seed])
-  const post = nbPosterior(r.m, [px, py])
-  return <Lab title="Naive Bayes" intro="Combine class priors with per-feature Gaussian likelihoods, assuming features are independent given the class. Move the query point to see the posterior change."
-    math={<><div>P(c | x) ∝ P(c) · Πⱼ N(xⱼ ; μ_cj, σ²_cj)</div><div>Assumption: features independent given the class</div></>} note={SYN}
+  const query = [px, py]
+  const post = nbPosterior(r.m, query)
+  const logScores = nbLogJoint(r.m, query)
+  const predictedClass = r.m[post.indexOf(Math.max(...post))]?.c
+  return <Lab title="Naive Bayes" intro="Combine class priors with per-feature Gaussian likelihoods, assuming features are independent given the class. Move the query point to inspect the class-conditional parameters, log-joint scores and normalised posterior."
+    math={<><Tex tex={String.raw`P(Y=c\mid\mathbf x)\propto P(Y=c)\prod_{j=1}^{d}\mathcal N(x_j;\mu_{cj},\sigma_{cj}^{2})`} display /><p className="mt-2 text-xs" style={{ color: 'var(--muted)' }}>Conditional-independence assumption: features are independent after conditioning on the class.</p></>} note={SYN}
     controls={<><Slider label="Class separation" v={sep} set={setSep} min={0.5} max={5} step={0.5} /><Slider label="Spread σ" v={sd} set={setSd} min={0.4} max={2} step={0.1} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} />
       <Slider label="Query x₁" v={px} set={setPx} min={-3} max={7} step={0.1} /><Slider label="Query x₂" v={py} set={setPy} min={-3} max={7} step={0.1} /></>}>
-    <Plot pts={[...r.train.X, [px, py]]} lab={[...r.train.y, 2]} region={(x, y) => { const q = nbPosterior(r.m, [x, y]); return q[1] > q[0] ? 1 : 0 }} />
-    <div className="grid grid-cols-3 gap-3 mt-4"><Stat k="P(class 0 | query)" v={post[0].toFixed(4)} /><Stat k="P(class 1 | query)" v={post[1].toFixed(4)} /><Stat k="Test accuracy" v={pc(r.acc)} /></div></Lab>
+    <Plot pts={[...r.train.X, query]} lab={[...r.train.y, 2]} region={(x, y) => { const q = nbPosterior(r.m, [x, y]); return q[1] > q[0] ? 1 : 0 }} />
+    <section className="mt-5 overflow-hidden rounded-xl border" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3" style={{ borderColor: 'var(--line)' }}>
+        <h2 className="font-display text-lg">Class-wise calculation</h2>
+        <span className="font-mono text-xs tabular-nums" style={{ color: 'var(--muted)' }}>Query: ({px.toFixed(2)}, {py.toFixed(2)})</span>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[44rem] border-collapse text-sm">
+          <thead><tr className="text-left" style={{ color: 'var(--muted)' }}>
+            {['Class','Prior','Mean vector μ','Variance vector σ²','Log-joint score','Posterior'].map(h => <th key={h} className="whitespace-nowrap px-3 py-3 text-xs font-semibold uppercase tracking-wide">{h}</th>)}
+          </tr></thead>
+          <tbody>{r.m.map((model, i) => <tr key={model.c} className="border-t" style={{ borderColor: 'var(--line)' }}>
+            <th scope="row" className="whitespace-nowrap px-3 py-3 text-left font-semibold">Class {model.c}</th>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">{model.prior.toFixed(4)}</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">[{model.mu.map(v => v.toFixed(3)).join(', ')}]</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">[{model.va.map(v => v.toFixed(4)).join(', ')}]</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono tabular-nums">{logScores[i].toFixed(5)}</td>
+            <td className="whitespace-nowrap px-3 py-3 font-mono font-semibold tabular-nums">{post[i].toFixed(5)}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p className="border-t px-4 py-2 text-xs" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Posterior probabilities are normalised from the log-joint class scores using log-sum-exp.</p>
+    </section>
+    <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3">
+      <Stat k="Predicted class" v={predictedClass === undefined ? '—' : `Class ${predictedClass}`} />
+      <Stat k="Posterior of selected class" v={post.length ? Math.max(...post).toFixed(5) : '—'} />
+      <Stat k="Held-out test accuracy" v={pc(r.acc)} />
+    </div></Lab>
 }
 export function LinRegLab() {
   const [noise, setNoise] = useState(1.5), [lr, setLr] = useState(0.02), [steps, setSteps] = useState(100), [seed, setSeed] = useState(3)
   const r = useMemo(() => { const g = rng(seed), x = Array.from({ length: 60 }, () => g() * 10), y = x.map(v => 2 * v + 1 + noise * gauss(g)); const o = olsFit(x, y), d = gdFit(x, y, lr, steps); return { x, y, o, d } }, [noise, lr, steps, seed])
   const L = (a: number, b: number) => ({ a: [0, b], b: [10, 10 * a + b] })
-  const diverged = !isFinite(r.d.a) || Math.abs(r.d.a) > 1e6
-  return <Lab title="Linear regression" intro="Least squares has a closed-form answer. Gradient descent reaches it iteratively, but only if the learning rate is small enough. Raise the rate to watch it diverge."
-    math={<><div>minimize J(a,b) = (1/n) Σ (a·xᵢ + b − yᵢ)²</div><div>a = Cov(x,y)/Var(x),  b = ȳ − a·x̄</div><div>update: θ ← θ − η ∇J(θ)</div></>} note={SYN + ' True line: y = 2x + 1 plus Gaussian noise.'}
+  const gdFinalLoss = r.d.loss[r.d.loss.length - 1]
+  const diverged = !Number.isFinite(r.d.a) || !Number.isFinite(r.d.b) || Math.abs(r.d.a) > 1e6 || !Number.isFinite(gdFinalLoss)
+  const olsMse = mse(r.x, r.y, r.o.a, r.o.b)
+  const olsR2 = r2(r.x, r.y, r.o.a, r.o.b)
+  return <Lab title="Linear regression" intro="Compare the exact ordinary-least-squares reference fit with an iterative gradient-descent estimate. Adjust noise, step size and iteration count to inspect convergence and divergence."
+    math={<><Tex tex={String.raw`J(a,b)=\frac{1}{n}\sum_{i=1}^{n}(ax_i+b-y_i)^2`} display /><Tex tex={String.raw`\hat a=\frac{S_{xy}}{S_{xx}},\qquad \hat b=\bar y-\hat a\bar x`} display /><Tex tex={String.raw`\begin{bmatrix}a_{t+1}\\b_{t+1}\end{bmatrix}=\begin{bmatrix}a_t\\b_t\end{bmatrix}-\eta\nabla J(a_t,b_t)`} display /></>} note={SYN + ' Data-generating line: y = 2x + 1 plus Gaussian noise.'}
     controls={<><Slider label="Noise σ" v={noise} set={setNoise} min={0} max={5} step={0.5} /><Slider label="Learning rate η" v={lr} set={setLr} min={0.001} max={0.06} step={0.001} /><Slider label="GD steps" v={steps} set={setSteps} min={1} max={500} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
     <Plot pts={r.x.map((v, i) => [v, r.y[i]])} lab={r.x.map(() => 0)} lines={diverged ? [L(r.o.a, r.o.b)] : [L(r.o.a, r.o.b), { ...L(r.d.a, r.d.b), c: '#e07a8f' }]} />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="OLS (amber)" v={`${r.o.a.toFixed(3)}x + ${r.o.b.toFixed(3)}`} /><Stat k="GD (red)" v={diverged ? 'diverged' : `${r.d.a.toFixed(3)}x + ${r.d.b.toFixed(3)}`} /><Stat k="OLS MSE" v={mse(r.x, r.y, r.o.a, r.o.b).toFixed(3)} /><Stat k="OLS R²" v={r2(r.x, r.y, r.o.a, r.o.b).toFixed(4)} /></div>
-    <p className="text-sm mt-3" style={{ color: 'var(--muted)' }}>GD loss after {steps} steps: {diverged ? 'diverged' : r.d.loss[r.d.loss.length - 1].toFixed(4)}; first step: {r.d.loss[0].toFixed(2)}.</p></Lab>
+    <section className="mt-5 space-y-4">
+      <div className="rounded-xl border p-4" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg">Ordinary least squares · reference solution</h2>
+          <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Closed form</span>
+        </div>
+        <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${r.o.b.toFixed(3)} + ${r.o.a.toFixed(3)}x`} display /></div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat k="Slope â" v={r.o.a.toFixed(4)} />
+          <Stat k="Intercept b̂" v={r.o.b.toFixed(4)} />
+          <Stat k="Training MSE" v={olsMse.toFixed(5)} />
+          <Stat k="Training R²" v={olsR2.toFixed(5)} />
+        </div>
+      </div>
+      <div className="rounded-xl border p-4" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg">Gradient descent · iterative estimate</h2>
+          <span className="text-xs uppercase tracking-wider" style={{ color: diverged ? '#e07a8f' : 'var(--muted)' }}>{diverged ? 'Diverged / non-finite' : `${steps} updates completed`}</span>
+        </div>
+        {!diverged && <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${r.d.b.toFixed(3)} + ${r.d.a.toFixed(3)}x`} display /></div>}
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Stat k="Estimated slope" v={diverged ? '—' : r.d.a.toFixed(4)} />
+          <Stat k="Estimated intercept" v={diverged ? '—' : r.d.b.toFixed(4)} />
+          <Stat k="Initial objective" v={r.d.loss[0].toFixed(5)} />
+          <Stat k="Final objective" v={diverged ? 'Diverged' : gdFinalLoss.toFixed(5)} />
+        </div>
+        <p className="mt-3 text-xs" style={{ color: 'var(--muted)' }}>The objective history records the value before optimisation and after every completed update; the final objective corresponds to the displayed final coefficients.</p>
+      </div>
+    </section></Lab>
 }
 export function LogRegLab() {
   const [lr, setLr] = useState(0.1), [ep, setEp] = useState(300), [th, setTh] = useState(0.5), [gap, setGap] = useState(2), [seed, setSeed] = useState(5)
