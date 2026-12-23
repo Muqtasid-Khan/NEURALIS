@@ -1,4 +1,5 @@
 import { ReactNode } from 'react'
+import { formatNumber } from '../lib/format'
 export const Slider = ({ label, v, set, min, max, step = 1 }: { label: string; v: number; set: (n: number) => void; min: number; max: number; step?: number }) => (
   <label className="block text-sm mb-4 min-w-0"><span className="flex justify-between gap-3 mb-1 min-w-0"><span className="min-w-0 break-words">{label}</span><b className="font-mono shrink-0 tabular-nums">{v}</b></span>
     <input className="w-full accent-teal" type="range" min={min} max={max} step={step} value={v} onChange={e => set(+e.target.value)} /></label>)
@@ -10,7 +11,7 @@ export const Stat = ({ k, v }: { k: string; v: string | number }) => (
     <div className="min-w-0 text-[0.68rem] font-semibold uppercase leading-snug tracking-[0.09em]"
       style={{ color: 'var(--muted)', overflowWrap: 'anywhere' }}>{k}</div>
     <div className="mt-3 max-w-full overflow-x-auto whitespace-nowrap font-mono text-[clamp(0.9rem,1.8vw,1.3rem)] font-semibold leading-none tracking-tight tabular-nums"
-      style={{ color: 'var(--text)', fontVariantNumeric: 'tabular-nums lining-nums', whiteSpace: 'nowrap', scrollbarWidth: 'thin' }}>{v}</div>
+      style={{ color: 'var(--text)', fontVariantNumeric: 'tabular-nums lining-nums', whiteSpace: 'nowrap', scrollbarWidth: 'thin' }}>{typeof v === 'number' ? formatNumber(v) : v}</div>
   </div>)
 export const Lab = ({ title, intro, math, controls, children, note }: { title: string; intro: string; math: ReactNode; controls: ReactNode; children: ReactNode; note: string }) => (
   <section className="min-w-0 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">

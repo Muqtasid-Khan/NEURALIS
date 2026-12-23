@@ -1,8 +1,9 @@
+import { formatNumber, formatPercent } from '../lib/format'
 import { useEffect, useMemo, useState } from 'react'
 import { Lab, Slider, Stat } from '../components/ui'
 import { Kind, svmData, svmFit, scores } from '../ml/svm'
 
-const COL = ['#E8B45B', '#7aa7ff'], pc = (v: number) => (v * 100).toFixed(1) + '%', N = 36, R = 3.5
+const COL = ['#E8B45B', '#7aa7ff'], pc = (v: number) => formatPercent(v, 4), N = 36, R = 3.5
 const px = (v: number) => ((v + R) / (2 * R)) * 360
 const QUIZ: [string, string][] = [
   ['What happens to the margin, typically, as C increases?', 'It narrows or stays the same: slack is penalised more heavily.'],
@@ -41,13 +42,13 @@ export default function SvmLab() {
       <Slider label={`log₁₀ C (C = ${C})`} v={logC} set={setC} min={-2} max={2} step={0.25} />{kind !== 'linear' && <Slider label="γ" v={g} set={setG} min={0.1} max={5} step={0.1} />}
       <Slider label="Noise" v={noise} set={setNoise} min={0.1} max={1.4} step={0.1} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} />
       <div className="flex flex-wrap gap-2">{btn(play ? 'Pause' : 'Play training', () => setPlay(!play))}{btn('Step', () => { setPlay(false); setStep(s => Math.min(full.iter, (s ?? 0) + 1)) })}{btn('Reset', () => { setPlay(false); setStep(0) })}{btn('Final', () => { setPlay(false); setStep(null) })}</div>
-      <p className="text-sm mt-2 font-mono">iteration {m.iter}/{full.iter} · KKT gap {m.gap.toFixed(4)}{step === null && !m.converged ? ' (not converged)' : ''}</p></>}>
+      <p className="text-sm mt-2 font-mono">iteration {m.iter}/{full.iter} · KKT gap {formatNumber(m.gap, 6)}{step === null && !m.converged ? ' (not converged)' : ''}</p></>}>
     <svg viewBox="0 0 360 360" className="w-full" role="img" aria-label="Decision regions, margin band and support vectors">
       {Array.from({ length: N * N }, (_, i) => { const a = i % N, b = Math.floor(i / N), v = m.f([-R + ((a + .5) * 2 * R) / N, R - ((b + .5) * 2 * R) / N]); return <rect key={i} x={a * 10} y={b * 10} width="10.3" height="10.3" fill={COL[v >= 0 ? 1 : 0]} opacity={Math.abs(v) < 1 ? .1 : .32} /> })}
       {[...data.train.X, ...data.test.X].map((p, i) => { const train = i < data.train.X.length, c = COL[train ? data.train.y[i] : data.test.y[i - data.train.X.length]]; return <g key={i}><circle cx={px(p[0])} cy={360 - px(p[1])} r="3.5" fill={train ? c : 'none'} stroke={c} />{train && m.sv.includes(i) && <circle cx={px(p[0])} cy={360 - px(p[1])} r="6.5" fill="none" stroke="#fff" />}</g> })}
     </svg>
     <p className="text-xs mb-3">Faint band: |f(x)| &lt; 1 (inside the margin).</p>
-    <div className="grid grid-cols-2 md:grid-cols-3 gap-3"><Stat k="Train accuracy" v={pc(tr.acc)} /><Stat k="Test accuracy" v={pc(te.acc)} /><Stat k="Precision / recall" v={`${pc(te.precision)} / ${pc(te.recall)}`} /><Stat k="Test TP FP FN TN" v={`${te.tp} ${te.fp} ${te.fn} ${te.tn}`} /><Stat k="Support vectors" v={m.sv.length} /><Stat k="Margin 2/‖w‖ (feature space)" v={isFinite(m.width) ? m.width.toFixed(3) : '—'} /></div>
+    <div className="grid grid-cols-2 md:grid-cols-3 gap-3"><Stat k="Train accuracy" v={pc(tr.acc)} /><Stat k="Test accuracy" v={pc(te.acc)} /><Stat k="Precision / recall" v={`${pc(te.precision)} / ${pc(te.recall)}`} /><Stat k="Test TP FP FN TN" v={`${te.tp} ${te.fp} ${te.fn} ${te.tn}`} /><Stat k="Support vectors" v={m.sv.length} /><Stat k="Margin 2/‖w‖ (feature space)" v={isFinite(m.width) ? formatNumber(m.width, 6) : '—'} /></div>
     <h2 className="font-display text-2xl mt-6">3D decision surface</h2>
     <svg viewBox="0 0 360 280" className="w-full" role="img" aria-label="Rotatable surface of the decision value">
       {axis.map((u, i) => {

@@ -1,3 +1,4 @@
+import { formatPercent } from '../lib/format'
 import { useMemo, useState } from 'react'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
@@ -14,9 +15,9 @@ export default function KnnLab() {
     controls={<><Slider label="k (neighbors)" v={k} set={setK} min={1} max={25} /><Slider label="Noise (σ)" v={noise} set={setNoise} min={0} max={0.6} step={0.05} />
       <Slider label="Samples" v={n} set={setN} min={60} max={400} step={20} /><Slider label="Random seed" v={seed} set={setSeed} min={1} max={50} /></>}>
     <Plot pts={[...r.train.X, ...r.test.X]} lab={[...r.train.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => knnPredict(r.train, [x, y], k)} />
-    <div className="grid grid-cols-3 gap-3 mt-4"><Stat k="Train accuracy" v={(r.trA * 100).toFixed(1) + '%'} /><Stat k="Test accuracy" v={(r.teA * 100).toFixed(1) + '%'} /><Stat k="Train / test size" v={`${r.train.X.length} / ${r.test.X.length}`} /></div>
+    <div className="grid grid-cols-3 gap-3 mt-4"><Stat k="Train accuracy" v={formatPercent(r.trA, 4)} /><Stat k="Test accuracy" v={formatPercent(r.teA, 4)} /><Stat k="Train / test size" v={`${r.train.X.length} / ${r.test.X.length}`} /></div>
     <h2 className="font-display text-xl mt-6 mb-2">Test accuracy as k changes (same split)</h2>
-    <div className="flex gap-2 flex-wrap font-mono text-sm">{ks.map((kk, i) => <span key={kk} className="border rounded px-2 py-1" style={{ borderColor: kk === k ? '#13B8A6' : 'var(--line)' }}>k={kk}: {(sweep[i] * 100).toFixed(1)}%</span>)}</div>
+    <div className="flex gap-2 flex-wrap font-mono text-sm">{ks.map((kk, i) => <span key={kk} className="border rounded px-2 py-1" style={{ borderColor: kk === k ? '#13B8A6' : 'var(--line)' }}>k={kk}: {formatPercent(sweep[i], 4)}</span>)}</div>
     <p className="text-sm mt-3" style={{ color: 'var(--muted)' }}>k = 1 always scores 100% on training data (each point is its own neighbor), so training accuracy alone is a poor guide. Compare it with test accuracy.</p>
   </Lab>
 }

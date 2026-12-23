@@ -42,12 +42,21 @@ export function gdFit(x: number[], y: number[], lr: number, steps: number) {
 export const mse = (x: number[], y: number[], a: number, b: number) => x.reduce((s, v, i) => s + (a * v + b - y[i]) ** 2, 0) / x.length
 export const r2 = (x: number[], y: number[], a: number, b: number) => { const my = y.reduce((p, q) => p + q) / y.length; return 1 - x.reduce((s, v, i) => s + (a * v + b - y[i]) ** 2, 0) / y.reduce((s, v) => s + (v - my) ** 2, 0) }
 // Logistic regression by batch gradient descent on binary cross-entropy
-export const sigmoid = (z: number) => 1 / (1 + Math.exp(-z))
-export function logFit(d: Data, lr: number, epochs: number) { const dim = d.X[0].length, n = d.X.length; let w = Array(dim).fill(0), b = 0, loss = 0
-  for (let t = 0; t < epochs; t++) { const gw = Array(dim).fill(0); let gb = 0; loss = 0
-    d.X.forEach((p, i) => { const q = sigmoid(p.reduce((s, v, j) => s + v * w[j], b)), e = q - d.y[i]; p.forEach((v, j) => gw[j] += e * v / n); gb += e / n; loss -= (d.y[i] ? Math.log(q + 1e-12) : Math.log(1 - q + 1e-12)) / n })
+export const sigmoid = (z: number) => z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z))
+/** Binary cross-entropy from the logit; stable for very large |z|. */
+export const logLoss = (z: number, y: number) => Math.max(z, 0) - z * y + Math.log1p(Math.exp(-Math.abs(z)))
+export function logFit(d: Data, lr: number, epochs: number) {
+  const n = d.X.length, dim = d.X[0]?.length ?? 0
+  if (!n || !dim || d.y.length !== n || d.X.some(p => p.length !== dim || !p.every(Number.isFinite)) || d.y.some(y => y !== 0 && y !== 1))
+    throw new RangeError('logFit needs matching, finite rows and 0/1 labels')
+  if (!(lr > 0 && Number.isFinite(lr)) || !Number.isInteger(epochs) || epochs < 0) throw new RangeError('logFit needs lr > 0 and whole epochs >= 0')
+  let w: number[] = Array(dim).fill(0), b = 0
+  const score = (p: number[]) => p.reduce((s, v, j) => s + v * w[j], b)
+  for (let t = 0; t < epochs; t++) { const gw = Array(dim).fill(0); let gb = 0
+    d.X.forEach((p, i) => { const e = sigmoid(score(p)) - d.y[i]; p.forEach((v, j) => gw[j] += e * v / n); gb += e / n })
     w = w.map((v, j) => v - lr * gw[j]); b -= lr * gb }
-  return { w, b, loss, prob: (p: number[]) => sigmoid(p.reduce((s, v, j) => s + v * w[j], b)) } }
+  const loss = d.X.reduce((s, p, i) => s + logLoss(score(p), d.y[i]), 0) / n   // loss of the returned weights
+  return { w, b, loss, prob: (p: number[]) => sigmoid(score(p)) } }
 // Decision tree with Gini impurity G = 1 - Σ p_c²
 const gini = (y: number[]) => { const c = new Map<number, number>(); y.forEach(v => c.set(v, (c.get(v) ?? 0) + 1)); return 1 - [...c.values()].reduce((s, v) => s + (v / y.length) ** 2, 0) }
 export type Tree = { leaf: number; n: number } | { f: number; t: number; l: Tree; r: Tree }

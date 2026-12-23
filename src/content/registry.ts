@@ -7,6 +7,7 @@ export const GUIDES: Record<string, Versions> = {
   'knn': { en: () => import('./algorithms/knn.en') },
   'naive-bayes': { en: () => import('./algorithms/naive-bayes.en') },
   'linear-regression': { en: () => import('./algorithms/linear-regression.en') },
+  'logistic-regression': { en: () => import('./algorithms/logistic-regression.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -17,4 +18,5 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'knn': 'partial',
   'naive-bayes': 'partial',
   'linear-regression': 'partial',
+  'logistic-regression': 'partial',
 }
