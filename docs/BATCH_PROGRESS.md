@@ -173,23 +173,99 @@ Verification evidence:
   threshold 2.716 at the 97.5% quantile, house price Box-Cox lambda 0.0002, 5-fold CV R² 0.8829 (area)
   to 0.9787 (core + target encoding).
 
-## Next batch - Batch 8c (Data Science galaxy III, planets 40-43)
+## Batch 8c - Data Science galaxy III (planets 40-43)
 
-Status: **not started** (intentionally stopped after Batch 8b for review).
-Planets: `scaling` (Feature Scaling), `encoding` (Encoding), `dataset-repository` (Dataset Repository),
-`preprocessing` (Data Preprocessing).
+Status: **committed and pushed**.
+Commit: `__SHA__` - "Add NOESITARA Batch 8c: feature scaling, encoding, dataset repository and preprocessing with labs".
+Scope: `scaling`, `encoding`, `dataset-repository`, `preprocessing` - topic-specific guides with
+interactive labs. All four remain `partial`: structural audit passes, academic review pending.
+
+| # | Planet | Guide | Lab | Visuals |
+|---|---|---|---|---|
+| 40 | Feature Scaling | `src/content/algorithms/scaling.en.ts` | `ScalingLab.tsx` | none/standard/min-max/max-abs/robust compared on the ten-row customer table with every transformed value next to the raw value, column statistics, age-vs-income scatter before and after, four-nearest-neighbour ranking for a probe row raw vs scaled, Gram condition number and gradient-descent loss (raw vs standardised) at a learning rate set by slider, bars of raw column standard deviations |
+| 41 | Encoding | `src/content/algorithms/encoding.en.ts` | `EncodingLab.tsx` | one-hot, dummy, ordinal, count, binary and hashing encodings of the sixteen-row subscriber table (city, plan, channel or education), encoded values next to the raw category and spend, output columns / non-zeros / density / bytes / rank, collision count and bucket map by number of hash buckets, smoothed target encoding with smoothing slider |
+| 42 | Dataset Repository | `src/content/algorithms/dataset-repository.en.ts` | `DatasetRepositoryLab.tsx` | seven synthetic dataset cards scored against a requirement profile (default, classification, regression, strict, lenient or custom): card fields beside the requirement, eight weighted components, verdict, hard failures and warnings, bar ranking of all cards under the current requirement, provenance checks and documentation items of the selected card |
+| 43 | Data Preprocessing | `src/content/algorithms/preprocessing.en.ts` | `PreprocessingLab.tsx` | random vs stratified split on the house table with class shares, missingness map after injection, mean/median imputer, impute-then-scale pipeline fitted on the training rows only, row-by-row imputed and standardised values, training vs all-data centre and scale bars, leakage experiments (feature selection over noise features, target encoding with smoothing, scaling with kNN, imputation with OLS) and a leaky-vs-proper pipeline CV table |
+
+Shared code added:
+
+- `src/ml/prep.ts` - pure-TS numeric core for the batch: column scalers (`fitScaler`, `applyScaler` for
+  standard/min-max/max-abs/robust, constant columns stored with scale 1; `standardize`, `minMaxScale`,
+  `maxAbsScale`, `robustScale`, `unitNormRows`, `columnStats`, `nearestNeighbours`, `gramCondition`,
+  `gdPath`, `SCALING_TABLE`); encoding kernels (`fitOneHot`, `applyOneHot` with unseen-category count,
+  `ordinalEncode`, `countEncode`, `binaryEncode`, `hashEncode`, `matrixRank`, `matrixStats`,
+  `ENCODING_TABLE`, `EDUCATION_ORDER`); dataset repository (`DATASET_CARDS`, `DEFAULT_REQUIREMENT`,
+  `DOC_KEYS`, `DOC_LABELS`, `LICENSE_LABEL`, `provenanceChecks`, `suitability`, `rankDatasets`);
+  preprocessing and leakage (`trainTestSplit`, `stratifiedSplit`, `injectMissing`, `fitImputer`,
+  `applyImputer`, `fitPreprocessor`, `applyPreprocessor`, `knnRegress`, `selectionLeakage`,
+  `targetEncodeLeakage`, `scalingLeakage`, `imputationLeakage`, `pipelineCvR2`,
+  `syntheticNoiseRegression`, `syntheticHighCardinality`).
+- `src/content/registry.ts`, `src/pages/labs.ts`, `src/data/universe.ts` - registered 4 guides and 4 labs
+  (now 34 guides, 27 labs); `src/data/universe.test.ts` lab count updated to 27.
+- `src/content/batch8c.test.ts` - audit and galaxy-coverage checks for planets 40-43.
+- `src/ml/batch8c.test.ts` - 31 numeric tests of the kernels, including 35 assertions that invalid inputs throw a RangeError.
+
+Datasets (all reproducible, no network):
+
+- `SCALING_TABLE` - ten customers with age (years), income (currency units) and spend (0-10 score);
+  column means 41.4 / 65600 / 6.22 and sample standard deviations 11.974 / 27621.25 / 1.781.
+- `ENCODING_TABLE` - sixteen subscribers with plan, education (ordered), channel, city and spend.
+- `DATASET_CARDS` - seven synthetic dataset cards (city bikes, clinic appointments, support tickets,
+  air-quality sensor, housing listings, student wellbeing survey, retail order lines) with invented
+  names, sources and numbers, explicitly not claims about any real dataset.
+- `syntheticHouses(120, 5)` from `src/ml/dataprep.ts` for the preprocessing guide (log-price target
+  for the leakage experiments, raw price for scaling and imputation examples); `syntheticNoiseRegression`
+  (80 rows, 200 features, 3 informative); `syntheticHighCardinality` (120 rows, 60 categories, 2 rows each).
+
+Verification evidence:
+
+- `npx tsc --noEmit` - clean.
+- `npx vitest run` - 30 files, 325 tests passed (includes `src/ml/batch8c.test.ts` with 31 numeric tests
+  of the kernels and `src/content/batch8c.test.ts` with audit and galaxy-coverage checks).
+- `vite build --outDir ../batch8c-build-check --emptyOutDir false` - succeeds (11.89 s); new guide chunks
+  `scaling.en` 46.26 kB, `encoding.en` 49.24 kB, `dataset-repository.en` 42.03 kB,
+  `preprocessing.en` 49.34 kB; main `index` chunk 1,811.37 kB (gzip 545.29 kB). Output written outside
+  the repo because the sandbox blocks emptying `dist/`; no deletion warning.
+- Audit (`src/content/audit.ts`) - `problems: []` for all four guides; metrics:
+  scaling eq 11 / tables 7 / charts 3 / examples 4 / quiz 10 / exercises 6 / code 1 / words 5592;
+  encoding 12 / 11 / 3 / 4 / 11 / 7 / 1 / 6748;
+  dataset-repository 8 / 9 / 3 / 4 / 10 / 6 / 1 / 6134;
+  preprocessing 8 / 10 / 3 / 4 / 10 / 6 / 2 / 6308.
+- KaTeX parse check of every display and inline formula in the four guides - clean; the four labs were
+  server-rendered to static markup with no KaTeX errors, no NaN or undefined values (the scaling lab
+  shows raw gradient descent as "overflowed" when the learning rate exceeds its stability limit).
+- Reference check: 12 DOIs resolve through the DOI handle API and their authors, titles, venues, volumes
+  and pages were checked against Crossref metadata (the Cohen hashing reference was corrected from the
+  non-existent 10.1145/263009.263013 to 10.1145/256163.256168, ACM TOIS 15(3), 291-320); 7 non-DOI URLs
+  (scikit-learn preprocessing, compose and common pitfalls; Molnar; UCI; Creative Commons) return HTTP
+  200 (ACM and Springer pages return 403/503 to automated requests but the DOI handles resolve).
+- Numbers in the guides come from the kernels in `src/ml/prep.ts` (worked tables printed from the same
+  functions the labs call): e.g. standard-scaler centre 41.4 / 65600 / 6.22; condition number 3.6e11 raw
+  against 283 standardised; provenance scores 1.0000, 0.9167, 0.5833, 1.0000, 1.0000, 0.6667, 0.9167;
+  default suitability 0.9768, 0.6284, 0.7195, 0.9935, 0.9678, 0.6265, 0.9206; strict profile best card
+  retail-orders 0.9206 with no hard failure; split seed 7 gives 90 train / 30 test rows; 31 null cells in
+  27 rows after 8% injection; feature-selection leakage pooled R² 0.4445 leaky vs 0.0131 proper at k = 12;
+  target-encoding leakage 0.8826 leaky vs 0.5664 proper at m = 2; scaling leakage 0.8150 vs 0.8166;
+  imputation leakage 0.8928 vs 0.8914; hold-out R² 0.7462.
+
+## Next batch - Batch 8d (Data Science galaxy IV, planets 44-47)
+
+Status: **not started** (intentionally stopped after Batch 8c for review).
+Planets: `viz-2d` (2D Visualization Lab), `viz-3d` (3D Visualization Lab), `animation-lab`
+(Algorithm Animation Lab), `neural-net` (Neural Network Visualization) - the first four planets of the
+Visualization & Animation Galaxy.
 
 Continuation point: read `docs/CONTENT_STATUS.md` for the current planet table, add guides under
-`src/content/algorithms/`, labs under `src/components/labs/`, numeric kernels under `src/ml/`
-(reuse `src/ml/datasci.ts` and `src/ml/dataprep.ts` where relevant), register them in
+`src/content/algorithms/`, labs under `src/components/labs/`, numeric kernels under `src/ml/` (reuse
+`src/ml/prep.ts`, `src/ml/dataprep.ts` and `src/ml/datasci.ts` where relevant), register them in
 `src/content/registry.ts`, `src/pages/labs.ts` and `src/data/universe.ts` (lab keys), update the lab
-count in `src/data/universe.test.ts` (currently 23), add audit/numeric tests, run `tsc`, `vitest` and
+count in `src/data/universe.test.ts` (currently 27), add audit/numeric tests, run `tsc`, `vitest` and
 the build, then commit on `feature/workbuddy-planet-content`.
 
-## Remaining after Batch 8b
+## Remaining after Batch 8c
 
-- 67 planets without any guide (40-97).
-- 30 guides registered as `partial`; none has passed the full academic completion review
+- 63 planets without any guide (44-97).
+- 34 guides registered as `partial`; none has passed the full academic completion review
   (thresholds in `src/content/audit.ts`: 8 equations, 4 tables, 3 charts, 4 examples, 8 quiz items,
   6 exercises, 2500 words, a lab block).
 - Vercel preview for the pushed branch is produced by the Vercel GitHub integration; no preview URL

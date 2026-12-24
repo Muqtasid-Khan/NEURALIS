@@ -18,5 +18,9 @@ import WranglingLab from '../components/labs/WranglingLab'
 import MissingValuesLab from '../components/labs/MissingValuesLab'
 import OutliersLab from '../components/labs/OutliersLab'
 import FeatureEngineeringLab from '../components/labs/FeatureEngineeringLab'
+import ScalingLab from '../components/labs/ScalingLab'
+import EncodingLab from '../components/labs/EncodingLab'
+import DatasetRepositoryLab from '../components/labs/DatasetRepositoryLab'
+import PreprocessingLab from '../components/labs/PreprocessingLab'
 // Existing working labs, keyed by the `lab` field of a planet in data/universe.ts
-export const LABS: Record<string, ComponentType> = { 'knn': KnnLab, 'naive-bayes': NaiveBayesLab, 'linear-regression': LinRegLab, 'logistic-regression': LogRegLab, 'decision-tree': TreeLab, 'kmeans': KMeansLab, 'pca': PcaLab, 'random-forest': ForestLab, 'svm': SvmLab, 'eigen': EigenLab, 'distance': DistanceLab, 'loss-functions': LossLab, 'gradient-descent': GradientDescentLab, 'bayes': BayesLab, 'regularization': RegularizationLab, 'acquisition': AcquisitionLab, 'scraping': ScrapingLab, 'representation': RepresentationLab, 'exploration': ExplorationLab, 'wrangling': WranglingLab, 'missing-values': MissingValuesLab, 'outliers': OutliersLab, 'feature-engineering': FeatureEngineeringLab }
+export const LABS: Record<string, ComponentType> = { 'knn': KnnLab, 'naive-bayes': NaiveBayesLab, 'linear-regression': LinRegLab, 'logistic-regression': LogRegLab, 'decision-tree': TreeLab, 'kmeans': KMeansLab, 'pca': PcaLab, 'random-forest': ForestLab, 'svm': SvmLab, 'eigen': EigenLab, 'distance': DistanceLab, 'loss-functions': LossLab, 'gradient-descent': GradientDescentLab, 'bayes': BayesLab, 'regularization': RegularizationLab, 'acquisition': AcquisitionLab, 'scraping': ScrapingLab, 'representation': RepresentationLab, 'exploration': ExplorationLab, 'wrangling': WranglingLab, 'missing-values': MissingValuesLab, 'outliers': OutliersLab, 'feature-engineering': FeatureEngineeringLab, 'scaling': ScalingLab, 'encoding': EncodingLab, 'dataset-repository': DatasetRepositoryLab, 'preprocessing': PreprocessingLab }

@@ -34,6 +34,10 @@ export const GUIDES: Record<string, Versions> = {
   'missing-values': { en: () => import('./algorithms/missing-values.en') },
   'outliers': { en: () => import('./algorithms/outliers.en') },
   'feature-engineering': { en: () => import('./algorithms/feature-engineering.en') },
+  'scaling': { en: () => import('./algorithms/scaling.en') },
+  'encoding': { en: () => import('./algorithms/encoding.en') },
+  'dataset-repository': { en: () => import('./algorithms/dataset-repository.en') },
+  'preprocessing': { en: () => import('./algorithms/preprocessing.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -71,4 +75,8 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'missing-values': 'partial',
   'outliers': 'partial',
   'feature-engineering': 'partial',
+  'scaling': 'partial',
+  'encoding': 'partial',
+  'dataset-repository': 'partial',
+  'preprocessing': 'partial',
 }
