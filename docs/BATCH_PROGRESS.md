@@ -176,7 +176,7 @@ Verification evidence:
 ## Batch 8c - Data Science galaxy III (planets 40-43)
 
 Status: **committed and pushed**.
-Commit: `__SHA__` - "Add NOESITARA Batch 8c: feature scaling, encoding, dataset repository and preprocessing with labs".
+Commit: `9e57539` - "Add NOESITARA Batch 8c: feature scaling, encoding, dataset repository and preprocessing with labs".
 Scope: `scaling`, `encoding`, `dataset-repository`, `preprocessing` - topic-specific guides with
 interactive labs. All four remain `partial`: structural audit passes, academic review pending.
 
