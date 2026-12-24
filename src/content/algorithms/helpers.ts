@@ -37,6 +37,9 @@ export function gaussGen(u: () => number): () => number {
   }
 }
 
+/** Build a TeX pmatrix at runtime so row and column separators never depend on source-level backslash counting. */
+export const mx = (rows: (number | string)[][]): string => '\\begin{pmatrix}' + rows.map(r => r.join('&')).join('\\\\') + '\\end{pmatrix}'
+
 export function planet(content: Omit<PlanetContent, 'chapters' | 'language'>, chapters: Chapter[]): PlanetContent {
   return { ...content, language: 'en', chapters }
 }

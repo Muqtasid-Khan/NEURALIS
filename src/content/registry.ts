@@ -26,6 +26,10 @@ export const GUIDES: Record<string, Versions> = {
   'gradient-descent': { en: () => import('./algorithms/gradient-descent.en') },
   'bayes': { en: () => import('./algorithms/bayes.en') },
   'regularization': { en: () => import('./algorithms/regularization.en') },
+  'acquisition': { en: () => import('./algorithms/acquisition.en') },
+  'scraping': { en: () => import('./algorithms/scraping.en') },
+  'representation': { en: () => import('./algorithms/representation.en') },
+  'exploration': { en: () => import('./algorithms/exploration.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -55,4 +59,8 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'gradient-descent': 'partial',
   'bayes': 'partial',
   'regularization': 'partial',
+  'acquisition': 'partial',
+  'scraping': 'partial',
+  'representation': 'partial',
+  'exploration': 'partial',
 }

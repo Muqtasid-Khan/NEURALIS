@@ -52,21 +52,76 @@ Verification evidence:
   Rayleigh quotient (122/41), the distance cosine exercise, the loss-guide typo, and the regularization
   claims about which coefficients dominate.
 
-## Next batch - Batch 8 (Data Science galaxy, planets 32-43)
+## Batch 8a - Data Science galaxy I (planets 32-35)
 
-Status: **not started**. No guide or lab exists yet for planets 32-43:
-`acquisition`, `scraping`, `representation`, `exploration`, `wrangling`, `missing-values`,
-`outliers`, `feature-engineering`, `scaling`, `encoding`, `dataset-repository`, `preprocessing`.
+Status: **committed and pushed** (commit SHA recorded in the checkpoint commit that follows).
+Scope: `acquisition`, `scraping`, `representation`, `exploration` - topic-specific guides with
+interactive labs. All four remain `partial`: structural audit passes, academic review pending.
+
+| # | Planet | Guide | Lab | Visuals |
+|---|---|---|---|---|
+| 32 | Data Acquisition | `src/content/algorithms/acquisition.en.ts` | `AcquisitionLab.tsx` | ingestion funnel bars, missing-share bars by column, storage/transfer volume chart, 100 MB download-time lines |
+| 33 | Web Scraping | `src/content/algorithms/scraping.en.ts` | `ScrapingLab.tsx` | crawl-time curves (with/without delay, single host vs many), exponential backoff bars, price bar chart, verdict/link/record tables |
+| 34 | Data Representation | `src/content/algorithms/representation.en.ts` | `RepresentationLab.tsx` | encoded feature-matrix table with CSR view, columns bar chart, dtype memory lines, dense-vs-CSR crossover chart |
+| 35 | Data Exploration | `src/content/algorithms/exploration.en.ts` | `ExplorationLab.tsx` | Anscombe quartet scatter + OLS, histogram bars, KDE curves, ECDF, summary table |
+
+Shared code added:
+
+- `src/ml/datasci.ts` - pure-TS numeric core for the batch: RFC 4180 CSV parser/serialiser, missing-token
+  handling, type inference, header normalisation, de-duplication with conflict reporting, FNV-1a hashing;
+  robots.txt parser and longest-match evaluator, sitemap/HTML link and element extraction, URL
+  resolution, crawl-time/backoff models, precision/recall/F1; one-hot/dummy/ordinal encoding, design
+  matrix, standardisation, CSR sparse conversion and byte accounting, tensor strides/flat indexing,
+  dtype sizes, broadcasting; type-7 quantiles, histogram, adjusted skewness, Spearman/Kendall, Gaussian
+  KDE, ECDF, simple OLS, seeded log-normal samples, Anscombe quartet.
+- `src/components/labs/parts.tsx` - added shared SVG `Bars` chart component.
+- `src/content/algorithms/helpers.ts` - added `mx()` pmatrix builder.
+- `src/content/registry.ts`, `src/pages/labs.ts`, `src/data/universe.ts` - registered 4 guides and 4 labs
+  (now 26 guides, 19 labs); `src/data/universe.test.ts` lab count updated to 19.
+
+Datasets (all reproducible, no network):
+
+- `SENSOR_CSV` (synthetic air-quality export with BOM, padded header, quoted commas/escaped quotes,
+  `NA`/empty/`null`, one exact duplicate and one conflicting repeat) - checksum `793b1d25`.
+- `CATALOGUE_HTML` / `ROBOTS_TXT` (synthetic catalogue and robots file for `example.org`) - 5 records,
+  total price 276.60, 4 in stock; 7 links of which 6 allowed for a polite crawler.
+- Anscombe (1973) quartet exact published values; log-normal samples from the shared 32-bit LCG +
+  Box-Muller generator (seed 42), so lab and guide numbers match.
+
+Verification evidence:
+
+- `npx tsc --noEmit` - clean.
+- `npx vitest run` - 26 files, 239 tests passed (includes `src/ml/batch8a.test.ts` with 23 numeric tests
+  of the kernels and `src/content/batch8a.test.ts` with audit and galaxy-coverage checks).
+- `vite build --outDir ../batch8a-build-check --emptyOutDir false` - succeeds (8.10 s); new guide chunks
+  `acquisition.en` 42.28 kB, `scraping.en` 42.83 kB, `representation.en` 44.13 kB, `exploration.en`
+  44.63 kB. Output written outside the repo because the sandbox blocks emptying `dist/`.
+- Audit (`src/content/audit.ts`) - `problems: []` for all four guides; metrics:
+  acquisition eq 8 / tables 6 / charts 4 / examples 8 / quiz 8 / exercises 6 / code 3 / words 5380;
+  scraping 9 / 9 / 3 / 6 / 8 / 6 / 3 / 5263;
+  representation 14 / 7 / 4 / 8 / 8 / 6 / 1 / 5446;
+  exploration 11 / 6 / 7 / 8 / 8 / 6 / 1 / 5506.
+- KaTeX parse check of every display and inline formula in the four guides and labs - clean.
+- Reference check: 14 DOIs resolve through the DOI handle API; 20 other URLs reachable (publisher
+  sites behind bot protection were confirmed via DOI resolution).
+
+## Next batch - Batch 8b (Data Science galaxy II, planets 36-39)
+
+Status: **not started** (intentionally stopped after Batch 8a for review).
+Planets: `wrangling` (Data Wrangling), `missing-values` (Missing Values), `outliers` (Outlier Detection),
+`feature-engineering` (Feature Engineering).
 
 Continuation point: read `docs/CONTENT_STATUS.md` for the current planet table, add guides under
-`src/content/algorithms/`, labs under `src/components/labs/`, register them in
-`src/content/registry.ts`, `src/pages/labs.ts` and `src/data/universe.ts`, add numeric tests, run
-`tsc`, `vitest` and the build, then commit on `feature/workbuddy-planet-content`.
+`src/content/algorithms/`, labs under `src/components/labs/`, numeric kernels under `src/ml/`
+(reuse `src/ml/datasci.ts` where relevant), register them in `src/content/registry.ts`,
+`src/pages/labs.ts` and `src/data/universe.ts` (lab keys), update the lab count in
+`src/data/universe.test.ts`, add audit/numeric tests, run `tsc`, `vitest` and the build, then commit
+on `feature/workbuddy-planet-content`.
 
-## Remaining after Batch 7
+## Remaining after Batch 8a
 
-- 75 planets without any guide (32-97).
-- 22 guides registered as `partial`; none has passed the full academic completion review
+- 71 planets without any guide (36-97).
+- 26 guides registered as `partial`; none has passed the full academic completion review
   (thresholds in `src/content/audit.ts`: 8 equations, 4 tables, 3 charts, 4 examples, 8 quiz items,
   6 exercises, 2500 words, a lab block).
 - Vercel preview for the pushed branch is produced by the Vercel GitHub integration; no preview URL

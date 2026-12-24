@@ -10,5 +10,9 @@ import LossLab from '../components/labs/LossLab'
 import GradientDescentLab from '../components/labs/GradientDescentLab'
 import BayesLab from '../components/labs/BayesLab'
 import RegularizationLab from '../components/labs/RegularizationLab'
+import AcquisitionLab from '../components/labs/AcquisitionLab'
+import ScrapingLab from '../components/labs/ScrapingLab'
+import RepresentationLab from '../components/labs/RepresentationLab'
+import ExplorationLab from '../components/labs/ExplorationLab'
 // Existing working labs, keyed by the `lab` field of a planet in data/universe.ts
-export const LABS: Record<string, ComponentType> = { 'knn': KnnLab, 'naive-bayes': NaiveBayesLab, 'linear-regression': LinRegLab, 'logistic-regression': LogRegLab, 'decision-tree': TreeLab, 'kmeans': KMeansLab, 'pca': PcaLab, 'random-forest': ForestLab, 'svm': SvmLab, 'eigen': EigenLab, 'distance': DistanceLab, 'loss-functions': LossLab, 'gradient-descent': GradientDescentLab, 'bayes': BayesLab, 'regularization': RegularizationLab }
+export const LABS: Record<string, ComponentType> = { 'knn': KnnLab, 'naive-bayes': NaiveBayesLab, 'linear-regression': LinRegLab, 'logistic-regression': LogRegLab, 'decision-tree': TreeLab, 'kmeans': KMeansLab, 'pca': PcaLab, 'random-forest': ForestLab, 'svm': SvmLab, 'eigen': EigenLab, 'distance': DistanceLab, 'loss-functions': LossLab, 'gradient-descent': GradientDescentLab, 'bayes': BayesLab, 'regularization': RegularizationLab, 'acquisition': AcquisitionLab, 'scraping': ScrapingLab, 'representation': RepresentationLab, 'exploration': ExplorationLab }

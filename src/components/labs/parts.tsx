@@ -96,6 +96,33 @@ export function Scatter({ series, xLabel, yLabel, width = 520, height = 320, lin
   </figure>
 }
 
+/** Lightweight SVG bar chart for funnels, histograms and schedules. Labels should be short. */
+export function Bars({ items, yLabel, width = 520, height = 220, aria, max }: { items: { label: string; value: number; color?: string }[]; yLabel: string; width?: number; height?: number; aria: string; max?: number }) {
+  const W = width, H = height, L = 46, R = 10, T = 16, B = 44
+  const hi = max ?? Math.max(1e-12, ...items.map(i => i.value))
+  const bw = (W - L - R) / Math.max(1, items.length)
+  const sy = (v: number) => H - B - (v / hi) * (H - T - B)
+  const ticks = Array.from({ length: 4 }, (_, i) => (i / 3) * hi)
+  const tf = (v: number) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2))
+  return <figure className="edu-fig" style={{ margin: '0.6rem 0' }}>
+    <div dir="ltr">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} className="w-full h-auto edu-chart">
+        {ticks.map((v, i) => <g key={i}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="var(--line)" /><text x={L - 6} y={sy(v) + 4} textAnchor="end" className="ct">{tf(v)}</text></g>)}
+        {items.map((it, i) => {
+          const x = L + i * bw + bw * 0.15, w = bw * 0.7
+          return <g key={i}>
+            <rect x={x} y={sy(it.value)} width={w} height={Math.max(0, H - B - sy(it.value))} fill={it.color ?? LAB_COL[i % LAB_COL.length]} opacity={0.88} rx={2} />
+            <text x={L + (i + 0.5) * bw} y={H - B + 14} textAnchor="middle" className="ct">{it.label}</text>
+            <text x={L + (i + 0.5) * bw} y={Math.max(T + 8, sy(it.value) - 4)} textAnchor="middle" className="ct">{Number.isInteger(it.value) ? it.value : it.value.toFixed(2)}</text>
+          </g>
+        })}
+        <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="var(--muted)" /><line x1={L} x2={L} y1={T} y2={H - B} stroke="var(--muted)" />
+        <text transform={`translate(12 ${(T + H - B) / 2}) rotate(-90)`} textAnchor="middle" className="cl">{yLabel}</text>
+      </svg>
+    </div>
+  </figure>
+}
+
 /** Deterministic table. Cells may contain inline $math$. */
 export function DataTable({ head, rows, caption }: { head: string[]; rows: React.ReactNode[][]; caption?: string }) {
   return <div className="edu-tablewrap" style={{ margin: '0.7rem 0' }}>

@@ -3,13 +3,14 @@
 Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Registered English guides: 22
+- Registered English guides: 26
 - Guides marked complete: 0
 - Batch 4 added k-Means, PCA and Manifold Learning (theory only, no lab).
 - Batch 5 added Linear Algebra, Probability Theory and Statistics (no labs). No guide is academically verified; 84 planets had no guide at that point.
 - Batch 6 added Differential Calculus, Optimization and Vectors and Matrices (no labs). No guide is academically verified; 81 planets have no guide.
-- Batch 7 added Eigenvalues and Eigenvectors, Distance and Similarity, Loss Functions, Gradient Descent, Bayes' Theorem and Regularization, each with an interactive lab and a shared numerical core (`src/ml/foundations.ts`, `src/ml/qtable.ts`) covered by `src/ml/batch7.test.ts`. No guide is academically verified; 75 planets have no guide.
-- Guides awaiting academic review: 22
+- Batch 7 added Eigenvalues and Eigenvectors, Distance and Similarity, Loss Functions, Gradient Descent, Bayes' Theorem and Regularization, each with an interactive lab and a shared numerical core (`src/ml/foundations.ts`, `src/ml/qtable.ts`) covered by `src/ml/batch7.test.ts`. No guide is academically verified; 75 planets had no guide at that point.
+- Batch 8a added Data Acquisition, Web Scraping, Data Representation and Data Exploration, each with an interactive lab and a shared numerical core (`src/ml/datasci.ts`) covered by `src/ml/batch8a.test.ts`. Audit counts: acquisition eq 8 / tables 6 / charts 4 / examples 8 / quiz 8 / exercises 6 / code 3 / words 5380; scraping 9 / 9 / 3 / 6 / 8 / 6 / 3 / 5263; representation 14 / 7 / 4 / 8 / 8 / 6 / 1 / 5446; exploration 11 / 6 / 7 / 8 / 8 / 6 / 1 / 5506. No guide is academically verified; 71 planets have no guide.
+- Guides awaiting academic review: 26
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
@@ -45,10 +46,10 @@ Generated from the current 97-planet catalogue and English-only content registry
 | 29 | Gradient Descent | `gradient-descent` | Partial | Structural checks pass | Yes | English guide with interactive lab (contour plot, GD/momentum/Newton, optimal-step tools); worked quadratic verified by `batch7.test.ts`; academic review pending |
 | 30 | Bayes' Theorem | `bayes` | Partial | Structural checks pass | Yes | English guide with interactive lab (prevalence/sensitivity/FPR, sequential stream, Working-Hotelling band computed from `foundations.ts`); numeric core tested by `batch7.test.ts`; academic review pending |
 | 31 | Regularization | `regularization` | Partial | Structural checks pass | Yes | English guide with interactive lab (ridge vs forward-stagewise cubic fit, coefficient paths); forward-stagewise and spectral helpers tested by `batch7.test.ts`; academic review pending |
-| 32 | Data Acquisition | `acquisition` | Pending | Not run: no guide | No |  |
-| 33 | Web Scraping | `scraping` | Pending | Not run: no guide | No |  |
-| 34 | Data Representation | `representation` | Pending | Not run: no guide | No |  |
-| 35 | Data Exploration | `exploration` | Pending | Not run: no guide | No |  |
+| 32 | Data Acquisition | `acquisition` | Partial | Structural checks pass | Yes | English guide with interactive lab (CSV parser/cleaner, missingness and funnel bars, storage and download model); synthetic seeded sensor export `SENSOR_CSV`; numeric core in `src/ml/datasci.ts` tested by `src/ml/batch8a.test.ts`; academic review pending |
+| 33 | Web Scraping | `scraping` | Partial | Structural checks pass | Yes | English guide with interactive lab (robots.txt rule evaluation, HTML extractor, crawl-time curve, backoff bars); synthetic catalogue `CATALOGUE_HTML`; numeric core tested by `src/ml/batch8a.test.ts`; academic review pending |
+| 34 | Data Representation | `representation` | Partial | Structural checks pass | Yes | English guide with interactive lab (one-hot/dummy/ordinal matrix, standardisation, CSR sparse view, tensor strides/memory, broadcasting); numeric core tested by `src/ml/batch8a.test.ts`; academic review pending |
+| 35 | Data Exploration | `exploration` | Partial | Structural checks pass | Yes | English guide with interactive lab (Anscombe quartet, Pearson/Spearman/Kendall, histogram and KDE, outlier presets); Anscombe values from the 1973 paper, synthetic log-normal seeded sample; numeric core tested by `src/ml/batch8a.test.ts`; academic review pending |
 | 36 | Data Wrangling | `wrangling` | Pending | Not run: no guide | No |  |
 | 37 | Missing Values | `missing-values` | Pending | Not run: no guide | No |  |
 | 38 | Outlier Detection | `outliers` | Pending | Not run: no guide | No |  |
