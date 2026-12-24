@@ -54,7 +54,8 @@ Verification evidence:
 
 ## Batch 8a - Data Science galaxy I (planets 32-35)
 
-Status: **committed and pushed** (commit SHA recorded in the checkpoint commit that follows).
+Status: **committed and pushed**.
+Commit: `e19accb` - "Add NOESITARA Batch 8a: data acquisition, scraping, representation and exploration with labs".
 Scope: `acquisition`, `scraping`, `representation`, `exploration` - topic-specific guides with
 interactive labs. All four remain `partial`: structural audit passes, academic review pending.
 
