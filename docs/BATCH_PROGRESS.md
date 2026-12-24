@@ -109,7 +109,7 @@ Verification evidence:
 ## Batch 8b - Data Science galaxy II (planets 36-39)
 
 Status: **committed and pushed**.
-Commit: `__SHA__` - "Add NOESITARA Batch 8b: data wrangling, missing values, outlier detection and feature engineering with labs".
+Commit: `717e797` - "Add NOESITARA Batch 8b: data wrangling, missing values, outlier detection and feature engineering with labs".
 Scope: `wrangling`, `missing-values`, `outliers`, `feature-engineering` - topic-specific guides with
 interactive labs. All four remain `partial`: structural audit passes, academic review pending.
 
