@@ -20,6 +20,12 @@ export const GUIDES: Record<string, Versions> = {
   'calculus': { en: () => import('./algorithms/calculus.en') },
   'optimization': { en: () => import('./algorithms/optimization.en') },
   'vectors-matrices': { en: () => import('./algorithms/vectors-matrices.en') },
+  'eigen': { en: () => import('./algorithms/eigen.en') },
+  'distance': { en: () => import('./algorithms/distance.en') },
+  'loss-functions': { en: () => import('./algorithms/loss-functions.en') },
+  'gradient-descent': { en: () => import('./algorithms/gradient-descent.en') },
+  'bayes': { en: () => import('./algorithms/bayes.en') },
+  'regularization': { en: () => import('./algorithms/regularization.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -43,4 +49,10 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'calculus': 'partial',
   'optimization': 'partial',
   'vectors-matrices': 'partial',
+  'eigen': 'partial',
+  'distance': 'partial',
+  'loss-functions': 'partial',
+  'gradient-descent': 'partial',
+  'bayes': 'partial',
+  'regularization': 'partial',
 }

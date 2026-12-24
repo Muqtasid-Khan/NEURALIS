@@ -3,12 +3,13 @@
 Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Registered English guides: 16
+- Registered English guides: 22
 - Guides marked complete: 0
 - Batch 4 added k-Means, PCA and Manifold Learning (theory only, no lab).
 - Batch 5 added Linear Algebra, Probability Theory and Statistics (no labs). No guide is academically verified; 84 planets had no guide at that point.
 - Batch 6 added Differential Calculus, Optimization and Vectors and Matrices (no labs). No guide is academically verified; 81 planets have no guide.
-- Guides awaiting academic review: 16
+- Batch 7 added Eigenvalues and Eigenvectors, Distance and Similarity, Loss Functions, Gradient Descent, Bayes' Theorem and Regularization, each with an interactive lab and a shared numerical core (`src/ml/foundations.ts`, `src/ml/qtable.ts`) covered by `src/ml/batch7.test.ts`. No guide is academically verified; 75 planets have no guide.
+- Guides awaiting academic review: 22
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
@@ -38,12 +39,12 @@ Generated from the current 97-planet catalogue and English-only content registry
 | 23 | Differential Calculus | `calculus` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
 | 24 | Optimization | `optimization` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
 | 25 | Vectors and Matrices | `vectors-matrices` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
-| 26 | Eigenvalues and Eigenvectors | `eigen` | Pending | Not run: no guide | No |  |
-| 27 | Distance and Similarity | `distance` | Pending | Not run: no guide | No |  |
-| 28 | Loss Functions | `loss-functions` | Pending | Not run: no guide | No |  |
-| 29 | Gradient Descent | `gradient-descent` | Pending | Not run: no guide | No |  |
-| 30 | Bayes' Theorem | `bayes` | Pending | Not run: no guide | No |  |
-| 31 | Regularization | `regularization` | Pending | Not run: no guide | No |  |
+| 26 | Eigenvalues and Eigenvectors | `eigen` | Partial | Structural checks pass | Yes | English guide with interactive lab (2D ellipse/unit-circle visual, power-iteration trace); numeric core in `foundations.ts` tested by `batch7.test.ts`; academic review pending |
+| 27 | Distance and Similarity | `distance` | Partial | Structural checks pass | Yes | English guide with interactive lab (draggable points, unit balls, p-sweep, standardisation table); numeric core tested by `batch7.test.ts`; academic review pending |
+| 28 | Loss Functions | `loss-functions` | Partial | Structural checks pass | Yes | English guide with interactive lab (loss curves, residuals, gradient-descent trace); numeric core tested by `batch7.test.ts`; academic review pending |
+| 29 | Gradient Descent | `gradient-descent` | Partial | Structural checks pass | Yes | English guide with interactive lab (contour plot, GD/momentum/Newton, optimal-step tools); worked quadratic verified by `batch7.test.ts`; academic review pending |
+| 30 | Bayes' Theorem | `bayes` | Partial | Structural checks pass | Yes | English guide with interactive lab (prevalence/sensitivity/FPR, sequential stream, Working-Hotelling band computed from `foundations.ts`); numeric core tested by `batch7.test.ts`; academic review pending |
+| 31 | Regularization | `regularization` | Partial | Structural checks pass | Yes | English guide with interactive lab (ridge vs forward-stagewise cubic fit, coefficient paths); forward-stagewise and spectral helpers tested by `batch7.test.ts`; academic review pending |
 | 32 | Data Acquisition | `acquisition` | Pending | Not run: no guide | No |  |
 | 33 | Web Scraping | `scraping` | Pending | Not run: no guide | No |  |
 | 34 | Data Representation | `representation` | Pending | Not run: no guide | No |  |

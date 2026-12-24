@@ -34,7 +34,7 @@ export default function PlanetPage() {
       sources={KNOWLEDGE_SOURCES}
       studyAvailable={hasStudy}
       Lab={Lab}
-      Study={hasStudy ? <Suspense fallback={<p className="px-6 py-12" style={{ color: 'var(--muted)' }}>Loading study guide…</p>}><Study planetId={planet.id} title={planet.title} color={galaxy.color} /></Suspense> : undefined}
+      Study={hasStudy ? <Suspense fallback={<p className="px-6 py-12" style={{ color: 'var(--muted)' }}>Loading study guide…</p>}><Study planetId={planet.id} title={planet.title} color={galaxy.color} Lab={Lab} /></Suspense> : undefined}
     />
   </div>
 }
