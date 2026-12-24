@@ -30,6 +30,10 @@ export const GUIDES: Record<string, Versions> = {
   'scraping': { en: () => import('./algorithms/scraping.en') },
   'representation': { en: () => import('./algorithms/representation.en') },
   'exploration': { en: () => import('./algorithms/exploration.en') },
+  'wrangling': { en: () => import('./algorithms/wrangling.en') },
+  'missing-values': { en: () => import('./algorithms/missing-values.en') },
+  'outliers': { en: () => import('./algorithms/outliers.en') },
+  'feature-engineering': { en: () => import('./algorithms/feature-engineering.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -63,4 +67,8 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'scraping': 'partial',
   'representation': 'partial',
   'exploration': 'partial',
+  'wrangling': 'partial',
+  'missing-values': 'partial',
+  'outliers': 'partial',
+  'feature-engineering': 'partial',
 }

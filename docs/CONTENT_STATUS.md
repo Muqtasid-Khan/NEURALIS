@@ -3,14 +3,15 @@
 Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Registered English guides: 26
+- Registered English guides: 30
 - Guides marked complete: 0
 - Batch 4 added k-Means, PCA and Manifold Learning (theory only, no lab).
 - Batch 5 added Linear Algebra, Probability Theory and Statistics (no labs). No guide is academically verified; 84 planets had no guide at that point.
 - Batch 6 added Differential Calculus, Optimization and Vectors and Matrices (no labs). No guide is academically verified; 81 planets have no guide.
 - Batch 7 added Eigenvalues and Eigenvectors, Distance and Similarity, Loss Functions, Gradient Descent, Bayes' Theorem and Regularization, each with an interactive lab and a shared numerical core (`src/ml/foundations.ts`, `src/ml/qtable.ts`) covered by `src/ml/batch7.test.ts`. No guide is academically verified; 75 planets had no guide at that point.
 - Batch 8a added Data Acquisition, Web Scraping, Data Representation and Data Exploration, each with an interactive lab and a shared numerical core (`src/ml/datasci.ts`) covered by `src/ml/batch8a.test.ts`. Audit counts: acquisition eq 8 / tables 6 / charts 4 / examples 8 / quiz 8 / exercises 6 / code 3 / words 5380; scraping 9 / 9 / 3 / 6 / 8 / 6 / 3 / 5263; representation 14 / 7 / 4 / 8 / 8 / 6 / 1 / 5446; exploration 11 / 6 / 7 / 8 / 8 / 6 / 1 / 5506. No guide is academically verified; 71 planets have no guide.
-- Guides awaiting academic review: 26
+- Batch 8b added Data Wrangling, Missing Values, Outlier Detection and Feature Engineering, each with an interactive lab and a shared numerical core (`src/ml/dataprep.ts`) covered by `src/ml/batch8b.test.ts` (27 tests). Audit counts: wrangling eq 9 / tables 8 / charts 3 / examples 4 / quiz 10 / exercises 6 / code 2 / words 5812; missing-values 15 / 9 / 5 / 7 / 10 / 6 / 1 / 6460; outliers 14 / 8 / 5 / 8 / 10 / 6 / 1 / 7274; feature-engineering 14 / 12 / 5 / 8 / 10 / 6 / 1 / 7184. No guide is academically verified; 67 planets have no guide.
+- Guides awaiting academic review: 30
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
@@ -50,10 +51,10 @@ Generated from the current 97-planet catalogue and English-only content registry
 | 33 | Web Scraping | `scraping` | Partial | Structural checks pass | Yes | English guide with interactive lab (robots.txt rule evaluation, HTML extractor, crawl-time curve, backoff bars); synthetic catalogue `CATALOGUE_HTML`; numeric core tested by `src/ml/batch8a.test.ts`; academic review pending |
 | 34 | Data Representation | `representation` | Partial | Structural checks pass | Yes | English guide with interactive lab (one-hot/dummy/ordinal matrix, standardisation, CSR sparse view, tensor strides/memory, broadcasting); numeric core tested by `src/ml/batch8a.test.ts`; academic review pending |
 | 35 | Data Exploration | `exploration` | Partial | Structural checks pass | Yes | English guide with interactive lab (Anscombe quartet, Pearson/Spearman/Kendall, histogram and KDE, outlier presets); Anscombe values from the 1973 paper, synthetic log-normal seeded sample; numeric core tested by `src/ml/batch8a.test.ts`; academic review pending |
-| 36 | Data Wrangling | `wrangling` | Pending | Not run: no guide | No |  |
-| 37 | Missing Values | `missing-values` | Pending | Not run: no guide | No |  |
-| 38 | Outlier Detection | `outliers` | Pending | Not run: no guide | No |  |
-| 39 | Feature Engineering | `feature-engineering` | Pending | Not run: no guide | No |  |
+| 36 | Data Wrangling | `wrangling` | Partial | Structural checks pass | Yes | English guide with interactive lab (wide/long reshape, cast aggregation, six join types on `ORDERS` x `CUSTOMERS`, group-by with derived revenue); synthetic tables `STORE_WIDE`, `ORDERS`, `CUSTOMERS`; numeric core in `src/ml/dataprep.ts` tested by `src/ml/batch8b.test.ts`; academic review pending |
+| 37 | Missing Values | `missing-values` | Partial | Structural checks pass | Yes | English guide with interactive lab (MCAR/MAR/MNAR mechanisms, complete-case, mean/median/regression/kNN/EM imputation, bias and RMSE bars, completed scatter); synthetic survey from `syntheticSurvey` (seed 7); numeric core tested by `src/ml/batch8b.test.ts`; academic review pending |
+| 38 | Outlier Detection | `outliers` | Partial | Structural checks pass | Yes | English guide with interactive lab (z-score, modified z, Tukey fences, Grubbs, Mahalanobis with chi-square quantile, LOF, isolation forest, leverage and Cook distance; masking and leverage presets); seeded normal clouds and a ten-value univariate example; numeric core tested by `src/ml/batch8b.test.ts`; academic review pending |
+| 39 | Feature Engineering | `feature-engineering` | Partial | Structural checks pass | Yes | English guide with interactive lab (Box-Cox/Yeo-Johnson with profile likelihood, polynomial degree with 5-fold CV, target encoding with smoothing and leave-one-out, hashing, mutual information/chi-square, equal-width vs quantile binning); synthetic house table `syntheticHouses(120, 5)` and seeded log-normal sample; numeric core tested by `src/ml/batch8b.test.ts`; academic review pending |
 | 40 | Feature Scaling | `scaling` | Pending | Not run: no guide | No |  |
 | 41 | Encoding | `encoding` | Pending | Not run: no guide | No |  |
 | 42 | Dataset Repository | `dataset-repository` | Pending | Not run: no guide | No |  |

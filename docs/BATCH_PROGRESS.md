@@ -106,23 +106,90 @@ Verification evidence:
 - Reference check: 14 DOIs resolve through the DOI handle API; 20 other URLs reachable (publisher
   sites behind bot protection were confirmed via DOI resolution).
 
-## Next batch - Batch 8b (Data Science galaxy II, planets 36-39)
+## Batch 8b - Data Science galaxy II (planets 36-39)
 
-Status: **not started** (intentionally stopped after Batch 8a for review).
-Planets: `wrangling` (Data Wrangling), `missing-values` (Missing Values), `outliers` (Outlier Detection),
-`feature-engineering` (Feature Engineering).
+Status: **committed and pushed**.
+Commit: `__SHA__` - "Add NOESITARA Batch 8b: data wrangling, missing values, outlier detection and feature engineering with labs".
+Scope: `wrangling`, `missing-values`, `outliers`, `feature-engineering` - topic-specific guides with
+interactive labs. All four remain `partial`: structural audit passes, academic review pending.
+
+| # | Planet | Guide | Lab | Visuals |
+|---|---|---|---|---|
+| 36 | Data Wrangling | `src/content/algorithms/wrangling.en.ts` | `WranglingLab.tsx` | wide/long reshape tables, cast aggregation picker, store/quarter bar charts, six join types on ORDERS x CUSTOMERS with retained-revenue bars, group-by with derived revenue column |
+| 37 | Missing Values | `src/content/algorithms/missing-values.en.ts` | `MissingValuesLab.tsx` | MCAR/MAR/MNAR survey presets, absolute-bias and RMSE bars across six strategies, observed vs imputed vs true scatterplot, imputed-row table, EM log-likelihood curve in the guide |
+| 38 | Outlier Detection | `src/content/algorithms/outliers.en.ts` | `OutliersLab.tsx` | clean / contaminated / masking / revealed / leverage 2D presets, Mahalanobis, LOF and isolation-forest flags with threshold controls, flagged-count bars, top-score table, ten-value univariate z / modified z / Tukey / Grubbs table |
+| 39 | Feature Engineering | `src/content/algorithms/feature-engineering.en.ts` | `FeatureEngineeringLab.tsx` | before/after histogram bars for Box-Cox, Yeo-Johnson, log and square root with profile-likelihood lambda, polynomial degree fit on log price with 5-fold CV, feature-set progression, target-encoding smoothing and leave-one-out, equal-width vs quantile binning |
+
+Shared code added:
+
+- `src/ml/dataprep.ts` - pure-TS numeric core for the batch: `Frame` tables with `melt`/`cast`/`join`
+  (inner, left, right, full, anti, semi)/`groupBy`/`cleanText`/`uniqueValues`; missing-data kernels
+  (`missingPatterns`, `columnMissing`, `completeCases`, `imputeColumn`, `pairwiseCovariance`,
+  `linRegImpute`, `knnImpute`, multivariate-normal `emGaussian`, `rubinCombine`, `mae`/`rmse`,
+  `syntheticSurvey`); outlier kernels (`zScores`, `modifiedZ`, `tukeyFlags`, `grubbs`, Student-t and
+  chi-square CDF/quantiles, `gammaincP`, `mahalanobis`, `mahalanobisAt`, `lof`, `isolationScores`,
+  `covMatrix`, `olsMulti`, `hatValues`, `cooksDistance`); feature-engineering kernels (`boxCox`,
+  `yeoJohnson`, `boxCoxLambda`, `yeoJohnsonLambda` with profile log-likelihood, `equalWidthBins`,
+  `quantileBins`, `polyFeatures`, `interactionFeatures`, `cyclicalEncode`, `minMaxScale`, `robustScale`,
+  `targetEncode` with smoothing and leave-one-out, `hashBucket`, `mutualInformation`, `chiSquareStat`,
+  `varianceThreshold`, `correlationWithTarget`, `r2Score`, `cvR2`, `syntheticHouses`).
+- `src/content/registry.ts`, `src/pages/labs.ts`, `src/data/universe.ts` - registered 4 guides and 4 labs
+  (now 30 guides, 23 labs); `src/data/universe.test.ts` lab count updated to 23.
+- `src/content/batch8b.test.ts` - audit and galaxy-coverage checks for planets 36-39.
+
+Datasets (all reproducible, no network):
+
+- `STORE_WIDE` (three stores x four quarters, total 1265), `ORDERS` (five order lines, total revenue
+  79.50, order 5 belongs to absent customer c9) and `CUSTOMERS` (four customers, c4 has no orders).
+- `syntheticSurvey(mechanism, seed 7, n 200, rate 0.25)` - three surveys with identical true incomes and
+  50 incomes deleted by MCAR, MAR (depends on age) or MNAR (depends on income) rules.
+- Seeded standard-normal clouds `seededNormal(60, 11)` and `seededNormal(60, 12)` plus fixed shifted
+  points; the ten-point tight cloud `BX` and the ten-value univariate vector V used in the guide.
+- `syntheticHouses(120, 5)` - area, rooms, age, distance, neighbourhood A-E and a log-normal price
+  (skewness 1.3656 on the raw scale, -0.0002 after log); `seededLogNormal(400, 42)` for the Box-Cox
+  profile likelihood.
+
+Verification evidence:
+
+- `npx tsc --noEmit` - clean.
+- `npx vitest run` - 28 files, 280 tests passed (includes `src/ml/batch8b.test.ts` with 27 numeric tests
+  of the kernels and `src/content/batch8b.test.ts` with audit and galaxy-coverage checks).
+- `vite build --outDir ../batch8b-build-check --emptyOutDir false` - succeeds (7.53 s); new guide chunks
+  `wrangling.en` 43.34 kB, `missing-values.en` 54.58 kB, `outliers.en` 57.29 kB,
+  `feature-engineering.en` 59.17 kB. Output written outside the repo because the sandbox blocks
+  emptying `dist/`.
+- Audit (`src/content/audit.ts`) - `problems: []` for all four guides; metrics:
+  wrangling eq 9 / tables 8 / charts 3 / examples 4 / quiz 10 / exercises 6 / code 2 / words 5812;
+  missing-values 15 / 9 / 5 / 7 / 10 / 6 / 1 / 6460;
+  outliers 14 / 8 / 5 / 8 / 10 / 6 / 1 / 7274;
+  feature-engineering 14 / 12 / 5 / 8 / 10 / 6 / 1 / 7184.
+- KaTeX parse check of every display and inline formula in the four guides - clean; the four labs were
+  server-rendered to static markup with no KaTeX errors, no NaN or undefined values.
+- Reference check: 19 DOIs resolve through the DOI handle API; 13 non-DOI URLs (pandas, dplyr, R4DS,
+  PostgreSQL, amices, scikit-learn, JMLR, otexts) return HTTP 200.
+- Numbers in the guides come from the kernels in `src/ml/dataprep.ts` (worked tables printed from the
+  same functions the labs call): e.g. store total 1265, join revenue 73.50 inner / 79.50 left and full,
+  survey true mean 49.253 with MAR regression RMSE 3.961, Grubbs G 2.839 vs critical 2.290, Mahalanobis
+  threshold 2.716 at the 97.5% quantile, house price Box-Cox lambda 0.0002, 5-fold CV R² 0.8829 (area)
+  to 0.9787 (core + target encoding).
+
+## Next batch - Batch 8c (Data Science galaxy III, planets 40-43)
+
+Status: **not started** (intentionally stopped after Batch 8b for review).
+Planets: `scaling` (Feature Scaling), `encoding` (Encoding), `dataset-repository` (Dataset Repository),
+`preprocessing` (Data Preprocessing).
 
 Continuation point: read `docs/CONTENT_STATUS.md` for the current planet table, add guides under
 `src/content/algorithms/`, labs under `src/components/labs/`, numeric kernels under `src/ml/`
-(reuse `src/ml/datasci.ts` where relevant), register them in `src/content/registry.ts`,
-`src/pages/labs.ts` and `src/data/universe.ts` (lab keys), update the lab count in
-`src/data/universe.test.ts`, add audit/numeric tests, run `tsc`, `vitest` and the build, then commit
-on `feature/workbuddy-planet-content`.
+(reuse `src/ml/datasci.ts` and `src/ml/dataprep.ts` where relevant), register them in
+`src/content/registry.ts`, `src/pages/labs.ts` and `src/data/universe.ts` (lab keys), update the lab
+count in `src/data/universe.test.ts` (currently 23), add audit/numeric tests, run `tsc`, `vitest` and
+the build, then commit on `feature/workbuddy-planet-content`.
 
-## Remaining after Batch 8a
+## Remaining after Batch 8b
 
-- 71 planets without any guide (36-97).
-- 26 guides registered as `partial`; none has passed the full academic completion review
+- 67 planets without any guide (40-97).
+- 30 guides registered as `partial`; none has passed the full academic completion review
   (thresholds in `src/content/audit.ts`: 8 equations, 4 tables, 3 charts, 4 examples, 8 quiz items,
   6 exercises, 2500 words, a lab block).
 - Vercel preview for the pushed branch is produced by the Vercel GitHub integration; no preview URL
