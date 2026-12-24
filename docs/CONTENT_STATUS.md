@@ -3,10 +3,12 @@
 Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Registered English guides: 10
+- Registered English guides: 16
 - Guides marked complete: 0
-- Batch 4 added k-Means, PCA and Manifold Learning (theory only, no lab). No guide is academically verified; 87 planets have no guide.
-- Guides awaiting academic review: 10
+- Batch 4 added k-Means, PCA and Manifold Learning (theory only, no lab).
+- Batch 5 added Linear Algebra, Probability Theory and Statistics (no labs). No guide is academically verified; 84 planets had no guide at that point.
+- Batch 6 added Differential Calculus, Optimization and Vectors and Matrices (no labs). No guide is academically verified; 81 planets have no guide.
+- Guides awaiting academic review: 16
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
@@ -30,12 +32,12 @@ Generated from the current 97-planet catalogue and English-only content registry
 | 17 | Customer Churn Demonstrator | `churn` | Pending | Not run: no guide | No |  |
 | 18 | Dimensionality Reduction Studio | `dimred-studio` | Pending | Not run: no guide | No |  |
 | 19 | Face Detection Demonstrator | `face-demo` | Pending | Not run: no guide | No |  |
-| 20 | Linear Algebra | `linear-algebra` | Pending | Not run: no guide | No |  |
-| 21 | Probability Theory | `probability` | Pending | Not run: no guide | No |  |
-| 22 | Statistics | `statistics` | Pending | Not run: no guide | No |  |
-| 23 | Differential Calculus | `calculus` | Pending | Not run: no guide | No |  |
-| 24 | Optimization | `optimization` | Pending | Not run: no guide | No |  |
-| 25 | Vectors and Matrices | `vectors-matrices` | Pending | Not run: no guide | No |  |
+| 20 | Linear Algebra | `linear-algebra` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
+| 21 | Probability Theory | `probability` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
+| 22 | Statistics | `statistics` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
+| 23 | Differential Calculus | `calculus` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
+| 24 | Optimization | `optimization` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
+| 25 | Vectors and Matrices | `vectors-matrices` | Partial | Structural checks pass | Yes | English guide registered (no lab); academic review pending |
 | 26 | Eigenvalues and Eigenvectors | `eigen` | Pending | Not run: no guide | No |  |
 | 27 | Distance and Similarity | `distance` | Pending | Not run: no guide | No |  |
 | 28 | Loss Functions | `loss-functions` | Pending | Not run: no guide | No |  |

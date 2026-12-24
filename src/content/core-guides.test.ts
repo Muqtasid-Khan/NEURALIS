@@ -20,8 +20,8 @@ describe('linear regression production code', () => {
   it('matches one gradient step and its loss', () => { const g = gdFit(x, y, 0.05, 1); expect(g.a).toBeCloseTo(1.425, 12); expect(g.b).toBeCloseTo(0.475, 12); expect(g.loss).toEqual([27.25, mse(x, y, g.a, g.b)]); expect(g.loss[1]).toBeCloseTo(0.9646875, 10) })
   it('handles degenerate input', () => { expect(() => olsFit([1, 1], [1, 2])).toThrow(RangeError); expect(() => olsFit([1], [1, 2])).toThrow(RangeError); expect(() => gdFit([], [], 0.1, 1)).toThrow(RangeError); expect(r2([1, 2], [3, 3], 0, 3)).toBeNaN() })
 })
-it('renders all display and inline maths in the ten registered guides', async () => {
-  const ids = Object.keys(GUIDES); expect(ids).toHaveLength(10)
+it('renders all display and inline maths in the sixteen registered guides', async () => {
+  const ids = Object.keys(GUIDES); expect(ids).toHaveLength(16)
   const check = (tex: string) => expect(() => katex.renderToString(tex, { throwOnError: true, strict: false })).not.toThrow()
   const walk = (v: unknown, key = ''): void => { if (typeof v === 'string') { if (key === 'tex' || key === 'formula') check(v); else if (key !== 'code') for (const m of v.matchAll(/\$([^$]+)\$/g)) check(m[1]) } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, k)) }
   for (const id of ids) { const g = (await GUIDES[id].en()).default; expect(g.id).toBe(id); walk(g) }

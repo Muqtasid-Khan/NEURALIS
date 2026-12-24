@@ -14,6 +14,12 @@ export const GUIDES: Record<string, Versions> = {
   'k-means': { en: () => import('./algorithms/k-means.en') },
   'pca': { en: () => import('./algorithms/pca.en') },
   'manifold-learning': { en: () => import('./algorithms/manifold-learning.en') },
+  'linear-algebra': { en: () => import('./algorithms/linear-algebra.en') },
+  'probability': { en: () => import('./algorithms/probability.en') },
+  'statistics': { en: () => import('./algorithms/statistics.en') },
+  'calculus': { en: () => import('./algorithms/calculus.en') },
+  'optimization': { en: () => import('./algorithms/optimization.en') },
+  'vectors-matrices': { en: () => import('./algorithms/vectors-matrices.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -31,4 +37,10 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'k-means': 'partial',
   'pca': 'partial',
   'manifold-learning': 'partial',
+  'linear-algebra': 'partial',
+  'probability': 'partial',
+  'statistics': 'partial',
+  'calculus': 'partial',
+  'optimization': 'partial',
+  'vectors-matrices': 'partial',
 }
