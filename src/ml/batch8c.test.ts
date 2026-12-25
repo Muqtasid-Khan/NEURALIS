@@ -15,7 +15,7 @@ const plan = ENCODING_TABLE.rows.map(r => r[0] as string)
 const edu = ENCODING_TABLE.rows.map(r => r[1] as string)
 
 const STRICT = { task: 'classification' as const, minRows: 5000, maxMissingPct: 10, licenses: ['cc0', 'mit'] as ('cc0' | 'mit')[], allowPersonalData: false, maxMajorityShare: 0.75 }
-const LENIENT = { task: 'any' as const, minRows: 500, maxMissingPct: 25, licenses: ['cc0', 'mit', 'cc-by', 'odbl', 'research-only'] as ('cc0' | 'mit' | 'cc-by' | 'odbl' | 'research-only')[], allowPersonalData: true, maxMajorityShare: 0.75 }
+const LENIENT = { task: 'any' as const, minRows: 500, maxMissingPct: 25, licenses: ['cc0', 'mit', 'cc-by', 'odbl', 'cc-by-nc', 'research-only'] as ('cc0' | 'mit' | 'cc-by' | 'odbl' | 'cc-by-nc' | 'research-only')[], allowPersonalData: true, maxMajorityShare: 0.75 }
 
 describe('scaling kernels', () => {
   it('fits and applies all four column scalers to the customer table', () => {

@@ -64,7 +64,7 @@ export default function LossLab() {
 
   const binaryCurve = useMemo(() => link === 'sigmoid', [link])
   const risk = (ww: number, bb: number) => {
-    if (link === 'sigmoid') return logLoss(data.xs.map(x => [x]), data.ys.map(v => (v > 0 ? 1 : 0)), [bb, ww], 0)
+    if (link === 'sigmoid') return logLoss(data.xs.map(x => [1, x]), data.ys.map(v => (v > 0 ? 1 : 0)), [bb, ww], 0)
     return data.xs.reduce((s, x, i) => s + (ww * x + bb - data.ys[i]) ** 2, 0) / data.xs.length
   }
 
@@ -102,7 +102,7 @@ export default function LossLab() {
           [which === 'binary' ? 'loss at (z, y), ŷ = σ(z)' : 'loss at (ŷ, y)', num(one, 4)],
           ['empirical risk at (w, b)', num(risk(w, b), 4)],
           ['empirical risk after traced GD', `${num(risk(traced.ww, traced.bb), 4)} at (w,b)=(${num(traced.ww, 3)}, ${num(traced.bb, 3)})`],
-          [link === 'sigmoid' ? 'log loss (labels sign(y))' : 'MSE via mseLoss helper', link === 'sigmoid' ? num(logLoss(data.xs.map(x => [x]), data.ys.map(v => (v > 0 ? 1 : 0)), [b, w]), 4) : num(mseLoss(data.xs.map(x => [x]), data.ys, [b, w]), 4)],
+          [link === 'sigmoid' ? 'log loss (labels sign(y))' : 'MSE via mseLoss helper', link === 'sigmoid' ? num(logLoss(data.xs.map(x => [1, x]), data.ys.map(v => (v > 0 ? 1 : 0)), [b, w]), 4) : num(mseLoss(data.xs.map(x => [1, x]), data.ys, [b, w]), 4)],
           ['largest residual', num(Math.max(...resPts.map(p => Math.abs(p.y))), 4)],
           ['residual sum (zero ⇒ no systematic bias)', num(resPts.reduce((s, p) => s + p.y, 0), 4)],
         ]} />

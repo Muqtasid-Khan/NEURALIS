@@ -88,7 +88,7 @@ export default function DistanceLab() {
 
   // Effect of p on distances from one fixed pair.
   const family = useMemo(() => {
-    const ps = Array.from({ length: 41 }, (_, i) => 0.5 + i * 0.1)
+    const ps = Array.from({ length: 36 }, (_, i) => 1 + i / 10)
     const u: [number, number] = [2, 1], v: [number, number] = [-0.5, 0.8], w: [number, number] = [0, 0]
     return {
       series: [
@@ -119,10 +119,10 @@ export default function DistanceLab() {
     title="Distance and similarity laboratory"
     lead="Drag the two points A and B on the plane. The dashed yellow curve is the unit circle of the selected norm, the blue polyline locates A and B, and the dash-dot curve is the set of points equidistant from A and B."
     math={<Tex tex={String.raw`d_p(u,v)=\Big(\sum_j|u_j-v_j|^p\Big)^{1/p},\qquad \cos(u,v)=\frac{u^{\top}v}{\lVert u\rVert_2\lVert v\rVert_2}`} display />}
-    note="Distances are computed with the same metric functions the neighbourhood models use: Minkowski with p = 1 (Manhattan), p = 2 (Euclidean), p = ∞ (Chebyshev) or any p between 0.5 and 5."
+    note="Distances are computed with the same metric functions the neighbourhood models use: Minkowski with p = 1 (Manhattan), p = 2 (Euclidean), p = ∞ (Chebyshev) or any p between 1 and 5. (For p < 1 the triangle inequality fails, so d_p is not a metric.)"
     controls={<>
       <Picker label="Metric" value={which} onChange={setWhich} options={[{ id: 'l2', name: 'Euclidean (p = 2)' }, { id: 'l1', name: 'Manhattan (p = 1)' }, { id: 'linf', name: 'Chebyshev (p = ∞)' }, { id: 'lp', name: 'Minkowski (arbitrary p)' }]} />
-      {which === 'lp' && <Range label="Order p" v={p} set={setP} min={0.5} max={5} step={0.5} />}
+      {which === 'lp' && <Range label="Order p" v={p} set={setP} min={1} max={5} step={0.5} />}
       <Range label="A.x" v={a[0]} set={x => setA([x, a[1]])} min={-3} max={3} step={0.05} />
       <Range label="A.y" v={a[1]} set={y => setA([a[0], y])} min={-3} max={3} step={0.05} />
       <Range label="B.x" v={b[0]} set={x => setB([x, b[1]])} min={-3} max={3} step={0.05} />
@@ -154,7 +154,7 @@ export default function DistanceLab() {
     <div className="edu-lab-grid2 mt-4">
       <div>
         <Scatter aria="Minkowski distance as a function of the order p" series={family.series} xLabel="order p" yLabel="distance" width={440} height={230} />
-        <p className="edu-caption" style={{ textAlign: 'left' }}>d_p(A, B) falls from 4.11 at p = 0.5 through 2.7 at p = 1 toward the Chebyshev value 2.5; d_p(A, C) with C = (0, 0) falls from 5.83 to 2.0 and crosses it near p ≈ 1.36. The nearest candidate to A therefore swaps from B to C as p grows: rankings depend on the choice of norm.</p>
+        <p className="edu-caption" style={{ textAlign: 'left' }}>d_p(A, B) falls from 2.7 at p = 1 toward the Chebyshev value 2.5; d_p(A, C) with C = (0, 0) falls from 3.0 toward 2.0 and crosses it near p ≈ 1.36. The nearest candidate to A therefore swaps from B to C as p grows: rankings depend on the choice of norm.</p>
       </div>
       <div>
         <div className="edu-tablewrap">

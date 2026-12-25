@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react'
 import { Bars, DataTable, LabShell, Picker, Range, Scatter, StatGrid, num, type ScatterSeries } from './parts'
 import {
   trainTestSplit, stratifiedSplit, injectMissing, fitPreprocessor, applyPreprocessor, pipelineCvR2, selectionLeakage, targetEncodeLeakage,
-  scalingLeakage, imputationLeakage, syntheticNoiseRegression, syntheticHighCardinality,
+  scalingLeakage, imputationLeakage, syntheticNoiseRegression, syntheticHighCardinality, fitMixed, applyMixed, type MixedRow, type MixedSpec,
+  mixedHouseRows,
 } from '../../ml/prep'
 import { syntheticHouses, olsMulti } from '../../ml/dataprep'
 
@@ -41,6 +42,9 @@ export default function PreprocessingLab() {
   const [kFeat, setKFeat] = useState(12)
   const [smoothing, setSmoothing] = useState(5)
   const [inspect, setInspect] = useState(0)
+  const [catImpute, setCatImpute] = useState<MixedSpec['catImpute']>('mode')
+  const [unknown, setUnknown] = useState<MixedSpec['unknown']>('zero')
+  const [testCat, setTestCat] = useState('harbour')
 
   // The reproducible house table with 8% of cells set to null by seed 3.
   const H = useMemo(() => syntheticHouses(120, 5), [])
@@ -57,14 +61,26 @@ export default function PreprocessingLab() {
 
   // Fit the pipeline on the training rows only, or (the leaky variant) on all 120 rows.
   const spec = SPECS[transform]
-  const rowsForFit = fitOn === 'train' ? split.train.map(i => Xn[i]) : Xn
+  // Without imputation only complete rows can be fitted or scaled; incomplete rows are shown as "—".
+  const complete = (r: (number | null)[]) => r.every(v => v !== null)
+  const candidates = fitOn === 'train' ? split.train.map(i => Xn[i]) : Xn
+  const rowsForFit = spec.impute === 'none' ? candidates.filter(complete) : candidates
   const fitted = useMemo(() => fitPreprocessor(rowsForFit, { impute: spec.impute, scale: spec.scale }), [fitOn, transform, splitId, testFrac])
   const allFitted = useMemo(() => fitPreprocessor(Xn, { impute: 'mean', scale: 'standard' }), [Xn])
-  const applied = useMemo(() => applyPreprocessor(Xn, fitted), [Xn, fitted])
+  const applied = useMemo(() => Xn.map(r => (fitted.spec.impute === 'none' && !complete(r) ? r.map(() => NaN) : applyPreprocessor([r], fitted)[0])), [Xn, fitted])
   const row = applied[inspect]
   const rawRow = Xn[inspect]
   const trainN = split.train.length
   const hasNull = rawRow.some(v => v === null)
+
+  // Mixed workflow: fit on the training rows, then transform one test row whose neighbourhood can be edited.
+  const mixedRows: MixedRow[] = useMemo(() => mixedHouseRows(Xn, H.neighbourhood), [Xn, H])
+  const mixedFit = useMemo(() => fitMixed(split.train.map(i => mixedRows[i]), { numImpute: 'mean', scale: 'standard', catImpute, unknown }, ['neighbourhood']), [mixedRows, split, catImpute, unknown])
+  const testRow = split.test[0]
+  const mixed = (() => {
+    try { return { out: applyMixed([{ num: mixedRows[testRow].num, cat: [testCat.trim() || null] }], mixedFit), error: '' } }
+    catch (e) { return { out: null, error: (e as Error).message } }
+  })()
 
   // Leakage experiment.
   const noise = useMemo(() => syntheticNoiseRegression(), [])
@@ -136,6 +152,22 @@ export default function PreprocessingLab() {
       <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>In the first panel, toggle “Fit on training rows only” and watch the fill values, centres and scales shift slightly: with 90 training rows against 120 total they differ in the third significant digit. Then look at row {inspect + 1} in the transformed table: the missing cells have become the stored fill value before scaling. In the second panel, compare the pink leaky bars with the teal proper bars: for feature selection and target encoding the leaky pooled R² is far above the honest one; for scaling and imputation the gap is small (under 0.002) and can even be slightly negative, because the test rows are only a quarter of the data and barely move a mean.</p>
     </>}>
     <StatGrid items={statItems} />
+    <div className="mt-4">
+      <h4>Numerical and categorical columns together</h4>
+      <p className="edu-caption" style={{ textAlign: 'left' }}>Numbers: mean imputation, then standard scaling. Neighbourhood: imputation, then one-hot. All of it is fitted on the {trainN} training rows. Edit the neighbourhood of test row {testRow + 1}; clear the box to make it missing.</p>
+      <label className="block text-sm mb-2">Neighbourhood of the test row
+        <input type="text" value={testCat} onChange={e => setTestCat(e.target.value)} maxLength={40} className="w-full rounded border px-2 py-1 text-sm" style={{ borderColor: 'var(--line)', background: 'var(--panel)', color: 'var(--text)' }} />
+      </label>
+      <div className="edu-lab-grid2">
+        <Picker label="Missing category" value={catImpute} onChange={setCatImpute} options={[{ id: 'mode', name: 'fill with the training mode' }, { id: 'constant', name: 'fill with "(missing)"' }]} />
+        <Picker label="Unseen category" value={unknown} onChange={setUnknown} options={[{ id: 'zero', name: 'all-zero indicators' }, { id: 'error', name: 'raise an error' }]} />
+      </div>
+      {mixed.error && <p role="alert" className="edu-caption" style={{ textAlign: 'left' }}>Error: {mixed.error}. No prediction is made for this row.</p>}
+      {mixed.out && <>
+        <DataTable caption={'Transformed test row ' + (testRow + 1) + (mixed.out.unknown ? ' (unseen category: every indicator is 0)' : '')} head={[...FEATURE_NAMES, ...mixed.out.columns]} rows={[mixed.out.matrix[0].map((v, j) => (j < 4 ? num(v, 3) : String(v)))]} />
+        <p className="edu-caption" style={{ textAlign: 'left' }}>Training vocabulary: {mixedFit.encoders[0].categories.join(', ')}. Training fill for a missing neighbourhood: {mixedFit.catFill[0]}.</p>
+      </>}
+    </div>
     <div className="edu-lab-grid2 mt-4">
       <div>
         <DataTable caption={'Fitted pipeline parameters: ' + spec.name + ', fitted on ' + (fitOn === 'train' ? 'the ' + trainN + ' training rows' : 'all 120 rows (leaky)')} head={['feature', 'fill value', 'scaler centre', 'scaler scale', 'all-data centre', 'all-data scale']} rows={FEATURE_NAMES.map((f, j) => [
@@ -157,8 +189,8 @@ export default function PreprocessingLab() {
       <div>
         <DataTable caption={'Row ' + (inspect + 1) + ' through the pipeline: raw (with missing cells as null), imputed only, and fully transformed'} head={['stage', ...FEATURE_NAMES]} rows={[
           ['raw', ...rawRow.map(v => (v === null ? 'missing' : num(v, 2)))],
-          ['after imputation', ...rawRow.map((v, j) => num(v === null ? (fitted.fill ? fitted.fill[j] : NaN) : v, 3))],
-          ['after pipeline', ...row.map(v => num(v, 4))],
+          ['after imputation', ...rawRow.map((v, j) => (v !== null ? num(v, 3) : fitted.fill ? num(fitted.fill[j], 3) : '—'))],
+          ['after pipeline', ...row.map(v => (Number.isNaN(v) ? '—' : num(v, 4)))],
         ]} />
         <p className="edu-caption" style={{ textAlign: 'left' }}>Row {inspect + 1} {hasNull ? 'contains a missing cell: it is filled with the stored fill value and then scaled like every other value, so the transformed cell is not zero unless the fill equals the centre.' : 'has no missing cells: imputation leaves it unchanged and only the scaling step moves its values.'} Use the slider to find rows with missing values: there are 31 missing cells across the 480, in the rows numbered 3, 10, 14, 23, 24, 28, 30 and others; every null in the raw row is shown as “missing”.</p>
       </div>
@@ -216,7 +248,7 @@ export default function PreprocessingLab() {
       </div>
     </div>
     <div className="mt-4">
-      <DataTable caption={'All 120 rows after the pipeline (first 12 shown; fitted on ' + (fitOn === 'train' ? 'training rows' : 'all rows') + ', ' + spec.name + ')'} head={['row', 'raw area', 'raw rooms', 'raw age', 'raw distance', 'area →', 'rooms →', 'age →', 'distance →']} rows={applied.slice(0, 12).map((r, i) => [String(i + 1), ...Xn[i].map(v => (v === null ? 'missing' : num(v, 2))), ...r.map(v => num(v, 3))])} />
+      <DataTable caption={'All 120 rows after the pipeline (first 12 shown; fitted on ' + (fitOn === 'train' ? 'training rows' : 'all rows') + ', ' + spec.name + ')'} head={['row', 'raw area', 'raw rooms', 'raw age', 'raw distance', 'area →', 'rooms →', 'age →', 'distance →']} rows={applied.slice(0, 12).map((r, i) => [String(i + 1), ...Xn[i].map(v => (v === null ? 'missing' : num(v, 2))), ...r.map(v => (Number.isNaN(v) ? '—' : num(v, 3)))])} />
       <p className="edu-caption" style={{ textAlign: 'left' }}>Each row is shown as it enters the pipeline (nulls as “missing”) and as it leaves (imputed and scaled). The scaled columns have mean 0 and standard deviation 1 over the rows the pipeline was fitted on; when the fit is done on the training rows only, the test rows are not forced to have mean 0 themselves — they are transformed with the training parameters.</p>
     </div>
   </LabShell>

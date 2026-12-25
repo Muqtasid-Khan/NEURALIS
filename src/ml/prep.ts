@@ -288,7 +288,7 @@ export const EDUCATION_ORDER = ['high_school', 'bachelor', 'master', 'phd']
 // ================================================================ 3. DATASET REPOSITORY
 
 export type TaskType = 'classification' | 'regression' | 'clustering' | 'other'
-export type LicenseType = 'cc0' | 'mit' | 'cc-by' | 'odbl' | 'research-only' | 'unknown'
+export type LicenseType = 'cc0' | 'mit' | 'cc-by' | 'cc-by-nc' | 'odbl' | 'research-only' | 'unknown'
 export type CollectionMethod = 'observed' | 'survey' | 'scraped' | 'synthetic' | 'derived'
 export type DocKey = 'description' | 'schema' | 'provenance' | 'license' | 'preprocessing' | 'limitations' | 'citation'
 export const DOC_KEYS: DocKey[] = ['description', 'schema', 'provenance', 'license', 'preprocessing', 'limitations', 'citation']
@@ -298,14 +298,14 @@ export const DOC_LABELS: Record<DocKey, string> = {
 }
 export const LICENSE_LABEL: Record<LicenseType, string> = {
   cc0: 'CC0 1.0 (public domain dedication)', mit: 'MIT (permissive software licence)', 'cc-by': 'CC BY 4.0 (attribution)',
-  odbl: 'ODbL (share-alike database licence)', 'research-only': 'Research or non-commercial use only', unknown: 'Unknown or internal-only terms',
+  odbl: 'ODbL (share-alike database licence)', 'cc-by-nc': 'CC BY-NC 4.0 (attribution, no commercial use)', 'research-only': 'Research use only (custom terms)', unknown: 'Unknown or internal-only terms',
 }
 
 export interface DatasetCard {
   id: string; name: string; domain: string; source: string; year: number; license: string; licenseType: LicenseType
-  rows: number; features: number; target: string; task: TaskType; missingPct: number; majorityShare: number | null
+  rows: number; features: number; target: string; task: TaskType; missingPct: number | null; majorityShare: number | null
   docs: Record<DocKey, boolean>; version: string; checksum: string; personalData: boolean; collection: CollectionMethod
-  limitations: string[]; summary: string
+  limitations: string[]; summary: string; warnings?: string[]
 }
 
 /**
@@ -323,7 +323,7 @@ export const DATASET_CARDS: DatasetCard[] = [
   },
   {
     id: 'clinic-no-show', name: 'Clinic Appointment Attendance', domain: 'Health', source: 'Regional Health Authority (synthetic example)', year: 2021,
-    license: 'CC BY-NC 4.0', licenseType: 'research-only', rows: 1840, features: 9, target: 'attended', task: 'classification', missingPct: 12.4, majorityShare: 0.79,
+    license: 'CC BY-NC 4.0', licenseType: 'cc-by-nc', rows: 1840, features: 9, target: 'attended', task: 'classification', missingPct: 12.4, majorityShare: 0.79,
     docs: { description: true, schema: true, provenance: true, license: true, preprocessing: false, limitations: true, citation: false },
     version: 'v1.0', checksum: '4b8e2d90', personalData: true, collection: 'survey',
     limitations: ['Patients who never booked are absent', 'Attendance is recorded by reception staff and can be wrong', 'Contains sensitive health attributes'],
@@ -419,8 +419,9 @@ export function suitability(card: DatasetCard, req: Requirement = DEFAULT_REQUIR
   if (!(req.maxMajorityShare > 0 && req.maxMajorityShare <= 1)) throw new RangeError('suitability: maxMajorityShare must be in (0, 1]')
   const taskScore = req.task === 'any' || card.task === req.task ? 1 : 0
   const sizeScore = clamp01(Math.log(Math.max(card.rows, 1)) / Math.log(Math.max(req.minRows, 10)))
-  const completenessScore = clamp01(1 - card.missingPct / 100)
-  const balanceScore = card.majorityShare === null ? 1 : card.majorityShare <= 0.5 ? 1 : clamp01(1 - (card.majorityShare - 0.5) / 0.5)
+  const completenessScore = card.missingPct === null ? 0 : clamp01(1 - card.missingPct / 100)
+  const balanceUnknown = card.task === 'classification' && card.majorityShare === null
+  const balanceScore = balanceUnknown ? 0 : card.majorityShare === null ? 1 : card.majorityShare <= 0.5 ? 1 : clamp01(1 - (card.majorityShare - 0.5) / 0.5)
   const licenseScore = req.licenses.includes(card.licenseType) ? 1 : 0
   const docsPresent = DOC_KEYS.filter(k => card.docs[k]).length
   const docsScore = docsPresent / DOC_KEYS.length
@@ -440,10 +441,13 @@ export function suitability(card: DatasetCard, req: Requirement = DEFAULT_REQUIR
   const failures: string[] = [], warnings: string[] = []
   if (taskScore === 0) failures.push(`Task mismatch: the card declares ${card.task}, the requirement asks for ${req.task}.`)
   if (card.rows < req.minRows) failures.push(`Too small: ${card.rows} rows against a minimum of ${req.minRows}.`)
-  if (card.missingPct > req.maxMissingPct) failures.push(`Too many missing values: ${card.missingPct}% against a maximum of ${req.maxMissingPct}%.`)
+  if (balanceUnknown) failures.push('Class balance is not verified, so the imbalance limit cannot be checked.')
+  if (card.missingPct === null) failures.push('Missing-value share is not verified, so the limit cannot be checked.')
+  else if (card.missingPct > req.maxMissingPct) failures.push(`Too many missing values: ${card.missingPct}% against a maximum of ${req.maxMissingPct}%.`)
   if (card.majorityShare !== null && card.majorityShare > req.maxMajorityShare) failures.push(`Class imbalance: the majority class holds ${(card.majorityShare * 100).toFixed(0)}% of rows against a maximum of ${(req.maxMajorityShare * 100).toFixed(0)}%.`)
   if (licenseScore === 0) failures.push(`Licence not permitted: ${LICENSE_LABEL[card.licenseType]}.`)
   if (card.personalData && !req.allowPersonalData) failures.push('Contains personal data, which the requirement does not allow.')
+  warnings.push(...(card.warnings ?? []))
   const missingDocs = DOC_KEYS.filter(k => !card.docs[k])
   if (missingDocs.length) warnings.push('Documentation gaps: ' + missingDocs.map(k => DOC_LABELS[k].toLowerCase()).join('; ') + '.')
   if (!/^[0-9a-f]{8,}$/i.test(card.checksum)) warnings.push('No valid content checksum: pin the version and hash before reuse.')
@@ -563,7 +567,7 @@ export function knnRegress(Xtr: number[][], ytr: number[], Xte: number[][], k: n
 
 export interface LeakageResult { leaky: number[]; proper: number[]; leakyPooled: number; properPooled: number }
 
-function foldIds(n: number, folds: number, seed: number): number[] {
+export function foldIds(n: number, folds: number, seed: number): number[] {
   const r = rng(seed)
   const idx = Array.from({ length: n }, (_, i) => i)
   for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = idx[i]; idx[i] = idx[j]; idx[j] = t }
@@ -769,4 +773,69 @@ export function syntheticHighCardinality(n = 120, groups = 60, seed = 21): { cat
     y.push(round(effect[k] + g(), 4))
   }
   return { categories, y, groupEffect: effect }
+}
+
+// ================================================================ 5. UNSEEN CATEGORIES AND MIXED PIPELINES
+
+export type EncodingScheme = 'onehot' | 'dummy' | 'ordinal' | 'count' | 'binary' | 'hash' | 'target'
+export type UnknownPolicy = 'represent' | 'error'
+export interface UnseenResult { seen: boolean; head: string[]; values: number[] }
+
+/** Encodes one new value with an encoder fitted on `train` only. The encoder is never refitted on the new value. */
+export function encodeNewValue(value: string, train: string[], scheme: EncodingScheme, opts: { policy?: UnknownPolicy; order?: string[] | null; y?: number[]; smoothing?: number; buckets?: number } = {}): UnseenResult {
+  const { policy = 'represent', order = null, y = [], smoothing = 10, buckets = 4 } = opts
+  const categories = Array.from(new Set(train))
+  const seen = categories.includes(value)
+  if (!seen && policy === 'error') throw new RangeError(`unseen category "${value}": not present in the training data`)
+  if (scheme === 'hash') { const h = hashBucket(value, buckets); return { seen, head: Array.from({ length: buckets }, (_, b) => 'h' + b), values: Array.from({ length: buckets }, (_, b) => (b === h ? 1 : 0)) } }
+  if (scheme === 'onehot') return { seen, head: categories, values: categories.map(c => (c === value ? 1 : 0)) }
+  // Dropped-first and binary codes use all zeros for a real category, so an extra flag keeps "unknown" distinct.
+  if (scheme === 'dummy') return { seen, head: [...categories.slice(1), 'is_unknown'], values: [...categories.slice(1).map(c => (c === value ? 1 : 0)), seen ? 0 : 1] }
+  if (scheme === 'binary') {
+    const b = binaryEncode(train), k = Math.max(0, categories.indexOf(value))
+    return { seen, head: [...b.columns, 'is_unknown'], values: [...b.columns.map((_, i) => (seen ? (k >> i) & 1 : 0)), seen ? 0 : 1] }
+  }
+  if (scheme === 'ordinal') { if (!order) throw new RangeError('ordinal encoding needs a stated order'); return { seen, head: ['code'], values: [seen ? order.indexOf(value) : -1] } }
+  if (scheme === 'count') return { seen, head: ['count'], values: [train.filter(v => v === value).length] }
+  if (y.length !== train.length) throw new RangeError('target encoding needs one target per training row')
+  const prior = mean(y), ys = y.filter((_, i) => train[i] === value)
+  return { seen, head: ['target'], values: [ys.length ? (ys.reduce((a, v) => a + v, 0) + smoothing * prior) / (ys.length + smoothing) : prior] }
+}
+
+export interface MixedRow { num: (number | null)[]; cat: (string | null)[] }
+export interface MixedSpec { numImpute: 'mean' | 'median'; scale: ScaleMethod; catImpute: 'mode' | 'constant'; unknown: 'zero' | 'error' }
+export interface FittedMixed { spec: MixedSpec; numeric: FittedPreprocessor; catFill: string[]; encoders: OneHotSpec[] }
+
+/** Numerical columns: impute then scale. Categorical columns: impute then one-hot. Everything is fitted on the rows given. */
+export function fitMixed(rows: MixedRow[], spec: MixedSpec, catNames: string[]): FittedMixed {
+  if (!rows.length) throw new RangeError('fitMixed: empty input')
+  const numeric = fitPreprocessor(rows.map(r => r.num), { impute: spec.numImpute, scale: spec.scale })
+  const catFill = catNames.map((_, j) => {
+    if (spec.catImpute === 'constant') return '(missing)'
+    const counts = new Map<string, number>()
+    for (const r of rows) { const v = r.cat[j]; if (v !== null) counts.set(v, (counts.get(v) ?? 0) + 1) }
+    let best = '(missing)', n = 0
+    for (const [v, c] of counts) if (c > n) { best = v; n = c }
+    return best
+  })
+  const encoders = catNames.map((name, j) => fitOneHot(rows.map(r => r.cat[j] ?? catFill[j]), { prefix: name }))
+  return { spec, numeric, catFill, encoders }
+}
+
+export function applyMixed(rows: MixedRow[], f: FittedMixed): { matrix: number[][]; columns: string[]; unknown: number } {
+  const num = applyPreprocessor(rows.map(r => r.num), f.numeric)
+  let unknown = 0
+  const encoded = f.encoders.map((enc, j) => {
+    const values = rows.map(r => r.cat[j] ?? f.catFill[j])
+    const res = applyOneHot(values, enc)
+    if (res.unknown && f.spec.unknown === 'error') throw new RangeError(`unseen category in ${enc.prefix}: ${values.find(v => !enc.categories.includes(v))}`)
+    unknown += res.unknown
+    return res.matrix
+  })
+  return { matrix: num.map((r, i) => [...r, ...encoded.flatMap(m => m[i])]), columns: f.encoders.flatMap(e => e.columns), unknown }
+}
+
+/** The house table as mixed rows. The neighbourhood is removed from every 17th row (from row 5) so there is something to impute. */
+export function mixedHouseRows(num: (number | null)[][], neighbourhood: (string | number)[]): MixedRow[] {
+  return num.map((r, i) => ({ num: r, cat: [i % 17 === 4 ? null : String(neighbourhood[i])] }))
 }

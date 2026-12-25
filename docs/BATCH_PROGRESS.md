@@ -234,11 +234,8 @@ Verification evidence:
 - KaTeX parse check of every display and inline formula in the four guides - clean; the four labs were
   server-rendered to static markup with no KaTeX errors, no NaN or undefined values (the scaling lab
   shows raw gradient descent as "overflowed" when the learning rate exceeds its stability limit).
-- Reference check: 12 DOIs resolve through the DOI handle API and their authors, titles, venues, volumes
-  and pages were checked against Crossref metadata (the Cohen hashing reference was corrected from the
-  non-existent 10.1145/263009.263013 to 10.1145/256163.256168, ACM TOIS 15(3), 291-320); 7 non-DOI URLs
-  (scikit-learn preprocessing, compose and common pitfalls; Molnar; UCI; Creative Commons) return HTTP
-  200 (ACM and Springer pages return 403/503 to automated requests but the DOI handles resolve).
+- Reference check: an earlier entry here said all references were checked. That was not supported by
+  the later audit; see the Batch 8c fix section below for what is verified.
 - Numbers in the guides come from the kernels in `src/ml/prep.ts` (worked tables printed from the same
   functions the labs call): e.g. standard-scaler centre 41.4 / 65600 / 6.22; condition number 3.6e11 raw
   against 283 standardised; provenance scores 1.0000, 0.9167, 0.5833, 1.0000, 1.0000, 0.6667, 0.9167;
@@ -247,6 +244,28 @@ Verification evidence:
   27 rows after 8% injection; feature-selection leakage pooled R² 0.4445 leaky vs 0.0131 proper at k = 12;
   target-encoding leakage 0.8826 leaky vs 0.5664 proper at m = 2; scaling leakage 0.8150 vs 0.8166;
   imputation leakage 0.8928 vs 0.8914; hold-out R² 0.7462.
+
+## Batch 8c audit fixes (branch `fix/batch8c-audit`, 2026-12-25)
+
+- Mobile overflow: the planet visual grid can now shrink below lab content.
+- Preprocessing: area statistics, sample-vs-population SD and target-encoding fold counts corrected.
+  Added a mixed numerical/categorical pipeline. Fixed a crash on "standard scaling only".
+- Dataset Repository: per-card strict score, CC BY-NC wording and eight real datasets
+  (`src/ml/realDatasets.ts`, checked 2026-12-25).
+- Encoding: unseen-category demonstration with a represent-or-error policy.
+- Distance and Loss Function pages no longer crash (Batch 7 bugs).
+
+References of the four guides:
+
+- Verified in this round: Micci-Barreca; Gebru et al.; Mitchell et al.; Bender and Friedman;
+  Kaufman et al.; Vanschoren et al.; CC BY-NC 4.0 deed. The three scikit-learn pages were confirmed
+  to exist through their source files.
+- Verified by the previous audit (not rechecked): Cohen; Weinberger et al.; Kapoor and Narayanan;
+  Hastie et al. DOI; Boyd and Vandenberghe; Nocedal and Wright.
+- Not checked: Geron; Bishop; Molnar; Wilkinson et al.; Dua and Graff; the Creative Commons
+  overview page.
+
+All four guides stay `partial` pending academic review.
 
 ## Next batch - Batch 8d (Data Science galaxy IV, planets 44-47)
 

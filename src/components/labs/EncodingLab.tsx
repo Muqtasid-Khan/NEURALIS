@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Bars, DataTable, LabShell, Picker, Range, StatGrid, num, pct } from './parts'
-import { ENCODING_TABLE, EDUCATION_ORDER, fitOneHot, applyOneHot, ordinalEncode, countEncode, binaryEncode, hashEncode, matrixRank, matrixStats } from '../../ml/prep'
+import { ENCODING_TABLE, EDUCATION_ORDER, fitOneHot, applyOneHot, ordinalEncode, countEncode, binaryEncode, hashEncode, matrixRank, matrixStats, encodeNewValue, type UnknownPolicy } from '../../ml/prep'
 import { targetEncode } from '../../ml/dataprep'
 
 type ColId = 'city' | 'plan' | 'channel' | 'education'
@@ -45,6 +45,8 @@ export default function EncodingLab() {
   const [smoothing, setSmoothing] = useState(10)
   const [buckets, setBuckets] = useState(4)
   const [withIntercept, setWithIntercept] = useState(true)
+  const [newValue, setNewValue] = useState('Peshawar')
+  const [policy, setPolicy] = useState<UnknownPolicy>('represent')
 
   const raw = useMemo(() => rows.map(r => r[columns.indexOf(colId)]) as string[], [rows, columns, colId])
   const spend = useMemo(() => rows.map(r => r[columns.indexOf('spend')]) as number[], [rows, columns])
@@ -113,7 +115,23 @@ export default function EncodingLab() {
     ['full column rank?', enc ? (rank === nCols + (withIntercept ? 1 : 0) ? 'yes' : 'no — collinear') : '—'],
   ]
 
-  const reset = () => { setColId('city'); setScheme('onehot'); setSmoothing(10); setBuckets(4); setWithIntercept(true) }
+  // A test row whose value may be absent from the training table. The encoder is fitted on the training rows only.
+  const unseen = (() => {
+    if (!newValue.trim() || (scheme === 'ordinal' && !order)) return null
+    try { return { ok: encodeNewValue(newValue.trim(), raw, scheme, { policy, order, y: spend, smoothing, buckets }), error: '' } }
+    catch (e) { return { ok: null, error: (e as Error).message } }
+  })()
+  const UNSEEN_NOTE: Record<SchemeId, string> = {
+    onehot: 'All zeros: no training row looks like this, so the model falls back to its baseline.',
+    dummy: 'All zeros would look exactly like the reference category, so an is_unknown column marks the difference.',
+    ordinal: 'The reserved code -1 marks an unknown level. A linear model will treat it as below the lowest level, so raising an error is often safer.',
+    count: 'A count of 0: it was never seen in training.',
+    binary: 'All-zero bits belong to the first category, so an is_unknown column marks the difference.',
+    hash: 'Hashing needs no vocabulary. The new value shares whichever bucket its hash selects, possibly with a known category.',
+    target: 'The training prior (mean spend), because there are no training rows for this value.',
+  }
+
+  const reset = () => { setNewValue('Peshawar'); setPolicy('represent'); setColId('city'); setScheme('onehot'); setSmoothing(10); setBuckets(4); setWithIntercept(true) }
 
   return <LabShell
     title="Encoding laboratory"
@@ -132,6 +150,17 @@ export default function EncodingLab() {
       <p className="text-xs mt-2" style={{ color: 'var(--muted)' }}>Compare one-hot and dummy on city: one-hot creates five columns with one 1 per row; dummy creates four with an all-zero row for the reference city Lahore. With the intercept on, [1 | one-hot] has six columns but rank five — collinear. Choose hashing on city with B = 4: five cities cannot fit in four buckets, so at least one collision is guaranteed; the collision count is shown below. Choose target encoding and move the smoothing slider: every encoded value moves toward the overall mean spend.</p>
     </>}>
     <StatGrid items={statItems} />
+    <div className="mt-4">
+      <label className="block text-sm mb-2">Category in a new test row
+        <input type="text" value={newValue} onChange={e => setNewValue(e.target.value)} maxLength={40} className="w-full rounded border px-2 py-1 text-sm" style={{ borderColor: 'var(--line)', background: 'var(--panel)', color: 'var(--text)' }} />
+      </label>
+      <Picker label="Unknown-category policy" value={policy} onChange={setPolicy} options={[{ id: 'represent', name: 'encode with an explicit unknown representation' }, { id: 'error', name: 'raise an error' }]} />
+      {unseen?.error && <p role="alert" className="edu-caption" style={{ textAlign: 'left' }}>Error: {unseen.error}. The pipeline stops; fix the data or choose a policy before predicting.</p>}
+      {unseen?.ok && <>
+        <DataTable caption={'Test value "' + newValue.trim() + '" ' + (unseen.ok.seen ? 'was seen in training' : 'is UNSEEN in training')} head={unseen.ok.head} rows={[unseen.ok.values.map(v => (scheme === 'target' ? num(v, 3) : String(v)))]} />
+        <p className="edu-caption" style={{ textAlign: 'left' }}>{unseen.ok.seen ? 'Encoded with the values learned in training.' : UNSEEN_NOTE[scheme]} The encoder is not refitted on test data.</p>
+      </>}
+    </div>
     {enc && <>
       <div className="edu-lab-grid2 mt-4">
         <div>
