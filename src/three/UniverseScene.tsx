@@ -7,6 +7,7 @@ import { GALAXIES, Galaxy } from '../data/universe'
 import { CameraRig, DebugProbe, announce, usePulse } from './shared'
 import { Stability } from './stability'
 import { FrameMonitor } from './FrameMonitor'
+import SpaceMan from './SpaceMan'
 import { Prewarm } from './Prewarm'
 import { useGovernedDpr } from '../state/governor'
 import { diag } from '../state/diagnostics'
@@ -62,6 +63,8 @@ export default function UniverseScene({ selected, onSelect, onHover, onEnter, re
       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} pts={T.points} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={70} enableDamping dampingFactor={0.06} rotateSpeed={0.5} zoomSpeed={0.6} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.25} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={23} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+      <ambientLight intensity={1.5} /><directionalLight position={[3, 5, 8]} intensity={2} />
+      <SpaceMan reduced={reduced} />
       <Stability /><FrameMonitor scene="universe" /><DebugProbe targets={targets} />
       <Prewarm tier={tier} />
     </Canvas>
