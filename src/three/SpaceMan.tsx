@@ -10,11 +10,11 @@ export default function SpaceMan({ reduced }: { reduced: boolean }) {
   useEffect(() => {
     let cancelled = false
     const controller = new AbortController()
-    fetch(`${import.meta.env.BASE_URL}models/space_man.glb`, { signal: controller.signal })
+    fetch(`${import.meta.env.BASE_URL}space_man.glb`, { signal: controller.signal })
       .then(r => { if (!r.ok) throw new Error('Model unavailable'); return r.arrayBuffer() })
       .then(buf => {
         if (cancelled || buf.byteLength < 12 || new DataView(buf).getUint32(0, true) !== 0x46546c67) return
-        return new GLTFLoader().parseAsync(buf, `${import.meta.env.BASE_URL}models/`).then(gltf => {
+        return new GLTFLoader().parseAsync(buf, `${import.meta.env.BASE_URL}`).then(gltf => {
           if (!cancelled) setModel(gltf.scene)
         })
       }).catch(() => { /* optional model; leave the universe usable */ })
