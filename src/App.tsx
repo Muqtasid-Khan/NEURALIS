@@ -1,3 +1,4 @@
+import PcaLab from './components/labs/PcaLab3D'
 import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import UniverseHome from './pages/UniverseHome'
@@ -13,7 +14,7 @@ import KnnLab from './pages/KnnLab'
 import KMeansLab from './pages/KMeansLab'
 import ForestLab from './pages/ForestLab'
 import SvmLab from './pages/SvmLab'
-import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab, PcaLab } from './pages/Labs2'
+import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab } from './pages/Labs2'
 import { SECTIONS } from './data/sections'
 export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
