@@ -1,4 +1,5 @@
-import { Data, rng, gauss, split } from './core'
+import { Data, rng, gauss } from './core'
+import { split3 } from './evaluation'
 // Soft-margin SVM dual: min ½αᵀQα − Σα, 0 ≤ α ≤ C, Σαy = 0, Q_ij = y_i y_j K(x_i,x_j). Solved by SMO (maximal violating pair).
 export type Kind = 'linear' | 'poly' | 'rbf'
 export const kernel = (k: Kind, g: number) => (a: number[], b: number[]) => {
@@ -39,11 +40,35 @@ export function scores(f: (x: number[]) => number, d: Data) {
   d.X.forEach((x, i) => { const p = f(x) >= 0 ? 1 : 0; if (p) d.y[i] === 1 ? tp++ : fp++; else d.y[i] === 1 ? fn++ : tn++ })
   return { tp, fp, fn, tn, acc: (tp + tn) / d.X.length, precision: tp / (tp + fp || 1), recall: tp / (tp + fn || 1) }
 }
+/** Candidate kernels in deterministic tie-break order: linear, then poly, then rbf. */
+export const KERNEL_ORDER: readonly Kind[] = ['linear', 'poly', 'rbf']
+/**
+ * Fit each candidate kernel on training data only and rank it by validation accuracy.
+ * Equal validation accuracy keeps the earlier kernel in `order`, so selection is deterministic.
+ */
+export function selectKernel(train: Data, val: Data, C: number, g: number, order: readonly Kind[] = KERNEL_ORDER) {
+  if (!Array.isArray(order) || !order.length) throw new RangeError('selectKernel needs at least one candidate kernel')
+  const candidates = order.map(k => {
+    const model = svmFit(train, C, k, g)
+    return { k, model, val: scores(model.f, val) }
+  })
+  let selected = candidates[0]
+  for (const c of candidates) if (c.val.acc > selected.val.acc) selected = c
+  return { candidates, selected }
+}
+/**
+ * Validation selects the kernel; the final test metrics are computed once for that selected
+ * kernel. The test split is never passed to `selectKernel`.
+ */
+export function svmEvaluation(data: { train: Data; val: Data; test: Data }, C: number, g: number, order: readonly Kind[] = KERNEL_ORDER) {
+  const selection = selectKernel(data.train, data.val, C, g, order)
+  return { ...selection, test: scores(selection.selected.model.f, data.test) }
+}
 export function svmData(shape: 'blobs' | 'circles', noise: number, seed: number) {
   const r = rng(seed), X: number[][] = [], y: number[] = []
   for (let i = 0; i < 100; i++) {
     const c = i % 2, t = 2 * Math.PI * r(), rad = c ? 0.6 : 1.7
     X.push(shape === 'blobs' ? [(c ? 1 : -1) + noise * gauss(r), (c ? 1 : -1) + noise * gauss(r)] : [rad * Math.cos(t) + noise * gauss(r) * 0.5, rad * Math.sin(t) + noise * gauss(r) * 0.5]); y.push(c)
   }
-  return split({ X, y }, 0.3, seed)
+  return split3({ X, y }, 0.2, 0.2, seed)
 }
