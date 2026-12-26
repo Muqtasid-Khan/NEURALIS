@@ -48,7 +48,7 @@ function ListHome() {
           <div className="font-semibold" style={{ color: x.color }}>{x.n}. {x.title}</div><p className="text-sm mt-1" style={{ color: 'var(--muted)' }}>{x.purpose}</p></Link></li>))}</ul></section>
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-12 grid md:grid-cols-2 gap-8">{Object.entries(GROUPS).map(([k, label]) => (<div key={k}><h2 className="font-display text-xl mb-2">{label}</h2>
         <ul className="space-y-1 text-sm" style={{ color: 'var(--muted)' }}>{TOPICS.filter(t => t[0] === k).map(t => <li key={t[1]}>{t[1]}</li>)}</ul></div>))}</section>
-      <footer className="max-w-6xl mx-auto px-4 sm:px-6 pb-10 text-sm" style={{ color: 'var(--muted)' }}>MATH 461, Fundamentals of Machine Learning. Instructor: Prof. Dr. Imran Javaid. <Link className="underline" to="/readiness">Build status</Link></footer>
+      <footer className="max-w-6xl mx-auto px-4 sm:px-6 pb-10 text-sm" style={{ color: 'var(--muted)' }}>MATH 461, Fundamentals of Machine Learning. Instructor: Prof. Dr. Imran Javaid.</footer>
     </div>
   )
 }

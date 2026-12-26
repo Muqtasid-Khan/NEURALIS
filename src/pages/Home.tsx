@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { TOPICS, GROUPS } from '../data/topics'
 export default function Home() {
   return (
@@ -9,7 +8,6 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg" style={{color:'var(--muted)'}}>
             NOESITARA is an interactive laboratory for the 19 topics of MATH 461. Algorithms are implemented from scratch and every result is computed live.
           </p>
-          <Link to="/readiness" className="inline-block mt-8 px-5 py-3 rounded font-semibold bg-teal text-midnight">Check build status</Link>
         </div>
       </header>
       <section className="max-w-5xl mx-auto px-6 py-12 grid md:grid-cols-2 gap-8">

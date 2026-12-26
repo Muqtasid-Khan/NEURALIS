@@ -16,7 +16,7 @@ npm run build
 ## Learning universe
 NOESITARA contains 97 planned learning planets across 10 galaxies. **The learning experience is English-only.** A planet's presence in the universe does not mean its academic guide is complete. The registry lists only planets with an available English guide, and completion status remains conservative.
 
-Open `/#/readiness` in the app for the implementation checklist.
+Requirement-level readiness counts are not published in the app; evidence-based status counts are given below.
 
 ## Content architecture
 - `src/content/types.ts`: lesson and block types.
