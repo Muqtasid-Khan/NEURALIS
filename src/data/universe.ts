@@ -117,7 +117,7 @@ export const GALAXIES: Galaxy[] = [
       P('image-recognition', 'Image Recognition', 'Classifying images.'),
       P('face-pipeline', 'Face Detection Pipeline', 'End-to-end detection pipeline.'),
       P('case-studies', 'Real-world ML Case Studies', 'Documented applied cases.'),
-      P('semester-project', 'Complete Semester Project', 'Problem to decision, end to end.'),
+      P('semester-project', 'Complete Semester Project', 'Problem to decision, end to end.', 'project'),
     ] },
   { id: 'python', n: 9, title: 'Python & Scientific Computing Galaxy', short: 'Python', color: '#FFD54F',
     purpose: 'Practical programming for machine learning.',

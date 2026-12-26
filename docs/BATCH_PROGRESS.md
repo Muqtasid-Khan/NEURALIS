@@ -314,3 +314,7 @@ Planet stays `partial`: 3D lab added, academic review of guide and lab still pen
 
 Nine `partial` guides (very concise) with synthetic labs. Guides 56/97. Kernel `src/ml/explore.ts`, lazy lab `src/components/labs/ExploreLab.tsx`, test `src/ml/batch11.test.ts`.
 Open: guides need major expansion and academic review. Next pending planet: 57 in roadmap order.
+
+## Competition pass (on ef2b09a)
+
+Added sklearn, face-pipeline and semester-project guides (59/97), an end-to-end project lab (50 labs) and a Page contents menu. No mathematical review of existing content in this pass.

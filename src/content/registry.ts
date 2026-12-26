@@ -60,6 +60,9 @@ export const GUIDES: Record<string, Versions> = {
   'training-sim': { en: () => import('./algorithms/training-sim.en') },
   'gd-sim': { en: () => import('./algorithms/gd-sim.en') },
   'classification-sim': { en: () => import('./algorithms/classification-sim.en') },
+  'sklearn': { en: () => import('./algorithms/sklearn.en') },
+  'face-pipeline': { en: () => import('./algorithms/face-pipeline.en') },
+  'semester-project': { en: () => import('./algorithms/semester-project.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -123,4 +126,7 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'training-sim': 'partial',
   'gd-sim': 'partial',
   'classification-sim': 'partial',
+  'sklearn': 'partial',
+  'face-pipeline': 'partial',
+  'semester-project': 'partial',
 }

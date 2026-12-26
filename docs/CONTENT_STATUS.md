@@ -3,7 +3,7 @@
 Generated from the current 97-planet catalogue and English-only content registry. "Partial" means an English guide is registered but has not passed the full academic completion review. Structural audit results do not certify mathematical correctness or reference quality.
 
 - Planets: 97
-- Registered English guides: 56
+- Registered English guides: 59
 - Guides marked complete: 0
 - Batch 4 added k-Means, PCA and Manifold Learning (theory only, no lab).
 - Batch 5 added Linear Algebra, Probability Theory and Statistics (no labs). No guide is academically verified; 84 planets had no guide at that point.
@@ -12,7 +12,7 @@ Generated from the current 97-planet catalogue and English-only content registry
 - Batch 8a added Data Acquisition, Web Scraping, Data Representation and Data Exploration, each with an interactive lab and a shared numerical core (`src/ml/datasci.ts`) covered by `src/ml/batch8a.test.ts`. Audit counts: acquisition eq 8 / tables 6 / charts 4 / examples 8 / quiz 8 / exercises 6 / code 3 / words 5380; scraping 9 / 9 / 3 / 6 / 8 / 6 / 3 / 5263; representation 14 / 7 / 4 / 8 / 8 / 6 / 1 / 5446; exploration 11 / 6 / 7 / 8 / 8 / 6 / 1 / 5506. No guide is academically verified; 71 planets have no guide.
 - Batch 8b added Data Wrangling, Missing Values, Outlier Detection and Feature Engineering, each with an interactive lab and a shared numerical core (`src/ml/dataprep.ts`) covered by `src/ml/batch8b.test.ts` (27 tests). Audit counts: wrangling eq 9 / tables 8 / charts 3 / examples 4 / quiz 10 / exercises 6 / code 2 / words 5812; missing-values 15 / 9 / 5 / 7 / 10 / 6 / 1 / 6460; outliers 14 / 8 / 5 / 8 / 10 / 6 / 1 / 7274; feature-engineering 14 / 12 / 5 / 8 / 10 / 6 / 1 / 7184. No guide is academically verified; 67 planets had no guide at that point.
 - Batch 8c added Feature Scaling, Encoding, Dataset Repository and Data Preprocessing, each with an interactive lab and a shared numerical core (`src/ml/prep.ts`) covered by `src/ml/batch8c.test.ts` (31 tests). Audit counts: scaling eq 11 / tables 7 / charts 3 / examples 4 / quiz 10 / exercises 6 / code 1 / words 5592; encoding 12 / 11 / 3 / 4 / 11 / 7 / 1 / 6748; dataset-repository 8 / 9 / 3 / 4 / 10 / 6 / 1 / 6134; preprocessing 8 / 10 / 3 / 4 / 10 / 6 / 2 / 6308. No guide is academically verified; 63 planets have no guide.
-- Guides awaiting academic review: 56
+- Guides awaiting academic review: 59
 - Batch 1 is rows 1–45; batch 2 is rows 46–97.
 
 | # | Planet | ID | Status | Audit | English | Validation notes |
@@ -95,14 +95,14 @@ Generated from the current 97-planet catalogue and English-only content registry
 | 76 | Education Applications | `education` | Pending | Not run: no guide | No |  |
 | 77 | Business Intelligence | `business` | Pending | Not run: no guide | No |  |
 | 78 | Image Recognition | `image-recognition` | Pending | Not run: no guide | No |  |
-| 79 | Face Detection Pipeline | `face-pipeline` | Pending | Not run: no guide | No |  |
+| 79 | Face Detection Pipeline | `face-pipeline` | Partial | Structural checks pass | No | Concise English guide; academic review pending |
 | 80 | Real-world ML Case Studies | `case-studies` | Pending | Not run: no guide | No |  |
-| 81 | Complete Semester Project | `semester-project` | Pending | Not run: no guide | No |  |
+| 81 | Complete Semester Project | `semester-project` | Partial | Structural checks pass | Yes | Concise English guide; academic review pending |
 | 82 | Python Fundamentals for ML | `python-basics` | Pending | Not run: no guide | No |  |
 | 83 | NumPy | `numpy` | Pending | Not run: no guide | No |  |
 | 84 | Pandas | `pandas` | Pending | Not run: no guide | No |  |
 | 85 | Matplotlib | `matplotlib` | Pending | Not run: no guide | No |  |
-| 86 | Scikit-learn | `sklearn` | Pending | Not run: no guide | No |  |
+| 86 | Scikit-learn | `sklearn` | Partial | Structural checks pass | No | Concise English guide; academic review pending |
 | 87 | Model Implementation | `model-implementation` | Pending | Not run: no guide | No |  |
 | 88 | Code Examples | `code-examples` | Pending | Not run: no guide | No |  |
 | 89 | Interactive Python Laboratory | `python-lab` | Pending | Not run: no guide | No |  |
