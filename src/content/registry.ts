@@ -38,6 +38,10 @@ export const GUIDES: Record<string, Versions> = {
   'encoding': { en: () => import('./algorithms/encoding.en') },
   'dataset-repository': { en: () => import('./algorithms/dataset-repository.en') },
   'preprocessing': { en: () => import('./algorithms/preprocessing.en') },
+  'viz-2d': { en: () => import('./algorithms/viz-2d.en') },
+  'viz-3d': { en: () => import('./algorithms/viz-3d.en') },
+  'animation-lab': { en: () => import('./algorithms/animation-lab.en') },
+  'neural-net': { en: () => import('./algorithms/neural-net.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -79,4 +83,8 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'encoding': 'partial',
   'dataset-repository': 'partial',
   'preprocessing': 'partial',
+  'viz-2d': 'partial',
+  'viz-3d': 'partial',
+  'animation-lab': 'partial',
+  'neural-net': 'partial',
 }

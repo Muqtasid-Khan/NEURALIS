@@ -289,3 +289,10 @@ the build, then commit on `feature/workbuddy-planet-content`.
   6 exercises, 2500 words, a lab block).
 - Vercel preview for the pushed branch is produced by the Vercel GitHub integration; no preview URL
   was available from the local environment at commit time.
+
+## Batch 9 - Visualization labs
+
+`viz-2d`, `viz-3d`, `animation-lab`, `neural-net`; all `partial`. Guides 38/97.
+Kernels `src/ml/viz.ts`, labs `src/components/labs/VizLabs.tsx`, tests `src/ml/batch9.test.tsx`.
+Open: guides are much shorter than the full academic thresholds; labs are bundled in the main script, not lazy-loaded;
+3D is SVG points only (no shaded surfaces or drag rotation); neural network has forward propagation only.
