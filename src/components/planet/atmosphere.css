@@ -1,0 +1,16 @@
+.planet-atmosphere {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 5; pointer-events: none;
+}
+.planet-atmosphere-toggle {
+  position: fixed; right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom)); z-index: 9;
+  border: 1px solid rgba(170,205,230,.35); border-radius: 999px;
+  background: #122235; color: #e0efff; padding: 8px 14px;
+  font: inherit; font-size: 13px; box-shadow: 0 4px 16px #0003;
+}
+.planet-atmosphere-toggle:focus-visible { outline: 2px solid #a8d7ff; outline-offset: 3px; }
+.planet-atmosphere-toggle:disabled { opacity: .65; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .planet-atmosphere { display: none; }
+}
