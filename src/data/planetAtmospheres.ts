@@ -8,7 +8,7 @@ export const ATMOSPHERES: Record<string, AtmosphereProfile> = {
   'linear-regression': { label: 'Residual Drift', family: 'd', variant: 2 },
   'logistic-regression': { label: 'Sigmoid Mist', family: 'm', variant: 3 },
   'svm': { label: 'Margin Aurora', family: 'a', variant: 4 },
-  'decision-trees': { label: 'Branch Leaves', family: 'l', variant: 5 },
+  'decision-trees': { label: 'Autumn Maplefall', family: 'l', variant: 5 },
   'random-forests': { label: 'Forest Pollen', family: 'l', variant: 6 },
   'k-means': { label: 'Centroid Orbit', family: 'o', variant: 7 },
   'pca': { label: 'Eigen Aurora', family: 'a', variant: 8 },
