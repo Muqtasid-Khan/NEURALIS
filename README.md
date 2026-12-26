@@ -27,17 +27,17 @@ Open `/#/readiness` in the app for the implementation checklist.
 
 ## Current status
 
-Counts below were derived from `src/content/registry.ts` and `src/data/universe.ts` at commit `1280051c` (26 December 2026), before Batch 11. Batch 11 is owned by another session and will change these counts when it is merged.
+Counts below were derived from `src/content/registry.ts` and `src/data/universe.ts` after integrating Batch 11 (planets 48–56) onto `1280051c` (26 December 2026).
 
 | Category | Count | Meaning |
 |---|---:|---|
 | Planned planets | 97 | 10 galaxies in the catalogue |
-| English guides registered | 47 | Planets 1–47; all marked `partial` |
-| Planets with an interactive lab | 40 | Lab key present in the catalogue and registered in the lab map |
+| English guides registered | 56 | Planets 1–56; all marked `partial` |
+| Planets with an interactive lab | 49 | 40 pre-Batch-11 labs plus 9 lazy-loaded Batch 11 `ExploreLab` labs |
 | Registered guides without a lab | 7 | `manifold-learning`, `linear-algebra`, `probability`, `statistics`, `calculus`, `optimization`, `vectors-matrices` |
-| Planets without a guide | 50 | Planets 48–97; Batch 11 territory |
+| Planets without a guide | 41 | Planets 57–97 |
 | Academically verified guides | 0 | No guide has passed human academic review |
-| Structurally tested guides | 47 | Every registered guide is loaded and checked by the test suite; this is not academic verification |
+| Structurally tested guides | 56 | Every registered guide is loaded and checked by the test suite; this is not academic verification |
 | Guides passing all numeric audit thresholds | 13 | Structural only: kNN plus 12 Batch 8 guides; status remains `partial` |
 
-The structural audit checks content shape and minimum components; it cannot certify mathematical correctness, pedagogical quality, empirical validity, or reference accuracy. A registered planet is not automatically a completed planet. See `docs/reviews/ACADEMIC_REVIEW.md` for the focused academic review and `docs/reviews/VIVA_NOTES.md` for an implementation-grounded viva guide.
+The nine Batch 11 guides (planets 48–56) are very concise and remain `partial`; they need expansion and academic review. The structural audit checks content shape and minimum components; it cannot certify mathematical correctness, pedagogical quality, empirical validity, or reference accuracy. A registered planet is not automatically a completed planet. See `docs/reviews/ACADEMIC_REVIEW.md` for the focused academic review and `docs/reviews/VIVA_NOTES.md` for an implementation-grounded viva guide.

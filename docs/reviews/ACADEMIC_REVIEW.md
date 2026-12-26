@@ -5,6 +5,8 @@ Base: `main` at `1280051c` (fresh clone of `https://github.com/Muqtasid-Khan/NEU
 Working branch: `improve/deepseek-safe-qa`.
 Scope: independent verification of the high-traffic guides and their kernels/labs, plus a code-reading pass over the remaining registered guides. No guide status was changed; all 47 guides remain `partial`. This is not the full academic review required to mark a guide complete.
 
+Post-integration count note (26 December 2026): after Batch 11 integration the registry contains 56 guides (all `partial`) and 49 labs. This review covers only planets 1–47; the nine Batch 11 guides (planets 48–56) are very concise and were not academically reviewed here.
+
 ## 1. Method
 
 1. Read the guide, its numerical kernel and its lab component for kNN, Naive Bayes, Linear Regression, Logistic Regression, SVM, k-Means and PCA.

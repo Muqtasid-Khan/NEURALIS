@@ -1,13 +1,13 @@
 # Viva notes — implemented code only
 
-Prepared 26 December 2026 for NOESITARA at base commit `1280051c` plus the small review fixes on `improve/deepseek-safe-qa`. These notes describe what is in the repository, not what is planned for later planets. If a claim is not in the code, do not make it in the viva.
+Prepared 26 December 2026 for NOESITARA at base commit `1280051c` plus the small review fixes and the Batch 11 integration (planets 48–56). These notes describe what is in the repository, not what is planned for later planets. If a claim is not in the code, do not make it in the viva.
 
 ## 1. One-minute orientation
 
 - NOESITARA is an English-language machine-learning learning universe: 10 galaxies and 97 planned planets.
-- 47 planets currently have an English guide; all 47 are marked `partial`; none is academically verified. 40 planets have an interactive lab. Planets 48–97 have no guide yet and belong to Batch 11.
+- 56 planets currently have an English guide; all 56 are marked `partial`; none is academically verified. 49 planets have an interactive lab (40 pre-Batch-11 labs plus 9 lazy-loaded Batch 11 `ExploreLab` labs). Planets 57–97 (41 planets) have no guide yet.
 - The stack is React 18, TypeScript, Vite 5, Three.js/React Three Fiber/Drei for the 3D universe, KaTeX for mathematics, and Vitest for tests. The ML kernels are written from scratch in TypeScript; no ML library is used for the labs.
-- The learning content is lazy-loaded through `src/content/registry.ts`. The lab components are currently imported statically in `src/pages/labs.ts`; that is a known bundle-size limitation, not a claim of code-splitting.
+- The learning content is lazy-loaded through `src/content/registry.ts`. In `src/pages/labs.ts`, the nine Batch 11 `ExploreLab` labs are lazy-loaded; the existing 40 lab entries remain static imports, which is a known bundle-size limitation.
 
 ## 2. Implemented algorithms and where to find them
 
@@ -103,13 +103,13 @@ A: Split first, then fit every preprocessing step on training data only and appl
 A: In the Linear Regression guide, the confidence interval concerns uncertainty in the estimated conditional mean; the prediction interval is wider because it also includes individual response variation. This is a guide explanation; the current linear regression lab does not compute intervals.
 
 **Q: What is not finished?**
-A: 47 of 97 planets have guides, all 47 are `partial`, and 0 are academically verified. 50 planets (48–97) have no guide; Batch 11 is owned by another session. Many guides are below the project's academic depth thresholds; only 13 pass all current numeric structural thresholds. The labs are mostly synthetic demonstrations, not validated real-world applications. No Python execution lab, model-comparison workbench, real-phone pass, screen-reader pass or full keyboard audit is implemented or verified here.
+A: 56 of 97 planets have guides, all 56 are `partial`, and 0 are academically verified. 41 planets (57–97) have no guide. Batch 11 added nine very concise guides (48–56) that still need major expansion and academic review. Many guides are below the project's academic depth thresholds; only 13 pass all current numeric structural thresholds. The labs are mostly synthetic demonstrations, not validated real-world applications. No Python execution lab, model-comparison workbench, real-phone pass, screen-reader pass or full keyboard audit is implemented or verified here.
 
 ## 7. Claims to avoid in the viva
 
-- Do not say a guide is "complete" or "academically verified"; the registry marks all 47 as `partial`.
+- Do not say a guide is "complete" or "academically verified"; the registry marks all 56 as `partial`.
 - Do not say the labs use real datasets or achieve real-world accuracy.
 - Do not say the project implements the What-If, Model Comparison or Python galaxies; those planets are still pending.
-- Do not say the labs are lazy-loaded; `src/pages/labs.ts` statically imports them.
+- Do not say all labs are lazy-loaded; only the nine Batch 11 `ExploreLab` labs are lazy-loaded, while the existing 40 entries in `src/pages/labs.ts` are static imports.
 - Do not say all references were checked; they were not verified in this review.
 - Do not say the production build passed on this machine; `tsc --noEmit` passed, but the Vite build could not complete because esbuild ran out of memory in this environment.

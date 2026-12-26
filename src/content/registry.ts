@@ -51,6 +51,15 @@ export const GUIDES: Record<string, Versions> = {
   'churn': { en: () => import('./algorithms/churn.en') },
   'dimred-studio': { en: () => import('./algorithms/dimred-studio.en') },
   'face-demo': { en: () => import('./algorithms/face-demo.en') },
+  'decision-boundary': { en: () => import('./algorithms/decision-boundary.en') },
+  'regression-surface': { en: () => import('./algorithms/regression-surface.en') },
+  'clustering-viz': { en: () => import('./algorithms/clustering-viz.en') },
+  'dimred-viz': { en: () => import('./algorithms/dimred-viz.en') },
+  'geometry-lab': { en: () => import('./algorithms/geometry-lab.en') },
+  'plot-gallery': { en: () => import('./algorithms/plot-gallery.en') },
+  'training-sim': { en: () => import('./algorithms/training-sim.en') },
+  'gd-sim': { en: () => import('./algorithms/gd-sim.en') },
+  'classification-sim': { en: () => import('./algorithms/classification-sim.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -105,4 +114,13 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'churn': 'partial',
   'dimred-studio': 'partial',
   'face-demo': 'partial',
+  'decision-boundary': 'partial',
+  'regression-surface': 'partial',
+  'clustering-viz': 'partial',
+  'dimred-viz': 'partial',
+  'geometry-lab': 'partial',
+  'plot-gallery': 'partial',
+  'training-sim': 'partial',
+  'gd-sim': 'partial',
+  'classification-sim': 'partial',
 }

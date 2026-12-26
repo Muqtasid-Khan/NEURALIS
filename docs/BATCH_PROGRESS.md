@@ -309,3 +309,8 @@ Planet stays `partial`: lab rebuilt, academic review of guide and lab still pend
 
 ## Visualization upgrade - PCA
 Planet stays `partial`: 3D lab added, academic review of guide and lab still pending.
+
+## Batch 11 - planets 48-56
+
+Nine `partial` guides (very concise) with synthetic labs. Guides 56/97. Kernel `src/ml/explore.ts`, lazy lab `src/components/labs/ExploreLab.tsx`, test `src/ml/batch11.test.ts`.
+Open: guides need major expansion and academic review. Next pending planet: 57 in roadmap order.
