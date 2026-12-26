@@ -24,7 +24,8 @@ import DatasetRepositoryLab from '../components/labs/DatasetRepositoryLab'
 import PreprocessingLab from '../components/labs/PreprocessingLab'
 // Existing working labs, keyed by the `lab` field of a planet in data/universe.ts
 import { Viz2dLab, Viz3dLab, AnimationLab, NeuralLab } from '../components/labs/VizLabs'
-import { FaceLab, StudentLab, SegmentLab } from './AppLabs'
+import { FaceLab, StudentLab } from './AppLabs'
+import SegmentLab from '../components/labs/SegmentStudio'
 import { HouseLab, TextLab, EvalLab } from './AppLabs2'
 import { ChurnLab, DimRedLab, FaceDemoLab } from './AppLabs3'
 export const LABS: Record<string, ComponentType> = { 'face': FaceLab, 'student': StudentLab, 'segments': SegmentLab, 'house': HouseLab, 'text': TextLab, 'evaluation': EvalLab, 'churn': ChurnLab, 'dimred': DimRedLab, 'facescan': FaceDemoLab, 'viz2d': Viz2dLab, 'viz3d': Viz3dLab, 'animation': AnimationLab, 'neural': NeuralLab, 'knn': KnnLab, 'naive-bayes': NaiveBayesLab, 'linear-regression': LinRegLab, 'logistic-regression': LogRegLab, 'decision-tree': TreeLab, 'kmeans': KMeansLab, 'pca': PcaLab, 'random-forest': ForestLab, 'svm': SvmLab, 'eigen': EigenLab, 'distance': DistanceLab, 'loss-functions': LossLab, 'gradient-descent': GradientDescentLab, 'bayes': BayesLab, 'regularization': RegularizationLab, 'acquisition': AcquisitionLab, 'scraping': ScrapingLab, 'representation': RepresentationLab, 'exploration': ExplorationLab, 'wrangling': WranglingLab, 'missing-values': MissingValuesLab, 'outliers': OutliersLab, 'feature-engineering': FeatureEngineeringLab, 'scaling': ScalingLab, 'encoding': EncodingLab, 'dataset-repository': DatasetRepositoryLab, 'preprocessing': PreprocessingLab }
