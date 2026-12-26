@@ -9,6 +9,8 @@ import { KNOWLEDGE_SOURCES, knowledgeForPlanet } from '../data/planetKnowledge'
 import PlanetAtmosphere from '../components/planet/PlanetAtmosphere'
 import PlanetExperience from '../components/planet/PlanetExperience'
 
+import PageContents from '../components/planet/PageContents'
+
 const Study = lazy(() => import('../components/edu/StudyPlanet'))
 
 export default function PlanetPage() {
@@ -39,5 +41,6 @@ export default function PlanetPage() {
       Study={hasStudy ? <Suspense fallback={<p className="px-6 py-12" style={{ color: 'var(--muted)' }}>Loading study guide…</p>}><Study planetId={planet.id} title={planet.title} color={galaxy.color} Lab={Lab} /></Suspense> : undefined}
     />
     </PlanetAtmosphere>
+    <PageContents />
   </div>
 }

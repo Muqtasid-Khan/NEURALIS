@@ -3,8 +3,10 @@ import { useMemo, useState } from 'react'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
 import { Tex } from '../components/edu/Rich'
-import { blobs, moons, split, accuracy, rng, gauss } from '../ml/core'
-import { nbFit, nbLogJoint, nbPosterior, olsFit, gdFit, mse, r2, logFit, treeFit, treePredict, leaves } from '../ml/more'
+import { blobs, moons, split, accuracy } from '../ml/core'
+import { split3, evaluateValidationThreshold } from '../ml/evaluation'
+import { regressionData, evaluateRegression } from '../ml/regression'
+import { nbFit, nbLogJoint, nbPosterior, logFit, treeFit, treePredict, leaves } from '../ml/more'
 const pc = (v: number) => formatPercent(v, 4)
 const SYN = 'Data: synthetic, generated in your browser with a seeded generator (not real-world data). All numbers are computed live.'
 export function NaiveBayesLab() {
@@ -50,28 +52,33 @@ export function NaiveBayesLab() {
 }
 export function LinRegLab() {
   const [noise, setNoise] = useState(1.5), [lr, setLr] = useState(0.02), [steps, setSteps] = useState(100), [seed, setSeed] = useState(3)
-  const r = useMemo(() => { const g = rng(seed), x = Array.from({ length: 60 }, () => g() * 10), y = x.map(v => 2 * v + 1 + noise * gauss(g)); const o = olsFit(x, y), d = gdFit(x, y, lr, steps); return { x, y, o, d } }, [noise, lr, steps, seed])
+  const data = useMemo(() => regressionData(noise, seed), [noise, seed])
+  const fit = useMemo(() => evaluateRegression(data, lr, steps), [data, lr, steps])
+  const { ols: o, gd: d, metrics: met } = fit
   const L = (a: number, b: number) => ({ a: [0, b], b: [10, 10 * a + b] })
-  const gdFinalLoss = r.d.loss[r.d.loss.length - 1]
-  const diverged = !Number.isFinite(r.d.a) || !Number.isFinite(r.d.b) || Math.abs(r.d.a) > 1e6 || !Number.isFinite(gdFinalLoss)
-  const olsMse = mse(r.x, r.y, r.o.a, r.o.b)
-  const olsR2 = r2(r.x, r.y, r.o.a, r.o.b)
-  return <Lab title="Linear regression" intro="Compare the exact ordinary-least-squares reference fit with an iterative gradient-descent estimate. Adjust noise, step size and iteration count to inspect convergence and divergence."
-    math={<><Tex tex={String.raw`J(a,b)=\frac{1}{n}\sum_{i=1}^{n}(ax_i+b-y_i)^2`} display /><Tex tex={String.raw`\hat a=\frac{S_{xy}}{S_{xx}},\qquad \hat b=\bar y-\hat a\bar x`} display /><Tex tex={String.raw`\begin{bmatrix}a_{t+1}\\b_{t+1}\end{bmatrix}=\begin{bmatrix}a_t\\b_t\end{bmatrix}-\eta\nabla J(a_t,b_t)`} display /></>} note={SYN + ' Data-generating line: y = 2x + 1 plus Gaussian noise.'}
+  const gdFinalLoss = d.loss[d.loss.length - 1]
+  const diverged = !Number.isFinite(d.a) || !Number.isFinite(d.b) || Math.abs(d.a) > 1e6 || !Number.isFinite(gdFinalLoss)
+  return <Lab title="Linear regression" intro="Compare the exact ordinary-least-squares reference fit with an iterative gradient-descent estimate, both fitted on the training split. Adjust noise, step size and iteration count to inspect convergence and divergence, and compare training, validation and final test metrics."
+    math={<><Tex tex={String.raw`J(a,b)=\frac{1}{n}\sum_{i=1}^{n}(ax_i+b-y_i)^2`} display /><Tex tex={String.raw`\hat a=\frac{S_{xy}}{S_{xx}},\qquad \hat b=\bar y-\hat a\bar x`} display /><Tex tex={String.raw`\begin{bmatrix}a_{t+1}\\b_{t+1}\end{bmatrix}=\begin{bmatrix}a_t\\b_t\end{bmatrix}-\eta\nabla J(a_t,b_t)`} display /></>} note={SYN + ' Data-generating line: y = 2x + 1 plus Gaussian noise; 60 points split 60/20/20 into training, validation and test.'}
     controls={<><Slider label="Noise σ" v={noise} set={setNoise} min={0} max={5} step={0.5} /><Slider label="Learning rate η" v={lr} set={setLr} min={0.001} max={0.06} step={0.001} /><Slider label="GD steps" v={steps} set={setSteps} min={1} max={500} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
-    <Plot pts={r.x.map((v, i) => [v, r.y[i]])} lab={r.x.map(() => 0)} lines={diverged ? [L(r.o.a, r.o.b)] : [L(r.o.a, r.o.b), { ...L(r.d.a, r.d.b), c: '#e07a8f' }]} />
+    <Plot pts={data.all.x.map((v, i) => [v, data.all.y[i]])} lab={data.all.x.map(() => 0)} lines={diverged ? [L(o.a, o.b)] : [L(o.a, o.b), { ...L(d.a, d.b), c: '#e07a8f' }]} />
     <section className="mt-5 space-y-4">
+      <p className="text-xs" style={{ color: 'var(--muted)' }}>Both models are fitted on the training split only. Training, validation and final test metrics are evaluated on their respective disjoint sets; test data are never used to fit coefficients or select settings.</p>
       <div className="rounded-xl border p-4" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-lg">Ordinary least squares · reference solution</h2>
           <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--muted)' }}>Closed form</span>
         </div>
-        <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${formatNumber(r.o.b, 6)} + ${formatNumber(r.o.a, 6)}x`} display /></div>
+        <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${formatNumber(o.b, 6)} + ${formatNumber(o.a, 6)}x`} display /></div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat k="Slope estimate" v={formatNumber(r.o.a, 6)} />
-          <Stat k="Intercept estimate" v={formatNumber(r.o.b, 6)} />
-          <Stat k="Training MSE" v={formatNumber(olsMse, 6)} />
-          <Stat k="Training R²" v={formatNumber(olsR2, 6)} />
+          <Stat k="Slope estimate" v={formatNumber(o.a, 6)} />
+          <Stat k="Intercept estimate" v={formatNumber(o.b, 6)} />
+          <Stat k="Training MSE" v={formatNumber(met.ols.train.mse, 6)} />
+          <Stat k="Training R²" v={formatNumber(met.ols.train.r2, 6)} />
+          <Stat k="Validation MSE" v={formatNumber(met.ols.val.mse, 6)} />
+          <Stat k="Validation R²" v={formatNumber(met.ols.val.r2, 6)} />
+          <Stat k="Final test MSE" v={formatNumber(met.ols.test.mse, 6)} />
+          <Stat k="Final test R²" v={formatNumber(met.ols.test.r2, 6)} />
         </div>
       </div>
       <div className="rounded-xl border p-4" style={{ borderColor: 'var(--line)', background: 'var(--panel)' }}>
@@ -79,27 +86,45 @@ export function LinRegLab() {
           <h2 className="font-display text-lg">Gradient descent · iterative estimate</h2>
           <span className="text-xs uppercase tracking-wider" style={{ color: diverged ? '#e07a8f' : 'var(--muted)' }}>{diverged ? 'Diverged / non-finite' : `${steps} updates completed`}</span>
         </div>
-        {!diverged && <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${formatNumber(r.d.b, 6)} + ${formatNumber(r.d.a, 6)}x`} display /></div>}
+        {!diverged && <div className="mb-4 overflow-x-auto"><Tex tex={String.raw`\hat y = ${formatNumber(d.b, 6)} + ${formatNumber(d.a, 6)}x`} display /></div>}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat k="Estimated slope" v={diverged ? '—' : formatNumber(r.d.a, 6)} />
-          <Stat k="Estimated intercept" v={diverged ? '—' : formatNumber(r.d.b, 6)} />
-          <Stat k="Initial objective" v={formatNumber(r.d.loss[0], 6)} />
-          <Stat k="Final objective" v={diverged ? 'Diverged' : formatNumber(gdFinalLoss, 6)} />
+          <Stat k="Estimated slope" v={diverged ? '—' : formatNumber(d.a, 6)} />
+          <Stat k="Estimated intercept" v={diverged ? '—' : formatNumber(d.b, 6)} />
+          <Stat k="Initial training objective" v={formatNumber(d.loss[0], 6)} />
+          <Stat k="Final training objective" v={diverged ? 'Diverged' : formatNumber(gdFinalLoss, 6)} />
+          <Stat k="Validation MSE" v={diverged ? '—' : formatNumber(met.gd.val.mse, 6)} />
+          <Stat k="Validation R²" v={diverged ? '—' : formatNumber(met.gd.val.r2, 6)} />
+          <Stat k="Final test MSE" v={diverged ? '—' : formatNumber(met.gd.test.mse, 6)} />
+          <Stat k="Final test R²" v={diverged ? '—' : formatNumber(met.gd.test.r2, 6)} />
         </div>
-        <p className="mt-3 text-xs" style={{ color: 'var(--muted)' }}>The objective history records the value before optimisation and after every completed update; the final objective corresponds to the displayed final coefficients.</p>
+        <p className="mt-3 text-xs" style={{ color: 'var(--muted)' }}>The objective history records the training objective before optimisation and after every completed update; the final training objective corresponds to the displayed final coefficients.</p>
       </div>
     </section></Lab>
 }
 export function LogRegLab() {
   const [lr, setLr] = useState(0.1), [ep, setEp] = useState(300), [th, setTh] = useState(0.5), [gap, setGap] = useState(2), [seed, setSeed] = useState(5)
-  const r = useMemo(() => { const { train, test } = split(blobs(240, [[0, 0], [gap, gap]], 1, seed), 0.3, seed); return { train, test, m: logFit(train, lr, ep) } }, [lr, ep, gap, seed])
-  const pred = (p: number[]) => (r.m.prob(p) >= th ? 1 : 0), yh = r.test.X.map(pred)
-  const tp = yh.filter((v, i) => v === 1 && r.test.y[i] === 1).length, fp = yh.filter((v, i) => v === 1 && r.test.y[i] === 0).length, fn = yh.filter((v, i) => v === 0 && r.test.y[i] === 1).length
-  return <Lab title="Logistic regression" intro="A linear score is squashed by the sigmoid into a probability and trained by gradient descent on cross-entropy. The decision threshold is yours to change."
+  const r = useMemo(() => {
+    const { train, val, test } = split3(blobs(240, [[0, 0], [gap, gap]], 1, seed), 0.2, 0.2, seed)
+    const m = logFit(train, lr, ep)
+    return { train, val, test, m, valScores: val.X.map(m.prob), testScores: test.X.map(m.prob) }
+  }, [lr, ep, gap, seed])
+  const e = evaluateValidationThreshold(r.valScores, r.val.y, r.testScores, r.test.y, th)
+  const pred = (p: number[]) => (r.m.prob(p) >= th ? 1 : 0)
+  const pr = (v: number) => (Number.isFinite(v) ? pc(v) : 'n/a')
+  return <Lab title="Logistic regression" intro="A linear score is squashed by the sigmoid into a probability and trained by gradient descent on cross-entropy. The model is fitted on the training split; the threshold slider explores validation data, and test metrics are reported at the threshold selected on validation."
     math={<><div>p(x) = σ(wᵀx + b) = 1 / (1 + e^−(wᵀx+b))</div><div>L = −(1/n) Σ [y log p + (1−y) log(1−p)]</div></>} note={SYN}
     controls={<><Slider label="Learning rate η" v={lr} set={setLr} min={0.01} max={1} step={0.01} /><Slider label="Epochs" v={ep} set={setEp} min={1} max={1000} /><Slider label="Threshold t" v={th} set={setTh} min={0.05} max={0.95} step={0.05} /><Slider label="Class gap" v={gap} set={setGap} min={0.5} max={4} step={0.5} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
-    <Plot pts={[...r.train.X, ...r.test.X]} lab={[...r.train.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => pred([x, y])} />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="Test accuracy" v={pc(accuracy(yh, r.test.y))} /><Stat k="Precision" v={tp + fp ? pc(tp / (tp + fp)) : 'n/a'} /><Stat k="Recall" v={tp + fn ? pc(tp / (tp + fn)) : 'n/a'} /><Stat k="Train log-loss" v={formatNumber(r.m.loss, 6)} /></div></Lab>
+    <Plot pts={[...r.train.X, ...r.val.X, ...r.test.X]} lab={[...r.train.y, ...r.val.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => pred([x, y])} />
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+      <Stat k="Validation accuracy (slider t)" v={pc(e.validation.accuracy)} />
+      <Stat k="Validation precision (slider t)" v={pr(e.validation.precision)} />
+      <Stat k="Validation recall (slider t)" v={pr(e.validation.recall)} />
+      <Stat k="Selected threshold (validation)" v={formatNumber(e.selected, 6)} />
+      <Stat k="Test accuracy (selected t)" v={pc(e.test.accuracy)} />
+      <Stat k="Test precision (selected t)" v={pr(e.test.precision)} />
+      <Stat k="Test recall (selected t)" v={pr(e.test.recall)} />
+      <Stat k="Train log-loss" v={formatNumber(r.m.loss, 6)} />
+    </div></Lab>
 }
 export function TreeLab() {
   const [depth, setDepth] = useState(3), [noise, setNoise] = useState(0.25), [seed, setSeed] = useState(7)

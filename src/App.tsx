@@ -33,7 +33,6 @@ export default function App() {
       <div className="flex flex-wrap items-center gap-2 px-4 py-2">
         <NavLink to="/" end className="mr-3 inline-flex items-center" aria-label="NOESITARA home"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-7 w-auto" /></NavLink>
         {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/'+g.id} className={link}>{g.short}</NavLink>)}
-        <NavLink to="/readiness" className={link}>Readiness</NavLink>
         <button className="ml-auto px-2 py-1 border rounded text-sm whitespace-nowrap" style={{borderColor:'var(--line)'}} aria-pressed={reduced} onClick={() => setReducedMotion(!reduced)}>{reduced?'Motion off':'Motion on'}</button>
         <button className="px-2 py-1 border rounded text-sm whitespace-nowrap" style={{borderColor:'var(--line)'}} onClick={() => setTheme(t => t==='dark'?'light':'dark')}>{theme==='dark'?'Light':'Dark'} theme</button>
       </div>

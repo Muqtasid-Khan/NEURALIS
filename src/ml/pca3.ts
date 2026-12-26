@@ -29,6 +29,8 @@ export function eigenSym3(m: number[][]) {
 }
 
 export function pca3(X: V[]) {
+  if (!Array.isArray(X) || X.length < 2 || Array.from(X).some(r => !Array.isArray(r) || r.length !== 3 || !Array.from(r).every(Number.isFinite)))
+    throw new RangeError('pca3 needs at least two finite 3D rows')
   const n = X.length, mean = [0, 1, 2].map(j => X.reduce((s, r) => s + r[j], 0) / n)
   const centred = X.map(r => r.map((x, j) => x - mean[j]))
   const cov = [0, 1, 2].map(i => [0, 1, 2].map(j => centred.reduce((s, r) => s + r[i] * r[j], 0) / (n - 1)))
@@ -41,6 +43,7 @@ export function pca3(X: V[]) {
 /** Centred point rebuilt with weights on each component; 1,1,0 is the projection on the PC1–PC2 plane. */
 export const combine = (vectors: V[], score: V, weight: V) => [0, 1, 2].map(d => vectors.reduce((s, u, j) => s + weight[j] * score[j] * u[d], 0))
 export function reconstruct(p: ReturnType<typeof pca3>, k: number) {
+  if (!Number.isInteger(k) || k < 0 || k > 3) throw new RangeError('reconstruct needs an integer component count between 0 and 3')
   const hat = p.scores.map(s => combine(p.vectors, s, [0, 1, 2].map(j => +(j < k))).map((x, d) => x + p.mean[d]))
   const mse = p.centred.reduce((t, r, i) => t + r.reduce((s, x, d) => s + (x + p.mean[d] - hat[i][d]) ** 2, 0), 0) / hat.length
   return { hat, mse }

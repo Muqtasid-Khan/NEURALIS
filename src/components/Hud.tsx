@@ -29,7 +29,6 @@ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduc
               <span aria-hidden className="inline-block w-2 h-2 rounded-full shrink-0" style={{ background: it.color ?? '#9fb4c8' }} />
               <span className="flex-1">{it.label}</span>{it.note && <span className="text-[10px] font-mono" style={{ color: 'var(--muted)' }}>{it.note}</span>}</button></li>))}</ul>
           <button onClick={cycleTier} className="sm:hidden w-full text-left px-2 py-2.5 mt-1 border-t text-xs" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Graphics: {TIER_LABEL[q.tier]} (tap to change)</button>
-          <Link to="/readiness" className="block px-2 pt-2 mt-1 border-t text-xs underline" style={{ borderColor: 'var(--line)', color: 'var(--muted)' }}>Build status</Link>
         </motion.aside>)}</AnimatePresence>
       {hint && <motion.p aria-hidden initial={{ opacity: 0 }} animate={{ opacity: reduced ? 0.8 : [0, 0, 0.85, 0.85, 0] }} transition={{ duration: reduced ? 0 : 9, times: [0, 0.3, 0.4, 0.85, 1] }}
         className="absolute left-1/2 -translate-x-1/2 z-10 text-[10px] sm:text-[11px] tracking-[.18em] sm:tracking-[.22em] uppercase hud-text pointer-events-none text-center px-4 w-full max-w-md top-20 sm:top-auto sm:bottom-6" style={{ color: 'var(--muted)' }}>{hint}</motion.p>}

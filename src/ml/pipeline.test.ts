@@ -1,0 +1,5 @@
+import { expect, it } from 'vitest'
+import { pipeline, split, DATA, MODELS } from './pipeline'
+it('splits are stratified, disjoint and seeded', () => { const s = split(DATA.iris.y, 1); expect([s.train.length, s.val.length, s.test.length]).toEqual([90, 30, 30]); expect(new Set([...s.train, ...s.val, ...s.test]).size).toBe(150); expect(split(DATA.iris.y, 1)).toEqual(s) })
+it('runs every model on both real datasets', () => { for (const k of ['iris', 'wine'] as const) { const r = pipeline(k, [0, 1, 2, 3], 1); expect(r.validation).toHaveLength(MODELS.length); for (let m = 0; m < MODELS.length; m++) { expect(r.accuracy(m, r.s.test)).toBeGreaterThan(0.7); expect(r.confusion(m).flat().reduce((a, b) => a + b)).toBe(r.s.test.length) } } })
+it('fits scaling on training rows only and rejects no features', () => { const r = pipeline('iris', [0], 3); expect(r.mean[0]).toBeCloseTo(r.s.train.reduce((a, i) => a + DATA.iris.X[i][0], 0) / 90, 12); expect(() => pipeline('iris', [], 1)).toThrow(RangeError) })

@@ -4,7 +4,7 @@ const T = String.raw
 
 // English-first, independently authored kNN guide. Synthetic chart data are labelled as such.
 const distanceCurve: Series[] = [
-  { name: 'Euclidean distance', pts: [[0,0],[1,1],[2,2],[3,3],[4,4]] },
+  { name: 'Euclidean distance', pts: [[0,0],[1,Math.SQRT2],[2,2*Math.SQRT2],[3,3*Math.SQRT2],[4,4*Math.SQRT2]] },
   { name: 'Manhattan distance', pts: [[0,0],[1,2],[2,4],[3,6],[4,8]] },
 ]
 const bayesCurve: Series[] = [
@@ -48,7 +48,7 @@ const chapters: Chapter[] = [
 ['Cosine distance',T`1-\\frac{\\mathbf x^T\\mathbf z}{\\|\\mathbf x\\|\\|\\mathbf z\\|}`,'Compares direction; undefined for a zero vector and not a metric in every convention.'],
 ['Hamming',T`\\sum_j\\mathbb 1[x_j\\ne z_j]`,'Counts coordinate mismatches for categorical or binary vectors.']
 ]},
-{t:'chart',chart:{title:'Illustrative distance growth for two fixed coordinate patterns',xLabel:'Coordinate difference a',yLabel:'Distance',series:distanceCurve,caption:'Illustrative values only: for a two-dimensional difference (a,a), Euclidean distance is √2 a, while Manhattan distance is 2a. The chart uses a simplified proportional display to emphasize that metrics assign different numerical scales; it is not measured data.'}},
+{t:'chart',chart:{title:'Illustrative distance growth for two fixed coordinate patterns',xLabel:'Coordinate difference a',yLabel:'Distance',series:distanceCurve,caption:'Illustrative values for a two-dimensional difference (a,a): Euclidean distance is √2 a, while Manhattan distance is 2a. The chart is a proportional illustration, not measured data.'}},
 {t:'example',title:'A hand calculation',problem:T`Compute L1, L2 and L∞ distances between x=(1,2) and z=(4,6).`,given:[T`x=(1,2), z=(4,6)`],formula:T`|x-z|=(3,4)`,steps:[T`L1=|1-4|+|2-6|=3+4=7.`,T`L2=\\sqrt{(1-4)^2+(2-6)^2}=\\sqrt{9+16}=5.`,T`L∞=\\max(3,4)=4.`],answer:T`d_1=7, d_2=5, d_\\infty=4.`,interpretation:'The same pair has three different distances. A change of metric can change the ordering of candidate neighbours, not merely rescale every distance by one common constant.'},
 {t:'h3',text:'Scaling is part of the model'},
 {t:'eq',label:'Z-score standardisation',tex:T`z_{ij}=\\frac{x_{ij}-\\mu_j}{s_j}`},
@@ -115,9 +115,9 @@ const chapters: Chapter[] = [
   { t: 'code', lang: 'text', code: 'store training data\nfor a query x:\n  compute distance to all n points\n  sort, keep k nearest\n  return majority class (tie: class of the nearest tied neighbour)', caption: 'Training only stores data. This sort-based prediction costs O(nd + n log n).' },
   { t: 'note', kind: 'info', title: 'What the lab implements', text: 'Unweighted voting with squared Euclidean distance, which ranks points like Euclidean distance. It has no Manhattan option, distance weighting or feature scaling, and uses synthetic data. In your own work, fit scaling on training data only.' }] },
  { id:'lab',title:'Interactive Laboratory and Experimental Protocol',kind:'lab',blocks:[
-{t:'p',text:T`Use the kNN laboratory embedded with this planet to explore how k and the distance geometry affect predictions. The lab’s generated dataset is synthetic; it is designed to reveal algorithm behaviour, not to represent a real population or guarantee performance on an external task.`},
+{t:'p',text:T`Use the embedded kNN laboratory to explore how k and the synthetic data geometry affect predictions. The lab exposes k, noise, sample size and random seed, and uses squared Euclidean distance with uniform voting. It does not implement Manhattan distance, distance weighting or feature scaling; use the hand calculations above or extend the code for those comparisons.`},
 {t:'h3',text:'Experiments to run'},
-{t:'list',ordered:true,items:['Set k=1. Inspect the decision regions and training score. Explain why training performance can be deceptively high.','Increase k gradually. Record where the validation score is strongest and where the boundary becomes too smooth.','Compare Euclidean and Manhattan distance on the same data and split. Identify query points whose predicted class changes.','Enable distance weighting. Inspect a query where the closest neighbour has a different class from the majority of the selected neighbours.','Increase noise or reduce sample size. Repeat with multiple random seeds and report the variability, not only the best run.','Write down the dataset, seed, split, metric, k, weighting rule and evaluation metric so the experiment is reproducible.']},
+{t:'list',ordered:true,items:['Set k=1. Inspect the decision regions and training score. Explain why training performance can be deceptively high.','Increase k gradually. Record where the held-out test score is strongest and where the boundary becomes too smooth.','Using the hand calculation above or your own implementation, compare Euclidean and Manhattan distance on the same query and identify when the predicted class changes.','For a query whose closest neighbour differs from the majority of the selected neighbours, compute the inverse-distance weighted vote by hand and compare it with the lab’s uniform vote.','Increase noise or reduce sample size. Repeat with multiple random seeds and report the variability, not only the best run.','Write down the dataset, seed, split, metric, k, weighting rule and evaluation metric so the experiment is reproducible.']},
 {t:'lab'},
 {t:'note',kind:'info',title:'How to report a lab result',text:'State whether the data are synthetic or real, distinguish training from validation/test metrics, include the random seed and split, and explain at least one limitation. A single accuracy value without this context is not a reproducible result.'}
 ]},
