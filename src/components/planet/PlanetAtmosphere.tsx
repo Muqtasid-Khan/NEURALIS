@@ -154,6 +154,43 @@ const COLORS = [
   [120,185,255], [235,145,200], [145,225,170], [185,200,255]
 ]
 function drawSpecial(ctx: CanvasRenderingContext2D, family: Family, v: number, particles: Particle[], w: number, h: number, t: number, dt: number, px: number, py: number, recent: boolean) {
+  if (family === 'l' && v === 5) {
+    for (const p of particles.slice(0, 24)) {
+      p.y += (18 + p.speed * 17) * dt
+      p.x += Math.sin(t * 0.8 + p.phase) * 23 * dt
+      const dx = p.x - px, dy = p.y - py, d = Math.hypot(dx, dy)
+      if (recent && d > 0.1 && d < 90) {
+        p.x += dx / d * (90 - d) * dt
+        p.y += dy / d * (90 - d) * dt
+      }
+      if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w }
+      if (p.x < -20) p.x = w + 15
+      if (p.x > w + 20) p.x = -15
+      ctx.save()
+      ctx.translate(p.x, p.y)
+      ctx.rotate(p.phase + Math.sin(t * 0.9 + p.phase) * 0.65 + t * 0.12)
+      const size = 4 + p.size * 2.4
+      ctx.scale(size, size * (0.8 + 0.2 * Math.cos(t + p.phase)))
+      const palette = ['#c64b2c', '#e18a36', '#b93229', '#d9a341', '#a94428']
+      ctx.fillStyle = palette[Math.floor(p.phase * 10) % palette.length]
+      ctx.globalAlpha = 0.78
+      ctx.beginPath()
+      ctx.moveTo(0, 0.65)
+      ctx.lineTo(-0.72, 0.35); ctx.lineTo(-0.48, 0.15)
+      ctx.lineTo(-1, -0.35); ctx.lineTo(-0.56, -0.28)
+      ctx.lineTo(-0.66, -0.85); ctx.lineTo(-0.25, -0.55)
+      ctx.lineTo(0, -1.35); ctx.lineTo(0.25, -0.55)
+      ctx.lineTo(0.66, -0.85); ctx.lineTo(0.56, -0.28)
+      ctx.lineTo(1, -0.35); ctx.lineTo(0.48, 0.15)
+      ctx.lineTo(0.72, 0.35); ctx.closePath(); ctx.fill()
+      ctx.strokeStyle = 'rgba(92,43,25,0.65)'; ctx.lineWidth = 0.065
+      ctx.beginPath(); ctx.moveTo(0, 0.95); ctx.lineTo(0, -1.08)
+      ctx.moveTo(0, 0.4); ctx.lineTo(-0.56, -0.65)
+      ctx.moveTo(0, 0.4); ctx.lineTo(0.56, -0.65); ctx.stroke()
+      ctx.restore()
+    }
+    return
+  }
   const rgb = COLORS[v % COLORS.length].join(',')
   const color = (a: number) => 'rgba(' + rgb + ',' + a + ')'
   const speed = 0.7 + (v % 7) * 0.08
