@@ -303,3 +303,6 @@ Nine `partial` guides with synthetic or hand-written demonstration labs. Guides 
 Kernels `src/ml/apps.ts`, `apps2.ts`, `apps3.ts`; labs `src/pages/AppLabs*.tsx`; tests `src/ml/batch10*.test.*`.
 Open: guides are well below the full academic thresholds; labs are not lazy-loaded; several references unchecked.
 Next pending planet in roadmap order: 48 (`decision-boundary`). The older "Batch 8d" note above is superseded.
+
+## Visualization upgrade - Student Performance Predictor
+Planet stays `partial`: lab rebuilt, academic review of guide and lab still pending.

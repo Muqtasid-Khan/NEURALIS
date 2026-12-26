@@ -19,3 +19,7 @@ Unclassified: House price, Spam, Evaluation, Churn, Dimensionality reduction, Fa
 3. PCA (rotatable 3D cloud, projection)
 4. Spam (word-level evidence)
 5. Face detection (stepped scan and suppression)
+
+## Student performance (third upgrade)
+Before: one actual-vs-predicted scatter. After: contribution bars, exact calculation, two-profile what-if, train/test metrics, residual plot.
+Verification reported in supplied patch: unit tests; headless Chromium at 360/768/1280 px. Re-run on this branch; real phones, screen reader and full keyboard pass remain unchecked.
