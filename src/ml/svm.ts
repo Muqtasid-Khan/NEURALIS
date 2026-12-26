@@ -6,6 +6,9 @@ export const kernel = (k: Kind, g: number) => (a: number[], b: number[]) => {
   return k === 'linear' ? d : k === 'poly' ? (g * d + 1) ** 2 : Math.exp(-g * a.reduce((s, v, i) => s + (v - b[i]) ** 2, 0))
 }
 export function svmFit(d: Data, C: number, k: Kind, g: number, maxIter = 20000, tol = 1e-4) {
+  if (d.y.length !== d.X.length || !d.y.includes(0) || !d.y.includes(1) || d.y.some(v => v !== 0 && v !== 1) || d.X.some(p => p.length !== d.X[0].length || !p.every(Number.isFinite)))
+    throw new RangeError('svmFit needs finite rows and 0/1 labels with both classes')
+  if (!(C > 0) || !Number.isFinite(C) || (k !== 'linear' && !(g > 0 && Number.isFinite(g)))) throw new RangeError('svmFit needs C > 0 and gamma > 0')
   const n = d.X.length, y = d.y.map(v => (v === 1 ? 1 : -1)), K = kernel(k, g)
   const M = d.X.map(a => d.X.map(b => K(a, b))), a = Array(n).fill(0), G = Array(n).fill(-1)
   let iter = 0, gap = 0, hi = 0, lo = 0

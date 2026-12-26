@@ -16,10 +16,10 @@ describe('universe data', () => {
     for (const g of GALAXIES) for (const p of g.planets) {
       if (p.lab) { expect(LABS[p.lab], p.id).toBeTruthy(); expect(p.status).toBe('partial') } else expect(p.status).toBe('planned')
     }
-    expect(Object.keys(LABS).length).toBe(9)
+    expect(Object.keys(LABS).length).toBe(40)
   })
-  it('covers every existing lab exactly once from the Algorithm Galaxy', () => {
-    const used = galaxyById('algorithms')!.planets.map(p => p.lab).filter(Boolean).sort()
+  it('covers every existing lab exactly once across the universe', () => {
+    const used = GALAXIES.flatMap(g => g.planets).map(p => p.lab).filter(Boolean).sort()
     expect(used).toEqual(Object.keys(LABS).sort())
   })
 })

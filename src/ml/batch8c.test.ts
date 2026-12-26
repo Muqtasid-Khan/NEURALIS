@@ -1,0 +1,370 @@
+import { describe, expect, it } from 'vitest'
+import {
+  SCALING_TABLE, fitScaler, applyScaler, standardize, minMaxScale, maxAbsScale, robustScale, unitNormRows, columnStats, nearestNeighbours, gramCondition, gdPath,
+  ENCODING_TABLE, EDUCATION_ORDER, fitOneHot, applyOneHot, ordinalEncode, countEncode, binaryEncode, hashEncode, matrixRank, matrixStats,
+  DATASET_CARDS, DEFAULT_REQUIREMENT, DOC_KEYS, provenanceChecks, suitability, rankDatasets,
+  trainTestSplit, stratifiedSplit, injectMissing, fitImputer, applyImputer, fitPreprocessor, applyPreprocessor, knnRegress,
+  selectionLeakage, targetEncodeLeakage, scalingLeakage, imputationLeakage, pipelineCvR2, syntheticNoiseRegression, syntheticHighCardinality,
+} from './prep'
+import { syntheticHouses } from './dataprep'
+
+const close = (a: number, b: number, digits = 10) => expect(a).toBeCloseTo(b, digits)
+
+const X = SCALING_TABLE.rows
+const plan = ENCODING_TABLE.rows.map(r => r[0] as string)
+const edu = ENCODING_TABLE.rows.map(r => r[1] as string)
+
+const STRICT = { task: 'classification' as const, minRows: 5000, maxMissingPct: 10, licenses: ['cc0', 'mit'] as ('cc0' | 'mit')[], allowPersonalData: false, maxMajorityShare: 0.75 }
+const LENIENT = { task: 'any' as const, minRows: 500, maxMissingPct: 25, licenses: ['cc0', 'mit', 'cc-by', 'odbl', 'cc-by-nc', 'research-only'] as ('cc0' | 'mit' | 'cc-by' | 'odbl' | 'cc-by-nc' | 'research-only')[], allowPersonalData: true, maxMajorityShare: 0.75 }
+
+describe('scaling kernels', () => {
+  it('fits and applies all four column scalers to the customer table', () => {
+    const std = fitScaler(X, 'standard')
+    close(std.center[0], 41.4); close(std.center[1], 65600); close(std.center[2], 6.22)
+    close(std.scale[0], 11.9740, 3); close(std.scale[1], 27621.2479, 3); close(std.scale[2], 1.7813, 3)
+    const Z = applyScaler(X, std)
+    close(Z[0][0], -1.3696, 3); close(Z[0][1], -1.2165, 3); close(Z[9][2], 0.8309, 3)
+    const st = columnStats(Z)
+    st.forEach((c, j) => { close(c.mean, 0, 9); close(c.sd, 1, 9); expect(c.min, 'col ' + j).toBeCloseTo(Z.map(r => r[j]).reduce((a, b) => Math.min(a, b)), 9) })
+
+    const mm = fitScaler(X, 'minmax')
+    expect(mm.center).toEqual([25, 32000, 3.9]); close(mm.scale[0], 36); close(mm.scale[1], 86000); close(mm.scale[2], 5.2)
+    const Zmm = applyScaler(X, mm)
+    close(Zmm[0][0], 0); close(Zmm[9][0], 0.75); close(Zmm[9][1], 0.6512, 3); close(Zmm[0][2], 0.0577, 3)
+    columnStats(Zmm).forEach(c => { close(c.min, 0); close(c.max, 1) })
+
+    const ma = fitScaler(X, 'maxabs')
+    expect(ma.center).toEqual([0, 0, 0]); close(ma.scale[0], 61); close(ma.scale[1], 118000); close(ma.scale[2], 9.1)
+    close(applyScaler(X, ma)[0][0], 0.4098, 3); close(applyScaler(X, ma)[9][0], 0.8525, 3)
+
+    const rb = fitScaler(X, 'robust')
+    expect(rb.center[0]).toBe(39.5); expect(rb.center[1]).toBe(58500); close(rb.center[2], 5.95); expect(rb.scale[0]).toBe(18.25); expect(rb.scale[1]).toBe(38750); expect(rb.scale[2]).toBe(2.625)
+    close(applyScaler(X, rb)[0][0], -0.7945, 3); close(applyScaler(X, rb)[9][2], 0.6667, 3)
+  })
+  it('stores scale 1 for a constant column so that it maps to zero instead of NaN', () => {
+    const s = fitScaler([[1, 5], [1, 7], [1, 9]], 'standard')
+    expect(s.center).toEqual([1, 7]); expect(s.scale).toEqual([1, 2])
+    const Z = applyScaler([[1, 5], [1, 7]], s)
+    expect(Z).toEqual([[0, -1], [0, 0]])
+    expect(Z.flat().every(Number.isFinite)).toBe(true)
+    expect(fitScaler([[4, 1], [4, 2]], 'minmax').scale[0]).toBe(1)
+    expect(fitScaler([[0, 1], [0, 2]], 'maxabs').scale[0]).toBe(1)
+    expect(fitScaler([[3, 1], [3, 2], [3, 3], [3, 4]], 'robust').scale[0]).toBe(1)
+  })
+  it('applies scalers with new rows without refitting: values fall outside 0 to 1', () => {
+    const s = fitScaler(X, 'minmax')
+    const Z = applyScaler([[200, 200000, 10]], s)
+    expect(Z[0][0]).toBeGreaterThan(1); expect(Z[0][1]).toBeGreaterThan(1); expect(Z[0][2]).toBeGreaterThan(1)
+    close(Z[0][0], (200 - 25) / 36)
+  })
+  it('standardizes, min-max scales, max-abs scales and robust-scales a single vector', () => {
+    const st = standardize([2, 4, 4, 4, 5, 5, 7, 9])
+    expect(st.mean).toBe(5); close(st.sd, 2.1380899353, 8); close(st.z[0], -1.4031215200, 8); close(st.z[7], 1.8708286934, 8)
+    close(st.z.reduce((a, b) => a + b, 0), 0)
+    const mm = minMaxScale([2, 4, 4, 4, 5, 5, 7, 9])
+    expect(mm.min).toBe(2); expect(mm.max).toBe(9); close(mm.z[1], 2 / 7); expect(mm.z[7]).toBe(1)
+    const ma = maxAbsScale([-2, 1, 4])
+    expect(ma.scale).toBe(4); expect(ma.z).toEqual([-0.5, 0.25, 1])
+    const rb = robustScale([1, 2, 3, 4, 5, 6, 7, 8, 100])
+    expect(rb.center).toBe(5); expect(rb.scale).toBe(4); close(rb.z[8], 23.75); expect(rb.z[4]).toBe(0)
+    expect(standardize([3, 3, 3]).z).toEqual([0, 0, 0])
+  })
+  it('normalizes rows by L1 and L2 norm and leaves zero rows at zero', () => {
+    const l2 = unitNormRows([[3, 4], [0, 0], [1, 1]], 'l2')
+    expect(l2[0]).toEqual([0.6, 0.8]); expect(l2[1]).toEqual([0, 0]); expect(l2[2][0]).toBeCloseTo(Math.SQRT1_2); expect(l2[2][1]).toBeCloseTo(Math.SQRT1_2)
+    const l1 = unitNormRows([[3, 4], [0, 0], [1, 1]], 'l1')
+    expect(l1[0][0]).toBeCloseTo(3 / 7); expect(l1[0][1]).toBeCloseTo(4 / 7); expect(l1[1]).toEqual([0, 0]); expect(l1[2]).toEqual([0.5, 0.5])
+  })
+  it('finds nearest neighbours with ties broken by the lower row index', () => {
+    const nn = nearestNeighbours([[0, 0], [1, 0], [0, 1], [5, 5]], [0.9, 0.1], 2)
+    expect(nn.map(n => n.index)).toEqual([1, 0])
+    close(nn[0].dist, Math.SQRT2 / 10)
+    const tie = nearestNeighbours([[1, 0], [0, 1], [-1, 0]], [0, 0], 2)
+    expect(tie.map(n => n.index)).toEqual([0, 1])
+  })
+  it('reports a huge Gram condition number when columns have very different scales', () => {
+    const raw = gramCondition(X)
+    const two = gramCondition(X.map(r => [r[0], r[1]]))
+    expect(raw).toBeGreaterThan(1e11); expect(two).toBeGreaterThan(1e11)
+    const Z = applyScaler(X, fitScaler(X, 'standard'))
+    // Standardizing removes the unit mismatch, so the condition number falls from 1e11 to about 283.
+    expect(gramCondition(Z)).toBeLessThan(300); expect(gramCondition(Z)).toBeGreaterThan(1)
+    expect(gramCondition(Z.map(r => [r[0], r[1]]), false)).toBeLessThan(300)
+    expect(gramCondition(Z, false)).toBeLessThan(300)
+  })
+  it('runs batch gradient descent on MSE and descends monotonically', () => {
+    const g = gdPath([[1], [2], [3], [4]], [3, 5, 7, 9], 0.05, 200)
+    expect(g.losses).toHaveLength(201); expect(g.iterations).toBe(200); expect(g.lr).toBe(0.05)
+    close(g.losses[0], 41)
+    for (let t = 1; t < g.losses.length; t++) expect(g.losses[t]).toBeLessThanOrEqual(g.losses[t - 1] + 1e-12)
+    expect(g.losses[200]).toBeLessThan(1e-4)
+    close(g.beta[0], 0.9860, 3); close(g.beta[1], 2.0048, 3)
+    const gLong = gdPath([[1], [2], [3], [4]], [3, 5, 7, 9], 0.05, 5000)
+    close(gLong.beta[0], 1, 6); close(gLong.beta[1], 2, 6)
+  })
+  it('rejects invalid scaling inputs', () => {
+    expect(() => fitScaler([[1]], 'bogus' as never)).toThrow(RangeError)
+    expect(() => fitScaler([], 'standard')).toThrow(RangeError)
+    expect(() => applyScaler([[1, 2]], fitScaler([[1], [2]], 'standard'))).toThrow(RangeError)
+    expect(() => standardize([])).toThrow(RangeError)
+    expect(() => gdPath([[1], [2]], [1, 2], 0.1, 0)).toThrow(RangeError)
+    expect(() => nearestNeighbours([[0]], [0], 0)).toThrow(RangeError)
+  })
+})
+
+describe('encoding kernels', () => {
+  it('fits one-hot and dummy specifications in first-seen category order', () => {
+    const oh = fitOneHot(plan, { prefix: 'plan' })
+    expect(oh.columns).toEqual(['plan_basic', 'plan_plus', 'plan_pro'])
+    expect(oh.categories).toEqual(['basic', 'plus', 'pro']); expect(oh.kept).toEqual(['basic', 'plus', 'pro'])
+    const dm = fitOneHot(plan, { prefix: 'plan', dropFirst: true })
+    expect(dm.columns).toEqual(['plan_plus', 'plan_pro']); expect(dm.kept).toEqual(['plus', 'pro']); expect(dm.dropFirst).toBe(true)
+  })
+  it('applies one-hot to new rows, flags unseen categories and keeps one 1 per row', () => {
+    const oh = fitOneHot(plan, { prefix: 'plan' })
+    const a = applyOneHot(['pro', 'basic', 'gold'], oh)
+    expect(a.matrix).toEqual([[0, 0, 1], [1, 0, 0], [0, 0, 0]]); expect(a.unknown).toBe(1)
+    const full = applyOneHot(plan, oh)
+    expect(full.unknown).toBe(0)
+    full.matrix.forEach(r => expect(r.reduce((s, v) => s + v, 0)).toBe(1))
+    const dm = applyOneHot(['pro', 'basic', 'gold'], fitOneHot(plan, { prefix: 'plan', dropFirst: true }))
+    expect(dm.matrix).toEqual([[0, 1], [0, 0], [0, 0]]); expect(dm.unknown).toBe(1)
+  })
+  it('encodes ordinal, count, binary and hashed categories', () => {
+    expect(ordinalEncode(edu, EDUCATION_ORDER)).toEqual([0, 1, 2, 1, 2, 3, 0, 1, 2, 0, 3, 1, 1, 2, 3, 0])
+    const ce = countEncode(plan)
+    expect(ce.mapping).toEqual({ basic: 6, plus: 5, pro: 5 })
+    expect(ce.encoded).toEqual([6, 5, 5, 6, 5, 5, 6, 5, 5, 6, 5, 5, 6, 5, 5, 6])
+    const be = binaryEncode(plan)
+    expect(be.columns).toEqual(['bit0', 'bit1']); expect(be.categories).toEqual(['basic', 'plus', 'pro'])
+    expect(be.matrix.slice(0, 6)).toEqual([[0, 0], [1, 0], [0, 1], [0, 0], [1, 0], [0, 1]])
+    const he = hashEncode(['Lahore', 'Karachi', 'Multan', 'Islamabad', 'Quetta', 'Lahore'], 8)
+    expect(he.distinct).toBe(5); expect(he.collisions).toBe(1); expect(he.columns).toHaveLength(8)
+    he.matrix.forEach(r => expect(r.reduce((s, v) => s + v, 0)).toBe(1))
+    expect(he.matrix[0]).toEqual(he.matrix[5])
+  })
+  it('computes matrix rank and storage statistics, showing the dummy trap', () => {
+    expect(matrixRank([[1, 2, 3], [2, 4, 6], [1, 0, 1]])).toBe(2)
+    expect(matrixRank([[1, 0], [0, 1]])).toBe(2)
+    const oh = applyOneHot(plan, fitOneHot(plan, { prefix: 'plan' })).matrix
+    const dm = applyOneHot(plan, fitOneHot(plan, { prefix: 'plan', dropFirst: true })).matrix
+    expect(matrixRank(oh)).toBe(3); expect(matrixRank(dm)).toBe(2)
+    const st = matrixStats(oh)
+    expect(st).toEqual({ rows: 16, cols: 3, nnz: 16, density: 1 / 3, bytes: 384 })
+    expect(matrixStats(binaryEncode(plan).matrix)).toEqual({ rows: 16, cols: 2, nnz: 10, density: 10 / 32, bytes: 256 })
+  })
+  it('rejects invalid encoding inputs', () => {
+    expect(() => fitOneHot(['a', 'a'])).toThrow(RangeError)
+    expect(() => fitOneHot([])).toThrow(RangeError)
+    expect(() => ordinalEncode(['x'], ['a', 'b'])).toThrow(RangeError)
+    expect(() => ordinalEncode(['a'], ['a', 'a'])).toThrow(RangeError)
+    expect(() => countEncode([])).toThrow(RangeError)
+    expect(() => hashEncode(['a'], 0)).toThrow(RangeError)
+    expect(() => matrixRank([[1, 2], [3]])).toThrow(RangeError)
+  })
+})
+
+describe('dataset repository kernels', () => {
+  it('lists seven synthetic cards with complete documentation records', () => {
+    expect(DATASET_CARDS.map(c => c.id)).toEqual(['city-bikes', 'clinic-no-show', 'ticket-labels', 'sensor-air', 'house-listing', 'survey-wellbeing', 'retail-orders'])
+    for (const c of DATASET_CARDS) expect(Object.keys(c.docs).sort()).toEqual([...DOC_KEYS].sort())
+  })
+  it('scores provenance checks out of a fixed total of 12', () => {
+    const scores = DATASET_CARDS.map(c => provenanceChecks(c))
+    scores.forEach(s => { expect(s.checks.reduce((a, c) => a + c.weight, 0)).toBe(12); close(s.score, s.checks.filter(c => c.pass).reduce((a, c) => a + c.weight, 0) / 12) })
+    expect(scores.map(s => +s.score.toFixed(4))).toEqual([1, 0.9167, 0.5833, 1, 1, 0.6667, 0.9167])
+    expect(scores[2].checks.filter(c => !c.pass).map(c => c.id)).toEqual(['provdoc', 'citation', 'license'])
+    expect(scores[5].checks.filter(c => !c.pass).map(c => c.id)).toEqual(['checksum', 'schema', 'citation'])
+  })
+  it('scores the default requirement: weighted sum, verdicts and failure lists', () => {
+    const s = DATASET_CARDS.map(c => suitability(c, DEFAULT_REQUIREMENT))
+    expect(s.map(x => x.verdict)).toEqual(['caveats', 'unsuitable', 'unsuitable', 'suitable', 'unsuitable', 'unsuitable', 'caveats'])
+    expect(s.map(x => +x.overall.toFixed(4))).toEqual([0.9768, 0.6284, 0.7195, 0.9935, 0.9678, 0.6265, 0.9206])
+    expect(s.map(x => x.docsPresent)).toEqual([6, 5, 3, 7, 7, 4, 5])
+    for (const x of s) close(x.components.reduce((a, c) => a + c.score * c.weight, 0), x.overall)
+    for (const x of s) close(x.components.reduce((a, c) => a + c.weight, 0), 1)
+    expect(s[1].failures).toHaveLength(3)
+    expect(s[1].failures[0]).toMatch(/Class imbalance: the majority class holds 79%/)
+    expect(s[4].failures).toHaveLength(2)
+    expect(s[4].warnings.join(' ')).toMatch(/Scraped data/)
+    expect(s[5].warnings.join(' ')).toMatch(/No valid content checksum/)
+    expect(s[3].failures).toEqual([]); expect(s[3].warnings).toEqual([])
+    expect(s[0].warnings).toHaveLength(1); expect(s[0].warnings[0]).toMatch(/Documentation gaps/)
+  })
+  it('changes verdicts under the strict and lenient profiles', () => {
+    const strict = DATASET_CARDS.map(c => suitability(c, STRICT))
+    expect(strict.map(x => x.verdict)).toEqual(['unsuitable', 'unsuitable', 'unsuitable', 'unsuitable', 'unsuitable', 'unsuitable', 'caveats'])
+    expect(strict.map(x => +x.overall.toFixed(4))).toEqual([0.6268, 0.6167, 0.7195, 0.7935, 0.6007, 0.4108, 0.9206])
+    expect(strict.map(x => x.failures.length)).toEqual([2, 5, 1, 1, 4, 4, 0])
+    expect(strict[3].components[0].score).toBe(0)
+    expect(strict[6].failures).toEqual([])
+    const lenient = DATASET_CARDS.map(c => suitability(c, LENIENT))
+    expect(lenient.map(x => x.verdict)).toEqual(['caveats', 'unsuitable', 'unsuitable', 'suitable', 'caveats', 'unsuitable', 'caveats'])
+    expect(lenient.map(x => +x.overall.toFixed(4))).toEqual([0.9768, 0.8384, 0.7195, 0.9935, 0.9773, 0.8458, 0.9206])
+    expect(lenient[1].failures).toHaveLength(1); expect(lenient[1].failures[0]).toMatch(/Class imbalance/)
+    expect(lenient[1].warnings.join(' ')).toMatch(/Contains personal data/)
+    expect(lenient[5].failures[0]).toMatch(/Too small: 310 rows/)
+  })
+  it('ranks the catalogue by score with ties broken by identifier', () => {
+    expect(rankDatasets(DATASET_CARDS, DEFAULT_REQUIREMENT).map(r => r.id)).toEqual(['sensor-air', 'city-bikes', 'house-listing', 'retail-orders', 'ticket-labels', 'clinic-no-show', 'survey-wellbeing'])
+    expect(rankDatasets(DATASET_CARDS, STRICT).map(r => r.id)).toEqual(['retail-orders', 'sensor-air', 'ticket-labels', 'city-bikes', 'clinic-no-show', 'house-listing', 'survey-wellbeing'])
+    expect(rankDatasets(DATASET_CARDS, LENIENT).map(r => r.id)).toEqual(['sensor-air', 'house-listing', 'city-bikes', 'retail-orders', 'survey-wellbeing', 'clinic-no-show', 'ticket-labels'])
+    const tie = rankDatasets([{ ...DATASET_CARDS[0], id: 'zzz' }, { ...DATASET_CARDS[0], id: 'aaa' }], DEFAULT_REQUIREMENT)
+    expect(tie.map(r => r.id)).toEqual(['aaa', 'zzz'])
+    const ranked = rankDatasets(DATASET_CARDS, DEFAULT_REQUIREMENT)
+    for (let i = 1; i < ranked.length; i++) expect(ranked[i].overall).toBeLessThanOrEqual(ranked[i - 1].overall)
+  })
+  it('rejects invalid requirements', () => {
+    expect(() => suitability(DATASET_CARDS[0], { ...DEFAULT_REQUIREMENT, minRows: 0 })).toThrow(RangeError)
+    expect(() => suitability(DATASET_CARDS[0], { ...DEFAULT_REQUIREMENT, maxMissingPct: 101 })).toThrow(RangeError)
+    expect(() => suitability(DATASET_CARDS[0], { ...DEFAULT_REQUIREMENT, maxMajorityShare: 0 })).toThrow(RangeError)
+  })
+})
+
+describe('preprocessing and leakage kernels', () => {
+  it('splits rows deterministically into disjoint train and test sets', () => {
+    const s = trainTestSplit(120, 0.25, 7)
+    expect(s.train).toHaveLength(90); expect(s.test).toHaveLength(30)
+    expect(s.test.slice(0, 8).map(i => i + 1)).toEqual([2, 4, 5, 16, 19, 20, 23, 27])
+    expect(s.test).toEqual([...s.test].sort((a, b) => a - b))
+    expect(new Set([...s.train, ...s.test]).size).toBe(120)
+    expect(s.train.filter(i => s.test.includes(i))).toEqual([])
+    expect(trainTestSplit(120, 0.25, 7)).toEqual(s)
+    expect(trainTestSplit(10, 0.2, 0)).toEqual({ train: [1, 2, 3, 4, 6, 7, 8, 9], test: [0, 5] })
+    expect(trainTestSplit(4, 0.25, 0)).toEqual({ train: [0, 1, 3], test: [2] })
+  })
+  it('stratifies the test set so each class keeps its share', () => {
+    const y = Array.from({ length: 100 }, (_, i) => (i % 5 < 4 ? 'a' : 'b'))
+    const s = stratifiedSplit(y, 0.25, 3)
+    expect(s.train).toHaveLength(75); expect(s.test).toHaveLength(25)
+    expect(s.test.filter(i => y[i] === 'b')).toHaveLength(5)
+    expect(s.test.filter(i => y[i] === 'a')).toHaveLength(20)
+    expect(new Set([...s.train, ...s.test]).size).toBe(100)
+    const single = stratifiedSplit(['a', 'b', 'b'], 0.5, 0)
+    expect(single.test).toHaveLength(1); expect(single.train).toHaveLength(2)
+  })
+  it('injects missing cells deterministically and never empties a column', () => {
+    const Xs = [[1, 2], [3, 4], [5, 6], [7, 8], [9, 10], [11, 12], [13, 14], [15, 16]]
+    const M = injectMissing(Xs, 0.3, 5)
+    expect(M).toEqual([[null, 2], [null, 4], [5, 6], [7, null], [null, 10], [null, null], [13, 14], [null, 16]])
+    expect(injectMissing(Xs, 0.3, 5)).toEqual(M)
+    const oneCol = injectMissing([[1], [2], [3]], 0.99, 1)
+    expect(oneCol[0][0]).toBe(1)
+    const H = syntheticHouses(120, 5)
+    const Xh = H.area.map((a, i) => [a, H.rooms[i], H.age[i], H.distance[i]])
+    const Xn = injectMissing(Xh, 0.08, 3)
+    expect(Xn.flat().filter(v => v === null)).toHaveLength(31)
+    expect(Xn.filter(r => r.some(v => v === null))).toHaveLength(27)
+    expect(Xn.map((r, i) => (r.some(v => v === null) ? i + 1 : 0)).filter(Boolean).slice(0, 4)).toEqual([3, 10, 14, 23])
+  })
+  it('fits mean and median imputers on the observed values only', () => {
+    const M = [[null, 2], [null, 4], [5, 6], [7, null], [null, 10], [null, null], [13, 14], [null, 16]]
+    const mean = fitImputer(M, 'mean')
+    close(mean.fill[0], 25 / 3); close(mean.fill[1], 52 / 6)
+    expect(fitImputer(M, 'median').fill).toEqual([7, 8])
+    const filled = applyImputer(M, mean.fill)
+    expect(filled[0][0]).toBeCloseTo(25 / 3); expect(filled[0][1]).toBe(2); expect(filled[5][1]).toBeCloseTo(52 / 6)
+    expect(filled.flat().every(v => typeof v === 'number' && Number.isFinite(v))).toBe(true)
+  })
+  it('fits a preprocessor once and replays it on new rows without changing the stored parameters', () => {
+    const M = [[null, 2], [null, 4], [5, 6], [7, null], [null, 10], [null, null], [13, 14], [null, 16]]
+    const spec = { impute: 'mean' as const, scale: 'standard' as const }
+    const f = fitPreprocessor(M, spec)
+    expect(f.nIn).toBe(2); expect(f.nOut).toBe(2)
+    close(f.fill![0], 25 / 3); close(f.fill![1], 52 / 6)
+    close(f.scaler!.center[0], 25 / 3); close(f.scaler!.center[1], 52 / 6)
+    close(f.scaler!.scale[0], 2.2254, 3); close(f.scaler!.scale[1], 4.7409, 3)
+    const Z = applyPreprocessor(M, f)
+    close(Z[0][0], 0, 9); close(Z[0][1], -1.4062, 3); close(Z[6][0], 2.0970, 3); close(Z[7][1], 1.5468, 3)
+    // The stored fill and scaler are unchanged by a later call with unseen rows.
+    const before = JSON.stringify(f)
+    const newRow = applyPreprocessor([[100, null]], f)
+    expect(JSON.stringify(f)).toBe(before)
+    expect(newRow[0][1]).toBeCloseTo((52 / 6 - 52 / 6) / f.scaler!.scale[1], 12)
+    expect(newRow[0][0]).toBeGreaterThan(1)
+    const plain = fitPreprocessor([[1, 2], [3, 4]], { impute: 'none', scale: 'none' })
+    expect(plain.scaler).toBeNull(); expect(plain.fill).toBeNull()
+    expect(applyPreprocessor([[5, 6]], plain)).toEqual([[5, 6]])
+  })
+  it('runs kNN regression as the average of the k nearest training targets', () => {
+    expect(knnRegress([[0], [1], [2], [10]], [0, 1, 2, 10], [[0.1], [9]], 2)).toEqual([0.5, 6])
+  })
+  it('shows selection leakage growing with the number of features kept on pure-noise columns', () => {
+    const noise = syntheticNoiseRegression()
+    expect(noise.X).toHaveLength(80); expect(noise.X[0]).toHaveLength(200); expect(noise.informative).toEqual([0, 1, 2])
+    expect(noise.y[0]).toBeCloseTo(-0.2077, 4); expect(noise.y[1]).toBeCloseTo(4.8947, 4)
+    const expectSel: [number, number, number][] = [[4, 0.3615, 0.0978], [8, 0.4052, -0.0013], [12, 0.4445, 0.0131], [16, 0.4639, -0.1005], [20, 0.4076, -0.0860]]
+    for (const [k, leaky, proper] of expectSel) {
+      const r = selectionLeakage(noise.X, noise.y, k, 5, 0)
+      expect(r.leaky).toHaveLength(5); expect(r.proper).toHaveLength(5)
+      expect(r.leakyPooled).toBeCloseTo(leaky, 4); expect(r.properPooled).toBeCloseTo(proper, 4)
+      expect(r.leakyPooled).toBeGreaterThan(r.properPooled + 0.2)
+    }
+    const r12 = selectionLeakage(noise.X, noise.y, 12, 5, 0)
+    expect(r12.leakyPooled).toBeGreaterThan(0.4); expect(r12.properPooled).toBeLessThan(0.05)
+  })
+  it('shows target-encoding leakage that is almost flat in the smoothing', () => {
+    const hc = syntheticHighCardinality()
+    expect(hc.categories).toHaveLength(120); expect(hc.categories[0]).toBe('g01'); expect(hc.categories[119]).toBe('g60')
+    expect(new Set(hc.categories).size).toBe(60)
+    expect(hc.y[0]).toBeCloseTo(0.7045, 4); expect(hc.groupEffect[0]).toBeCloseTo(1.3657, 4)
+    const expectTe: [number, number, number][] = [[0, 0.8826, 0.5370], [2, 0.8826, 0.5664], [5, 0.8826, 0.5479], [10, 0.8826, 0.5348], [15, 0.8826, 0.5291], [20, 0.8826, 0.5260]]
+    for (const [m, leaky, proper] of expectTe) {
+      const r = targetEncodeLeakage(hc.categories, hc.y, m, 5, 0)
+      expect(r.leakyPooled).toBeCloseTo(leaky, 4); expect(r.properPooled).toBeCloseTo(proper, 4)
+    }
+    const r0 = targetEncodeLeakage(hc.categories, hc.y, 0, 5, 0)
+    expect(r0.leakyPooled - r0.properPooled).toBeGreaterThan(0.3)
+    const properByM = [0, 2, 5, 10, 15, 20].map(m => targetEncodeLeakage(hc.categories, hc.y, m, 5, 0).properPooled)
+    expect(properByM.indexOf(Math.max(...properByM))).toBe(1)
+  })
+  it('shows that scaling and imputation leakage are small on the clean house table', () => {
+    const H = syntheticHouses(120, 5)
+    const Xh = H.area.map((a, i) => [a, H.rooms[i], H.age[i], H.distance[i]])
+    const logP = H.price.map(Math.log)
+    const sc = scalingLeakage(Xh, logP, 5, 5, 0)
+    expect(sc.leakyPooled).toBeCloseTo(0.8150, 4); expect(sc.properPooled).toBeCloseTo(0.8166, 4)
+    expect(Math.abs(sc.leakyPooled - sc.properPooled)).toBeLessThan(0.01)
+    const Xn = injectMissing(Xh, 0.08, 3)
+    const im = imputationLeakage(Xn, logP, 5, 0)
+    expect(im.leakyPooled).toBeCloseTo(0.8928, 4); expect(im.properPooled).toBeCloseTo(0.8914, 4)
+    expect(Math.abs(im.leakyPooled - im.properPooled)).toBeLessThan(0.01)
+  })
+  it('runs the full impute-and-scale pipeline inside each fold', () => {
+    const H = syntheticHouses(120, 5)
+    const Xh = H.area.map((a, i) => [a, H.rooms[i], H.age[i], H.distance[i]])
+    const logP = H.price.map(Math.log)
+    const Xn = injectMissing(Xh, 0.08, 3)
+    const spec = { impute: 'mean' as const, scale: 'standard' as const }
+    const leaky = pipelineCvR2(Xn, logP, spec, 5, 0, true)
+    const proper = pipelineCvR2(Xn, logP, spec, 5, 0, false)
+    expect(leaky.scores).toHaveLength(5); expect(proper.scores).toHaveLength(5)
+    leaky.scores.forEach((v, i) => expect(v).toBeCloseTo([0.7243, 0.9570, 0.8872, 0.9548, 0.8605][i], 4))
+    proper.scores.forEach((v, i) => expect(v).toBeCloseTo([0.7239, 0.9551, 0.8843, 0.9549, 0.8589][i], 4))
+    expect(leaky.pooled).toBeCloseTo(0.8928, 4); expect(proper.pooled).toBeCloseTo(0.8914, 4)
+    expect(leaky.pooled).toBeGreaterThanOrEqual(proper.pooled)
+    expect(pipelineCvR2(Xn, logP, spec, 5, 0, false)).toEqual(proper)
+  })
+  it('rejects invalid preprocessing inputs', () => {
+    const spec = { impute: 'none' as const, scale: 'none' as const }
+    expect(() => trainTestSplit(1)).toThrow(RangeError)
+    expect(() => trainTestSplit(10, 1)).toThrow(RangeError)
+    expect(() => stratifiedSplit(['a'])).toThrow(RangeError)
+    expect(() => injectMissing([[1]], 0)).toThrow(RangeError)
+    expect(() => fitImputer([])).toThrow(RangeError)
+    expect(() => applyImputer([[1, 2]], [1])).toThrow(RangeError)
+    expect(() => fitPreprocessor([[null, 1]], { impute: 'none', scale: 'standard' })).toThrow(RangeError)
+    expect(() => applyPreprocessor([[1, 2, 3]], fitPreprocessor([[1, 2], [3, 4]], spec))).toThrow(RangeError)
+    expect(() => knnRegress([[0]], [1], [[0]], 2)).toThrow(RangeError)
+    expect(() => pipelineCvR2([[1], [2], [3], [4]], [1, 2, 3, 4], spec, 1)).toThrow(RangeError)
+    expect(() => selectionLeakage([[1], [2], [3], [4]], [1, 2, 3, 4], 0)).toThrow(RangeError)
+    expect(() => selectionLeakage([[1], [2], [3], [4]], [1, 2, 3, 4], 2)).toThrow(RangeError)
+    expect(() => selectionLeakage([[1], [2], [3], [4]], [1, 2, 3, 4], 1, 1)).toThrow(RangeError)
+    expect(() => targetEncodeLeakage(['a', 'b', 'a', 'b'], [1, 2, 3, 4], -1)).toThrow(RangeError)
+    expect(() => targetEncodeLeakage(['a', 'b', 'a', 'b'], [1, 2, 3, 4], 0, 1)).toThrow(RangeError)
+    expect(() => syntheticNoiseRegression(5)).toThrow(RangeError)
+    expect(() => syntheticNoiseRegression(80, 10, 11)).toThrow(RangeError)
+    expect(() => syntheticNoiseRegression(80, 10, 3, -1)).toThrow(RangeError)
+    expect(() => syntheticHighCardinality(10, 11)).toThrow(RangeError)
+  })
+})
