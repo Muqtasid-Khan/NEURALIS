@@ -24,7 +24,16 @@ export function split(d: Data, testFrac: number, seed: number) {
 
 // k-Nearest Neighbours: majority vote of the k closest training points (ties go to the nearest neighbour's class)
 export function knnPredict(train: Data, x: number[], k: number): number {
-  if (!Number.isInteger(k) || k < 1 || k > train.X.length || train.y.length !== train.X.length || train.X.some(p => p.length !== x.length)) throw new RangeError('knnPredict needs 1 <= k <= n and matching dimensions')
+  if (
+    !train || typeof train !== 'object' || Array.isArray(train) ||
+    !Array.isArray(train.X) || !Array.isArray(train.y) || !Array.isArray(x) ||
+    !Number.isInteger(k) || k < 1 || k > train.X.length ||
+    train.y.length !== train.X.length ||
+    !train.X.length || x.length < 1 ||
+    Array.from(train.X).some(p => !Array.isArray(p) || p.length !== x.length || !Array.from(p).every(Number.isFinite)) ||
+    !Array.from(x).every(Number.isFinite) ||
+    !Array.from(train.y).every(Number.isFinite)
+  ) throw new RangeError('knnPredict needs 1 <= k <= n, matching non-empty finite features and finite labels')
   const nb = train.X.map((p, i) => ({ d: dist2(p, x), c: train.y[i] })).sort((a, b) => a.d - b.d).slice(0, k)
   const votes = new Map<number, number>(); nb.forEach(n => votes.set(n.c, (votes.get(n.c) ?? 0) + 1))
   let best = nb[0].c, bv = 0; for (const n of nb) { const v = votes.get(n.c)!; if (v > bv) { bv = v; best = n.c } }
