@@ -1,7 +1,7 @@
 import { rng, gauss, knnPredict, kmInit, kmStep } from './core'
 import { logFit, sigmoid } from './more'
 import { fitLinear, predict } from './apps'
-import { confusion } from './apps2'
+import { split3, evaluateValidationThreshold } from './evaluation'
 /** [label, min, max, step, default] is a slider; [label, options] is a menu whose value is the option index. */
 export type Control = [string, number, number, number, number] | [string, string[]]
 export interface View { dots: [number, number, number][]; lines: [number, number][][]; cells: [number, number, number][]; stats: [string, string][]; x: string; y: string; equal?: boolean }
@@ -63,7 +63,8 @@ export const LABS_SPEC: Record<string, { title: string; lead: string; controls: 
     const path: [number, number][] = [[4, 1]]; for (let i = 0; i < steps; i++) { const [x, y] = path[i]; path.push([x * (1 - rate), y * (1 - rate * k)]) }
     const [x, y] = path[steps], shown = path.filter(p => Math.abs(p[1]) <= 8)
     return view('x', 'y', { lines: [shown], dots: [...shown.map(p => [p[0], p[1], 0] as [number, number, number]), [0, 0, 1]], stats: [['final loss', f((x * x + k * y * y) / 2)], ['stability limit', f(Math.min(2, 2 / k))], ['behaviour', rate * k > 2 ? 'diverges' : rate * k === 2 ? 'oscillates' : 'converges']] }) } },
-  'classification-sim': { title: 'Classification simulator', lead: 'Generate two classes, fit logistic regression and evaluate on new points.', controls: [['Class gap', 0, 5, 0.5, 2], ['Threshold', 0.05, 0.95, 0.05, 0.5], ['Seed', 1, 20, 1, 1]], run: ([gap, t, seed]) => {
-    const train = blobs(gap, seed, 100), test = blobs(gap, seed + 100, 100), m = logFit(train, 0.3, 200), c = confusion(test.X.map(m.prob), test.y, t)
-    return view('feature 1', 'feature 2', { cells: grid(p => (sigmoid(m.b + m.w[0] * p[0] + m.w[1] * p[1]) >= t ? 1 : 0)), dots: test.X.map((p, i) => [p[0], p[1], test.y[i]]), stats: [['TP / FP', `${c.tp} / ${c.fp}`], ['FN / TN', `${c.fn} / ${c.tn}`], ['accuracy', f(c.accuracy)], ['precision', f(c.precision)], ['recall', f(c.recall)]] }) } },
+  'classification-sim': { title: 'Classification simulator', lead: 'Generate two classes, fit logistic regression on training data, tune the threshold on validation data and evaluate on held-out test points.', controls: [['Class gap', 0, 5, 0.5, 2], ['Threshold', 0.05, 0.95, 0.05, 0.5], ['Seed', 1, 20, 1, 1]], run: ([gap, t, seed]) => {
+    const { train, val, test } = split3(blobs(gap, seed, 200), 0.2, 0.2, seed), m = logFit(train, 0.3, 200)
+    const e = evaluateValidationThreshold(val.X.map(m.prob), val.y, test.X.map(m.prob), test.y, t)
+    return view('feature 1', 'feature 2', { cells: grid(p => (sigmoid(m.b + m.w[0] * p[0] + m.w[1] * p[1]) >= t ? 1 : 0)), dots: val.X.map((p, i) => [p[0], p[1], val.y[i]]), stats: [['selected threshold', f(e.selected)], ['validation accuracy (slider t)', f(e.validation.accuracy)], ['test TP / FP', `${e.test.tp} / ${e.test.fp}`], ['test FN / TN', `${e.test.fn} / ${e.test.tn}`], ['test accuracy (selected t)', f(e.test.accuracy)], ['test precision (selected t)', f(e.test.precision)], ['test recall (selected t)', f(e.test.recall)]] }) } },
 }

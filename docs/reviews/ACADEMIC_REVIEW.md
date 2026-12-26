@@ -24,7 +24,7 @@ Post-integration count note (26 December 2026): after Batch 11 integration the r
 | 1. kNN | Worked examples and Cover–Hart/Stone statements agree with the stated assumptions. | `knnPredict` tie rule sends a two-class tie to the nearest neighbour's class; seed/split reproduce. | Fixed Euclidean chart values to √2·a; clarified which experiments the embedded lab actually supports. | `knnPredict` does not reject non-finite features (F7). |
 | 2. Naive Bayes | Gaussian worked example, prior example, smoothing table and exercises recompute correctly. | `nbFit` uses population variance plus 1e-6, matching the guide's note; `nbPosterior` is stable. | Fixed both additive-smoothing chart series and their caption; described the embedded lab accurately (Gaussian only, no prior/smoothing controls). | Only 2 charts, so `isComplete` is false; status stays `partial`. |
 | 3. Linear Regression | OLS examples, gradient step, VIF, Gauss–Markov wording and exercises recompute correctly. | `olsFit`, `gdFit`, `mse`, `r2` match the stated formulas; divergence detection in the lab works. | None. | Lab uses one full synthetic sample and reports training MSE/R² only; no held-out split (F10). |
-| 4. Logistic Regression | Both worked examples, cross-entropy gradient and threshold statements are correct. | `sigmoid` is branch-stable; `logFit` matches the two-point gradient step. | Corrected the false claim that the lab threshold is fixed at 0.5; mentioned the threshold slider. | Lab moves the threshold while reporting test metrics, so a visitor can tune on test data (F8). |
+| 4. Logistic Regression | Both worked examples, cross-entropy gradient and threshold statements are correct. | `sigmoid` is branch-stable; `logFit` matches the two-point gradient step. | Corrected the false claim that the lab threshold is fixed at 0.5; mentioned the threshold slider. F8 fix: train/validation/test split, validation-only threshold selection, fixed test metrics at the selected threshold. | None for the threshold protocol; the lab remains unregularised and binary. |
 | 5. SVM | Three-point hard-margin example, primal/dual values (both 0.25), margin 2√2 and KKT statements recompute correctly. | SMO passes the worked example; overlapping RBF and `maxIter = 0` cases are finite and reproducible. | None. | Kernel-comparison panel uses test accuracy; the lab labels this exploratory (F9). |
 | 6. k-Means | Five-number worked example: 168.000001 → 67.990001 → 43.998001 → 6.666001, converged after the next assignment. | `kmInit` picks distinct observations; `kmStep` keeps empty-cluster centroids; inertia is non-increasing. | None. | No k-means++, silhouette or automatic k; the guide and lab already say so. |
 | 7. PCA | Four-point example: covariance eigenvalues 6 and 2/3, ratio 0.9, reconstruction error 2/3. | `pca3` sample covariance and population MSE match the lab's `(n−1)/n × discarded eigenvalues` note; `eigenSym3` residuals below 3e-13 on seeded PSD matrices. | None. | `pca3` with one row returns NaN (F6); not reachable from the lab, which enforces n ≥ 20. |
@@ -88,12 +88,12 @@ Severity reflects impact on a learner or on the rubric; "fixed" means changed on
 - Proposed fix (not applied; shared lab kernel): reject non-finite training and query coordinates in `knnPredict`.
 - Why not fixed: shared kernel; keep the change for owner approval.
 
-### F8 — Logistic Regression lab lets visitors tune the threshold on the test split (medium; needs design/owner approval)
+### F8 — Logistic Regression lab let visitors tune the threshold on the test split (medium; fixed)
 
-- File: `src/pages/Labs2.tsx`, `LogRegLab` (lines 93–102).
-- Problem: `split(...)` creates train/test; the threshold slider is applied to `test`, and test accuracy/precision/recall are displayed. Moving the slider to maximise test metrics is test-set tuning, which the guide correctly warns against.
-- Status: guide text now warns; lab behaviour not changed. A proper fix would add a validation split (or cross-validation) and keep test metrics fixed until the threshold is chosen.
-- Why not fixed: `Labs2.tsx` also contains the reserved Decision Tree lab and is shared lab code; changing the data protocol is a design decision.
+- Files: `src/pages/Labs2.tsx` (`LogRegLab`), `src/ml/explore.ts` (`classification-sim`), `src/ml/evaluation.ts`.
+- Problem: `split(...)` created train/test; the threshold slider was applied to `test`, and test accuracy/precision/recall were displayed. Moving the slider to maximise test metrics is test-set tuning, which the guide correctly warns against.
+- Fix: `src/ml/evaluation.ts` adds `split3` (deterministic disjoint train/validation/test split), `selectThreshold` (validation-only accuracy maximiser with deterministic tie-break towards 0.5) and `evaluateValidationThreshold` (validation metrics at the slider threshold; test metrics only at the validation-selected threshold, using the shared `confusion` helper). `LogRegLab` fits on training only and shows validation exploration plus test metrics that do not change when the slider moves; the Batch 11 `classification-sim` lab follows the same protocol. Both guides now describe the protocol accurately.
+- Guards: `src/ml/evaluation.test.ts` (split sizes, shared `confusion` metrics, validation selection, slider invariance, and proof that test labels/scores cannot change `selected`), `src/content/f8.test.ts`, `src/pages/LogRegLab.test.tsx`.
 
 ### F9 — SVM lab compares kernels on test accuracy (low; documented limitation)
 
@@ -138,6 +138,8 @@ Severity reflects impact on a learner or on the rubric; "fixed" means changed on
 ## 5. Test coverage added
 
 - `src/content/academic-review.test.ts`: checks the corrected Naive Bayes smoothing series, the corrected kNN Euclidean/Manhattan series, and the Logistic Regression threshold wording.
+- `src/ml/evaluation.test.ts`: checks three-way split determinism/disjointness, metric parity with `confusion`, validation-only threshold selection, slider invariance of test metrics, and that changing test labels or scores cannot change the selected threshold (including for `classification-sim`).
+- `src/content/f8.test.ts` and `src/pages/LogRegLab.test.tsx`: check the guide protocol wording and the rendered validation/test labels.
 - `src/ml/review.test.ts`: checks kNN tie policy, one-class Naive Bayes, zero-epoch logistic regression, overlapping-class SVM reproducibility/finiteness, `maxIter = 0` SVM, exact 3D PCA axis-aligned cloud, identical-point/zero-matrix PCA, and Jacobi eigenpair residuals/orthonormality on 25 seeded PSD matrices.
 
 All new tests pass. Existing kernel tests were not weakened.

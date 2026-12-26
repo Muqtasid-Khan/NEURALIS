@@ -4,6 +4,7 @@ import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
 import { Tex } from '../components/edu/Rich'
 import { blobs, moons, split, accuracy, rng, gauss } from '../ml/core'
+import { split3, evaluateValidationThreshold } from '../ml/evaluation'
 import { nbFit, nbLogJoint, nbPosterior, olsFit, gdFit, mse, r2, logFit, treeFit, treePredict, leaves } from '../ml/more'
 const pc = (v: number) => formatPercent(v, 4)
 const SYN = 'Data: synthetic, generated in your browser with a seeded generator (not real-world data). All numbers are computed live.'
@@ -92,14 +93,28 @@ export function LinRegLab() {
 }
 export function LogRegLab() {
   const [lr, setLr] = useState(0.1), [ep, setEp] = useState(300), [th, setTh] = useState(0.5), [gap, setGap] = useState(2), [seed, setSeed] = useState(5)
-  const r = useMemo(() => { const { train, test } = split(blobs(240, [[0, 0], [gap, gap]], 1, seed), 0.3, seed); return { train, test, m: logFit(train, lr, ep) } }, [lr, ep, gap, seed])
-  const pred = (p: number[]) => (r.m.prob(p) >= th ? 1 : 0), yh = r.test.X.map(pred)
-  const tp = yh.filter((v, i) => v === 1 && r.test.y[i] === 1).length, fp = yh.filter((v, i) => v === 1 && r.test.y[i] === 0).length, fn = yh.filter((v, i) => v === 0 && r.test.y[i] === 1).length
-  return <Lab title="Logistic regression" intro="A linear score is squashed by the sigmoid into a probability and trained by gradient descent on cross-entropy. The decision threshold is yours to change."
+  const r = useMemo(() => {
+    const { train, val, test } = split3(blobs(240, [[0, 0], [gap, gap]], 1, seed), 0.2, 0.2, seed)
+    const m = logFit(train, lr, ep)
+    return { train, val, test, m, valScores: val.X.map(m.prob), testScores: test.X.map(m.prob) }
+  }, [lr, ep, gap, seed])
+  const e = evaluateValidationThreshold(r.valScores, r.val.y, r.testScores, r.test.y, th)
+  const pred = (p: number[]) => (r.m.prob(p) >= th ? 1 : 0)
+  const pr = (v: number) => (Number.isFinite(v) ? pc(v) : 'n/a')
+  return <Lab title="Logistic regression" intro="A linear score is squashed by the sigmoid into a probability and trained by gradient descent on cross-entropy. The model is fitted on the training split; the threshold slider explores validation data, and test metrics are reported at the threshold selected on validation."
     math={<><div>p(x) = σ(wᵀx + b) = 1 / (1 + e^−(wᵀx+b))</div><div>L = −(1/n) Σ [y log p + (1−y) log(1−p)]</div></>} note={SYN}
     controls={<><Slider label="Learning rate η" v={lr} set={setLr} min={0.01} max={1} step={0.01} /><Slider label="Epochs" v={ep} set={setEp} min={1} max={1000} /><Slider label="Threshold t" v={th} set={setTh} min={0.05} max={0.95} step={0.05} /><Slider label="Class gap" v={gap} set={setGap} min={0.5} max={4} step={0.5} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
-    <Plot pts={[...r.train.X, ...r.test.X]} lab={[...r.train.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => pred([x, y])} />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="Test accuracy" v={pc(accuracy(yh, r.test.y))} /><Stat k="Precision" v={tp + fp ? pc(tp / (tp + fp)) : 'n/a'} /><Stat k="Recall" v={tp + fn ? pc(tp / (tp + fn)) : 'n/a'} /><Stat k="Train log-loss" v={formatNumber(r.m.loss, 6)} /></div></Lab>
+    <Plot pts={[...r.train.X, ...r.val.X, ...r.test.X]} lab={[...r.train.y, ...r.val.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => pred([x, y])} />
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+      <Stat k="Validation accuracy (slider t)" v={pc(e.validation.accuracy)} />
+      <Stat k="Validation precision (slider t)" v={pr(e.validation.precision)} />
+      <Stat k="Validation recall (slider t)" v={pr(e.validation.recall)} />
+      <Stat k="Selected threshold (validation)" v={formatNumber(e.selected, 6)} />
+      <Stat k="Test accuracy (selected t)" v={pc(e.test.accuracy)} />
+      <Stat k="Test precision (selected t)" v={pr(e.test.precision)} />
+      <Stat k="Test recall (selected t)" v={pr(e.test.recall)} />
+      <Stat k="Train log-loss" v={formatNumber(r.m.loss, 6)} />
+    </div></Lab>
 }
 export function TreeLab() {
   const [depth, setDepth] = useState(3), [noise, setNoise] = useState(0.25), [seed, setSeed] = useState(7)
