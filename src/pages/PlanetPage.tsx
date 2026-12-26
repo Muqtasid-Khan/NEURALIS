@@ -6,6 +6,7 @@ import { LABS } from './labs'
 import { CONTENT } from '../content/registry'
 import { buildPlanetUnits } from '../data/planetCurriculum'
 import { KNOWLEDGE_SOURCES, knowledgeForPlanet } from '../data/planetKnowledge'
+import PlanetAtmosphere from '../components/planet/PlanetAtmosphere'
 import PlanetExperience from '../components/planet/PlanetExperience'
 
 const Study = lazy(() => import('../components/edu/StudyPlanet'))
@@ -26,6 +27,7 @@ export default function PlanetPage() {
   if (!knowledge) return <Navigate to={'/galaxy/' + galaxy.id} replace />
 
   return <div key={galaxy.id + planet.id} className={reduced ? 'pw-reduced' : ''}>
+    <PlanetAtmosphere planetId={planet.id}>
     <PlanetExperience
       galaxy={galaxy}
       planet={planet}
@@ -36,5 +38,6 @@ export default function PlanetPage() {
       Lab={Lab}
       Study={hasStudy ? <Suspense fallback={<p className="px-6 py-12" style={{ color: 'var(--muted)' }}>Loading study guide…</p>}><Study planetId={planet.id} title={planet.title} color={galaxy.color} Lab={Lab} /></Suspense> : undefined}
     />
+    </PlanetAtmosphere>
   </div>
 }
