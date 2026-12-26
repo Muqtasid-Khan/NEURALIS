@@ -23,3 +23,7 @@ Unclassified: House price, Spam, Evaluation, Churn, Dimensionality reduction, Fa
 ## Student performance (third upgrade)
 Before: one actual-vs-predicted scatter. After: contribution bars, exact calculation, two-profile what-if, train/test metrics, residual plot.
 Verification reported in supplied patch: unit tests; headless Chromium at 360/768/1280 px. Re-run on this branch; real phones, screen reader and full keyboard pass remain unchecked.
+
+## PCA (fourth upgrade)
+Before: 2D cloud on the shared `Plot`. After: rotatable 3D cloud, stepped centring/axes/projection/reconstruction, eigenpair tables.
+Checked: unit tests; headless Chromium desktop and mobile. Not checked: real phones, pinch gesture, screen reader.
