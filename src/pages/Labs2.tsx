@@ -4,7 +4,7 @@ import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
 import { Tex } from '../components/edu/Rich'
 import { blobs, moons, split, accuracy, rng, gauss } from '../ml/core'
-import { nbFit, nbLogJoint, nbPosterior, olsFit, gdFit, mse, r2, logFit, treeFit, treePredict, leaves, pca2 } from '../ml/more'
+import { nbFit, nbLogJoint, nbPosterior, olsFit, gdFit, mse, r2, logFit, treeFit, treePredict, leaves } from '../ml/more'
 const pc = (v: number) => formatPercent(v, 4)
 const SYN = 'Data: synthetic, generated in your browser with a seeded generator (not real-world data). All numbers are computed live.'
 export function NaiveBayesLab() {
@@ -111,16 +111,4 @@ export function TreeLab() {
     <Plot pts={[...r.train.X, ...r.test.X]} lab={[...r.train.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => treePredict(r.t, [x, y])} />
     <div className="grid grid-cols-3 gap-3 mt-4"><Stat k="Train accuracy" v={pc(accuracy(r.train.X.map(x => treePredict(r.t, x)), r.train.y))} /><Stat k="Test accuracy" v={pc(accuracy(r.test.X.map(x => treePredict(r.t, x)), r.test.y))} /><Stat k="Leaves" v={leaves(r.t)} /></div>
     <div className="flex gap-2 flex-wrap font-mono text-sm mt-4">{r.sw.map(s => <span key={s[0]} className="border rounded px-2 py-1" style={{ borderColor: 'var(--line)' }}>d={s[0]}: train {pc(s[1])}, test {pc(s[2])}</span>)}</div></Lab>
-}
-export function PcaLab() {
-  const [ang, setAng] = useState(35), [ratio, setRatio] = useState(4), [seed, setSeed] = useState(2)
-  const r = useMemo(() => { const g = rng(seed), th = ang * Math.PI / 180, X = Array.from({ length: 200 }, () => { const u = ratio * gauss(g), v = gauss(g); return [u * Math.cos(th) - v * Math.sin(th), u * Math.sin(th) + v * Math.cos(th)] }); const p = pca2(X)
-    const err = X.reduce((s, q) => { const d = [q[0] - p.mean[0], q[1] - p.mean[1]], t = d[0] * p.v1[0] + d[1] * p.v1[1]; return s + (d[0] - t * p.v1[0]) ** 2 + (d[1] - t * p.v1[1]) ** 2 }, 0) / (X.length - 1); return { X, p, err } }, [ang, ratio, seed])
-  const { p } = r, ln = (v: number[], s: number, c: string) => ({ a: [p.mean[0] - v[0] * s, p.mean[1] - v[1] * s], b: [p.mean[0] + v[0] * s, p.mean[1] + v[1] * s], c })
-  return <Lab title="Principal component analysis" intro="PCA finds orthogonal directions of greatest variance: the eigenvectors of the covariance matrix. Rotate the cloud and the principal axes follow."
-    math={<><div>Σ = (1/(n−1)) Σᵢ (xᵢ−x̄)(xᵢ−x̄)ᵀ,   Σv = λv</div><div>explained variance ratio = λ₁ / (λ₁ + λ₂)</div></>} note={SYN + ' Amber = PC1, red = PC2.'}
-    controls={<><Slider label="Rotation (degrees)" v={ang} set={setAng} min={0} max={90} /><Slider label="Spread ratio" v={ratio} set={setRatio} min={1} max={8} step={0.5} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
-    <Plot pts={r.X} lab={r.X.map(() => 0)} lines={[ln(p.v1, 2 * Math.sqrt(p.l1), '#E8B45B'), ln(p.v2, 2 * Math.sqrt(p.l2), '#e07a8f')]} />
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4"><Stat k="λ₁ / λ₂" v={`${formatNumber(p.l1, 6)} / ${formatNumber(p.l2, 6)}`} /><Stat k="PC1 explains" v={pc(p.l1 / (p.l1 + p.l2))} /><Stat k="PC1 angle" v={formatNumber(Math.atan2(p.v1[1], p.v1[0]) * 180 / Math.PI, 6) + '°'} /><Stat k="1-D recon. error" v={formatNumber(r.err, 6)} /></div>
-    <p className="text-sm mt-3" style={{ color: 'var(--muted)' }}>Check: the reconstruction error after keeping one component equals λ₂ ({formatNumber(p.l2, 6)}), the variance discarded.</p></Lab>
 }

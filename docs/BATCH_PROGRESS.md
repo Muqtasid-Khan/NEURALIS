@@ -306,3 +306,6 @@ Next pending planet in roadmap order: 48 (`decision-boundary`). The older "Batch
 
 ## Visualization upgrade - Student Performance Predictor
 Planet stays `partial`: lab rebuilt, academic review of guide and lab still pending.
+
+## Visualization upgrade - PCA
+Planet stays `partial`: 3D lab added, academic review of guide and lab still pending.
