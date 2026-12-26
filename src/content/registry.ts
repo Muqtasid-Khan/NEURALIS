@@ -42,6 +42,15 @@ export const GUIDES: Record<string, Versions> = {
   'viz-3d': { en: () => import('./algorithms/viz-3d.en') },
   'animation-lab': { en: () => import('./algorithms/animation-lab.en') },
   'neural-net': { en: () => import('./algorithms/neural-net.en') },
+  'face-detection': { en: () => import('./algorithms/face-detection.en') },
+  'student-performance': { en: () => import('./algorithms/student-performance.en') },
+  'customer-segmentation': { en: () => import('./algorithms/customer-segmentation.en') },
+  'house-price': { en: () => import('./algorithms/house-price.en') },
+  'text-classifier': { en: () => import('./algorithms/text-classifier.en') },
+  'eval-workbench': { en: () => import('./algorithms/eval-workbench.en') },
+  'churn': { en: () => import('./algorithms/churn.en') },
+  'dimred-studio': { en: () => import('./algorithms/dimred-studio.en') },
+  'face-demo': { en: () => import('./algorithms/face-demo.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -87,4 +96,13 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'viz-3d': 'partial',
   'animation-lab': 'partial',
   'neural-net': 'partial',
+  'face-detection': 'partial',
+  'student-performance': 'partial',
+  'customer-segmentation': 'partial',
+  'house-price': 'partial',
+  'text-classifier': 'partial',
+  'eval-workbench': 'partial',
+  'churn': 'partial',
+  'dimred-studio': 'partial',
+  'face-demo': 'partial',
 }

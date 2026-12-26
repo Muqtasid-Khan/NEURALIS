@@ -296,3 +296,10 @@ the build, then commit on `feature/workbuddy-planet-content`.
 Kernels `src/ml/viz.ts`, labs `src/components/labs/VizLabs.tsx`, tests `src/ml/batch9.test.tsx`.
 Open: guides are much shorter than the full academic thresholds; labs are bundled in the main script, not lazy-loaded;
 3D is SVG points only (no shaded surfaces or drag rotation); neural network has forward propagation only.
+
+## Batch 10 - Application planets 11-19
+
+Nine `partial` guides with synthetic or hand-written demonstration labs. Guides 47/97.
+Kernels `src/ml/apps.ts`, `apps2.ts`, `apps3.ts`; labs `src/pages/AppLabs*.tsx`; tests `src/ml/batch10*.test.*`.
+Open: guides are well below the full academic thresholds; labs are not lazy-loaded; several references unchecked.
+Next pending planet in roadmap order: 48 (`decision-boundary`). The older "Batch 8d" note above is superseded.
