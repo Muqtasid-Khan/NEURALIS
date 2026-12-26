@@ -31,7 +31,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
     const mobile = window.matchMedia('(pointer: coarse)').matches
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.5)
       el.width = Math.round(w * dpr); el.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const count = mobile ? 28 + variant % 9 : 60 + variant % 17
@@ -48,7 +48,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
     }
     const down = (e: PointerEvent) => {
       move(e)
-      if (weather === 'r') ripples.push({ x: e.clientX, y: e.clientY, age: 0 })
+      if (weather === 'r' && ripples.length < 16) ripples.push({ x: e.clientX, y: e.clientY, age: 0 })
     }
     const leave = () => { pointer = { x: -1000, y: -1000, time: 0 } }
     const draw = (now: number) => {
@@ -62,7 +62,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
         drawSpecial(ctx, weather, variant, particles, w, h, elapsed, dt, px, py, recent)
       } else if (weather === 's') {
         for (const p of particles) {
-          p.y += (15 + p.speed * 23) * dt
+          p.y += (15 + p.speed * 23) * (0.8 + (variant % 7) * 0.06) * dt
           p.x += Math.sin(elapsed * 0.7 + p.phase) * 10 * dt
           const dx = p.x - px, dy = p.y - py, d = Math.hypot(dx, dy)
           if (recent && d < 95 && d > 0.1) {
@@ -73,13 +73,13 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
           if (p.x < -10) p.x = w + 5
           if (p.x > w + 10) p.x = -5
           ctx.beginPath(); ctx.fillStyle = 'rgba(215,235,255,' + (0.24 + p.size * 0.12) + ')'
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill()
+          ctx.arc(p.x, p.y, p.size * (0.85 + (variant % 5) * 0.07), 0, Math.PI * 2); ctx.fill()
         }
       } else if (weather === 'r') {
         ctx.strokeStyle = 'rgba(130,195,235,0.30)'; ctx.lineWidth = 1
         ctx.beginPath()
         for (const p of particles) {
-          p.y += (180 + p.speed * 170) * dt; p.x -= 30 * dt
+          p.y += (180 + p.speed * 170) * (0.8 + (variant % 7) * 0.06) * dt; p.x -= 30 * dt
           if (p.y > h + 15) { p.y = -15; p.x = Math.random() * w }
           if (p.x < -10) p.x = w + 5
           ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 3, p.y + 8 + p.size * 2)
@@ -102,7 +102,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
           ctx.beginPath(); ctx.moveTo(0, 0)
           for (let x = 0; x <= w + 20; x += 20) {
             const pull = recent ? Math.max(0, 1 - Math.abs(x - px) / 250) * Math.min(py * 0.1, 45) : 0
-            const y = h * (0.08 + i * 0.045) + Math.sin(x / (140 + i * 35) + elapsed * 0.35 + i) * 24 + pull
+            const y = h * (0.08 + i * 0.045) + Math.sin(x / (140 + i * 35) + elapsed * (0.28 + (variant % 7) * 0.025) + i + variant * 0.15) * 24 + pull
             ctx.lineTo(x, y)
           }
           ctx.lineTo(w, 0); ctx.closePath(); ctx.fillStyle = grad; ctx.fill()
@@ -143,7 +143,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
         setEnabled(next)
         try { localStorage.setItem(KEY, next ? 'on' : 'off') } catch { /* storage unavailable */ }
       }}>
-      <span aria-hidden="true">✧</span> {profile.label} · {active ? 'On' : 'Off'}
+      <span aria-hidden="true">✧</span> {profile?.label} · {active ? 'On' : 'Off'}
     </button>
   </>
 }
