@@ -19,9 +19,40 @@ import { SECTIONS } from './data/sections'
 export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
   useEffect(() => {
-    const [, area, gid, pid] = pathname.split('/'), g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined, pl = g?.planets.find(x => x.id === pid)
+    const [, area, gid, pid] = pathname.split('/')
+    const g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined
+    const pl = g?.planets.find(x => x.id === pid)
     const name = pl ? pl.title + ' · ' + g!.short : g ? g.title : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'A Universe of Knowledge'
-    document.title = 'NOESITARA — ' + name
+    const title = 'NOESITARA — ' + name
+    const description = pl
+      ? pl.blurb + ' Explore its mathematics, worked examples, validation guidance and interactive learning material on NOESITARA.'
+      : g
+        ? g.purpose + ' Explore the learning planets and machine-learning topics in this galaxy.'
+        : pathname === '/universe'
+          ? 'Explore ten interconnected galaxies covering machine-learning algorithms, mathematical foundations, data science and interactive experiments.'
+          : 'Explore machine learning through mathematical foundations, learning planets and interactive laboratories.'
+
+    document.title = title
+    let descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    if (!descriptionTag) {
+      descriptionTag = document.createElement('meta')
+      descriptionTag.name = 'description'
+      document.head.appendChild(descriptionTag)
+    }
+    descriptionTag.content = description
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.rel = 'canonical'
+      document.head.appendChild(canonical)
+    }
+    canonical.href = 'https://noesitara.vercel.app' + pathname
+
+    let ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')
+    if (ogTitle) ogTitle.content = title
+    let ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
+    if (ogDescription) ogDescription.content = description
   }, [pathname])
   const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
