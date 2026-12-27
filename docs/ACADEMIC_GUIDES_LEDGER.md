@@ -5,3 +5,6 @@ Branch `feature/universal-academic-guides`, from main 5dae455. Registry: 97 plan
 - Now: 62 guided, 35 missing. Existing 59 guides: not yet audited.
 
 Missing: regression-sim, clustering-sim, overfitting-sim, validation-sim, hyperparameter-sim, performance-sim, playground, hyperparameter-explorer, model-comparison, scaling-experiments, noise-experiments, complexity-experiments, initialization, sensitivity, healthcare, finance, education, business, image-recognition, case-studies, python-basics, numpy, pandas, matplotlib, model-implementation, code-examples, python-lab, mcq, numerical, algorithm-questions, math-challenges, quizzes, feedback, viva, progress.
+
+## feature/noesitara-final-completion (from main 108fd94)
+Added (partial): regression-sim, clustering-sim, overfitting-sim, validation-sim. Now 66 guided, 31 missing (this supersedes the list above).
