@@ -1,6 +1,6 @@
 # 97-planet audit (structural coverage)
 
-82/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
+89/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
 
 | Planet ID | Name | Galaxy | Guide | Math | Examples/Questions | References | Browser | Remaining |
 |---|---|---|---|---|---|---|---|---|
@@ -85,14 +85,14 @@
 | face-pipeline | Face Pipeline | Applications | implemented | not verified | review | not verified | not run | review |
 | case-studies | Case Studies | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
 | semester-project | Semester Project | Applications | implemented | not verified | review | not verified | not run | review |
-| python-basics | Python Basics | Python | missing | — | guide | — | not run | guide |
-| numpy | NumPy | Python | missing | — | guide | — | not run | guide |
-| pandas | Pandas | Python | missing | — | guide | — | not run | guide |
-| matplotlib | Matplotlib | Python | missing | — | guide | — | not run | guide |
+| python-basics | Python Basics | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| numpy | NumPy | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| pandas | Pandas | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| matplotlib | Matplotlib | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
 | sklearn | Scikit-learn | Python | implemented | not verified | review | not verified | not run | review |
-| model-implementation | Model Implementation | Python | missing | — | guide | — | not run | guide |
-| code-examples | Code Examples | Python | missing | — | guide | — | not run | guide |
-| python-lab | Python Lab | Python | missing | — | guide | — | not run | guide |
+| model-implementation | Model Implementation | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| code-examples | Code Examples | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| python-lab | Python Lab | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
 | mcq | MCQ Assessment | Assessment | missing | — | guide | — | not run | guide |
 | numerical | Numerical | Assessment | missing | — | guide | — | not run | guide |
 | algorithm-questions | Algorithm Questions | Assessment | missing | — | guide | — | not run | guide |
