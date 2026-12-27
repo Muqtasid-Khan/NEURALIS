@@ -65,7 +65,7 @@ html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover{backgrou
 .site-footer{width:100%;padding:1rem 1.25rem 1.15rem;border-top:0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--panel) 36%,transparent));color:var(--muted);font-family:'IBM Plex Sans',system-ui,sans-serif}
 .site-footer-inner{max-width:720px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;text-align:center}
 .site-footer-inner::before{content:"";display:block;width:min(520px,82vw);height:1px;flex:none;margin:0 auto .62rem;background:var(--line)}
-.site-footer-logo{position:relative;left:11.1%;display:block;width:min(170px,48vw);height:auto;max-height:28px;object-fit:contain;opacity:.96}
+.site-footer-logo{position:static;display:block;width:min(170px,48vw);height:auto;max-height:28px;margin:0 auto;object-fit:contain;opacity:.96}
 .site-footer-credit{width:100%;margin:0;font-size:.76rem;line-height:1.45;letter-spacing:.01em;text-align:center;color:var(--text);opacity:.86}
 .site-footer-credit strong{font-weight:600;color:#E8C98F}
 .site-footer-note{display:block;margin-top:.08rem;font-size:.68rem;line-height:1.4;letter-spacing:.015em;text-transform:none;color:#9CCBC3;opacity:.9;text-align:center}
