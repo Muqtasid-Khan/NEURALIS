@@ -10,7 +10,7 @@ export default planet({ id: 'case-studies', title: "Real-world ML Case Studies",
  ] },
  { id: 'practice', title: 'Worked example and practice', kind: 'practice', blocks: [
   example("One large miss", "Actual 10, 12, 14, 40; forecast 11, 11, 15, 30.", ["4 periods"], r`MAE,\;RMSE`, [r`MAE=13/4=3.25,\quad RMSE=\sqrt{103/4}=5.07`], "MAE 3.25, RMSE 5.07", "RMSE reacts more strongly to the miss."),
-  chart({ title: "Effect of the largest error", xLabel: "largest error", yLabel: "score", caption: "Compare a demand forecast using two error measures", params: [{ id: 'a', label: "other errors", min: 0, max: 5, step: 1, init: 1 }], build: v => [{ name: "score", pts: Array.from({length:11},(_,i):[number,number]=>[2*i,(3*v.a+2*i)/4]) }] }),
+  chart({ title: "Effect of the largest error", xLabel: "largest error", yLabel: "score", caption: "Compare a demand forecast using two error measures", params: [{ id: 'a', label: "other errors", min: 0, max: 5, step: 1, init: 1 }], build: v => [{ name: "score", pts: Array.from({length:11},(_,i):[number,number]=>[2*i,(3*v.a+2*i)/4]) }, { name: "RMSE", pts: Array.from({length:11},(_,i):[number,number]=>[2*i,Math.sqrt((3*v.a**2+(2*i)**2)/4)]) }] }),
   quiz([{ q: "Which metric penalises large errors more?", options: ["RMSE","MAE","Both equally","Neither"], correct: 0, why: "Errors are squared." }]),
   exercises([{ level: 'intermediate', q: "Find MAE and RMSE if all four errors equal 2.", answer: "Both equal 2." }]),
   refs(["R. Hyndman and G. Athanasopoulos, Forecasting: Principles and Practice, OTexts (not verified online)."]),
