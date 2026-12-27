@@ -5,7 +5,7 @@ export default planet({ id: 'education', title: "Education Applications", subtit
   p(r`The problem: Estimate pass probability to offer support. All numbers here are synthetic and illustrative.`),
   def("Logistic model", r`A sigmoid applied to a linear score of study hours $h$.`),
   p(r`The model assumes the log-odds of passing are linear in $h$. The coefficients here are chosen for illustration, not fitted to real students.`),
-  eq("Logistic model", r`p(h)=\frac{1}{1+e^{-(b_0+b_1h)}}`),
+  eq("Logistic model", r`p(h)=\frac{1}{1+e^{-(b_0+b_1h)}`),
   p(r`Hours are associated with results but the model does not prove cause. Use predictions to offer support, never to deny opportunity, and check errors across groups.`),
  ] },
  { id: 'practice', title: 'Worked example and practice', kind: 'practice', blocks: [
