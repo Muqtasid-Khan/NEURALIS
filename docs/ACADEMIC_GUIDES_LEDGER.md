@@ -11,3 +11,6 @@ Added (partial): regression-sim, clustering-sim, overfitting-sim, validation-sim
 
 ## feature/complete-academic-guides (from main 71a7488)
 Added (partial): hyperparameter-sim, performance-sim, initialization, sensitivity. 70 guided, 27 missing; see FINAL_97_PLANET_AUDIT.md.
+
+## feature/remaining-guides-fixes
+ROC generated from scores; initialization assumptions corrected. Added (partial): scaling-experiments, noise-experiments. 72 guided, 25 missing (see audit).
