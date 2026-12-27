@@ -69,6 +69,7 @@ export default function App() {
     let ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
     if (ogDescription) ogDescription.content = description
   }, [pathname, c])
+  const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   // Render the private admin surface directly, outside the public site shell and router fallback.
