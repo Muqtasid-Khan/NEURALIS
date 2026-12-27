@@ -84,6 +84,8 @@ function Star({ color, reduced, onOpenAdmin }: {
   const camera = useThree(s => s.camera) as THREE.PerspectiveCamera
   const controls = useThree(s => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null
   const elapsed = useRef(0), opened = useRef(false), starGroup = useRef<THREE.Group>(null)
+  const approachPosition = useMemo(() => new THREE.Vector3(0, 0, 2.35), [])
+  const approachTarget = useMemo(() => new THREE.Vector3(0, 0, 0), [])
   useCursor(hovered)
   const mat = useDisposable(() => new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uC: { value: color.clone().lerp(new THREE.Color('#ffffff'), 0.5) }, uD: { value: color.clone().multiplyScalar(0.9) } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -94,13 +96,13 @@ function Star({ color, reduced, onOpenAdmin }: {
   const glow = useDisposable(() => glowGeometry('#' + color.getHexString(), 15), [color]), sprite = useSpriteMaterial(0.8, reduced)
   useFrame(({ clock }, dt) => {
     mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime
-    const lift = hovered ? 1.12 : 1
-    if (starGroup.current) starGroup.current.scale.lerp(new THREE.Vector3(lift, lift, lift), 1 - Math.exp(-dt * 9))
+    const lift = hovered ? 1.12 : 1, hoverEase = 1 - Math.exp(-dt * 9)
+    if (starGroup.current) starGroup.current.scale.setScalar(starGroup.current.scale.x + (lift - starGroup.current.scale.x) * hoverEase)
     if (approaching) {
       elapsed.current += Math.min(dt, 0.05)
       const k = 1 - Math.exp(-dt * 2.6)
-      camera.position.lerp(new THREE.Vector3(0, 0, 2.35), k)
-      if (controls) { controls.target.lerp(new THREE.Vector3(0, 0, 0), k); controls.update() }
+      camera.position.lerp(approachPosition, k)
+      if (controls) { controls.target.lerp(approachTarget, k); controls.update() }
       camera.fov += (66 - camera.fov) * k; camera.updateProjectionMatrix()
       if (elapsed.current >= 1.35 && !opened.current) { opened.current = true; onOpenAdmin() }
     }
