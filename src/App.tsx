@@ -10,6 +10,7 @@ import { SECTIONS } from './data/sections'
 import SiteFooter from './components/SiteFooter'
 
 // Route-level code splitting keeps 3D laboratories, planet readers and assessments out of the first paint.
+const DashboardPreview = lazy(() => import('./admin-preview/DashboardPreview'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const PcaLab = lazy(() => import('./components/labs/PcaLab3D'))
 const UniverseHome = lazy(() => import('./pages/UniverseHome'))
@@ -98,6 +99,8 @@ export default function App() {
         <Route path="/" element={<LandingPage />} /><Route path="/universe" element={<UniverseHome />} />
         <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
         <Route path="/admin" element={<AdminPage />} />
+        <Route path="/admin-preview" element={<DashboardPreview />} />
+        <Route path="/admin-preview/galaxy/:gid" element={<DashboardPreview />} />
         <Route path="/readiness" element={<Readiness />} />
         <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/random-forest" element={<ForestLab />} /><Route path="/svm" element={<SvmLab />} /><Route path="/pca" element={<PcaLab />} />
         {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
 import { useDisposable } from './dispose'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { OrbitControls, Stars, Html } from '@react-three/drei'
+import { OrbitControls, Stars, Html, useCursor } from '@react-three/drei'
 import * as THREE from 'three'
 import { Galaxy, Orbit, Planet, orbitFor } from '../data/universe'
 import { CameraRig, DebugProbe, announce, usePulse } from './shared'
@@ -75,7 +75,13 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
 }
 
 /** The galaxy's own sun: a granulated photosphere, a soft corona sprite, and a pulsing core. */
-function Star({ color, reduced }: { color: THREE.Color; reduced: boolean }) {
+function Star({ color, reduced, onOpenAdmin }: {
+  color: THREE.Color;
+  reduced: boolean;
+  onOpenAdmin: () => void
+}) {
+  const [hovered, setHovered] = useState(false)
+  useCursor(hovered)
   const mat = useDisposable(() => new THREE.ShaderMaterial({ uniforms: { uTime: { value: 0 }, uC: { value: color.clone().lerp(new THREE.Color('#ffffff'), 0.5) }, uD: { value: color.clone().multiplyScalar(0.9) } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `varying vec3 vP; uniform float uTime; uniform vec3 uC, uD; ${NOISE_GLSL}
@@ -84,7 +90,52 @@ function Star({ color, reduced }: { color: THREE.Color; reduced: boolean }) {
       }` }), [color])
   const glow = useDisposable(() => glowGeometry('#' + color.getHexString(), 15), [color]), sprite = useSpriteMaterial(0.8, reduced)
   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
-  return <group><mesh><sphereGeometry args={[0.6, 48, 32]} /><primitive object={mat} attach="material" /></mesh><points geometry={glow} material={sprite} frustumCulled={false} /></group>
+  return (
+    <group>
+      <mesh
+        onPointerOver={e => {
+          e.stopPropagation()
+          setHovered(true)
+        }}
+        onPointerOut={() => setHovered(false)}
+        onClick={e => {
+          e.stopPropagation()
+          onOpenAdmin()
+        }}
+      >
+        <sphereGeometry args={[0.6, 48, 32]} />
+        <primitive object={mat} attach="material" />
+      </mesh>
+      {hovered && (
+        <Html
+          center
+          position={[0, 1.25, 0]}
+          zIndexRange={[25, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div style={{
+            color: '#' + color.getHexString(),
+            background: 'rgba(8, 10, 25, 0.9)',
+            border: '1px solid currentColor',
+            borderRadius: '20px',
+            padding: '6px 12px',
+            fontSize: '12px',
+            fontWeight: 600,
+            whiteSpace: 'nowrap',
+            boxShadow: '0 0 18px currentColor'
+          }}>
+            ✦ Galaxy Admin
+          </div>
+        </Html>
+      )}
+      <points
+        geometry={glow}
+        material={sprite}
+        frustumCulled={false}
+        raycast={() => {}}
+      />
+    </group>
+  )
 }
 function HostGalaxy({ galaxy, index, pts, reduced }: { galaxy: Galaxy; index: number; pts: number; reduced: boolean }) {
   const kind = galaxyKind(index), geo = useDisposable(() => galaxyGeometry(kind, galaxy.color, index, Math.round(3800 * pts)), [kind, galaxy.color, index, pts])
@@ -95,8 +146,8 @@ function HostGalaxy({ galaxy, index, pts, reduced }: { galaxy: Galaxy; index: nu
 /** Canvas props are module constants: R3F re-configures the renderer on every re-render, so anything that changes identity (or value) per render is applied again. */
 const CANVAS = { camera: { position: [0, 4, 27] as [number, number, number], fov: 50, near: 0.05, far: 600 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.setClearColor('#02060d', 1) } }
 
-export interface GalaxySceneProps { galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
-export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
+export interface GalaxySceneProps { onOpenAdmin: () => void; galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
+export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
   const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
   useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   const targets = useRef(new Map<string, THREE.Object3D>())
@@ -109,7 +160,7 @@ export default function GalaxyScene({ galaxy, index, selected, onSelect, onHover
       <Nebula a={galaxy.color} b={second} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} />
       <Stars radius={90} depth={50} count={Math.round((reduced ? 0.4 : 1) * 3500 * T.stars)} factor={3} saturation={0.2} fade speed={reduced ? 0 : 0.35} />
       <DeepField colors={deep} reduced={reduced} /><HostGalaxy galaxy={galaxy} index={index} pts={T.points} reduced={reduced} />
-      <Star color={color} reduced={reduced} />
+      <Star color={color} reduced={reduced} onOpenAdmin={onOpenAdmin} />
       {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} fx={T.planetFx} oct={T.oct} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.5} maxDistance={40} enableDamping dampingFactor={0.06} rotateSpeed={0.55} zoomSpeed={0.6} />
       <CameraRig targets={targets} selected={selected} focus={entering ? 0.7 : 3.4} home={14} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
