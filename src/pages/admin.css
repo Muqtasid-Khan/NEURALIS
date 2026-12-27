@@ -37,3 +37,42 @@
  .na-header{align-items:flex-start}
  .na-header>div{width:100%;justify-content:space-between}
 }
+
+
+/* Sign-in screen: center the login card and size it to the available viewport. */
+.na-shell:has(.na-login){
+  min-height:100svh;
+  display:grid;
+  place-items:center;
+  padding:clamp(14px,3vh,28px) clamp(14px,3vw,42px);
+}
+.na-login{
+  width:min(100%,460px);
+  max-width:460px;
+  margin:0;
+  padding:clamp(20px,3vh,32px);
+}
+.na-login>img{display:block;width:clamp(132px,15vw,164px);max-width:100%}
+.na-login .na-kicker{margin:16px 0 10px}
+.na-login h1{font-size:clamp(30px,3.5vw,42px);margin:0 0 10px}
+.na-login>p:not(.na-kicker){margin:8px 0 14px;line-height:1.45}
+.na-login .na-field{margin:12px 0}
+.na-login .na-field span{margin-bottom:6px}
+.na-login .na-field input{padding:11px 12px}
+.na-login>.na-primary{width:100%;margin-top:4px}
+.na-login>[role=status]{min-height:1.2em;margin:10px 0 0;font-size:12px;overflow-wrap:anywhere}
+@media(max-height:650px) and (min-width:601px){
+  .na-shell:has(.na-login){padding-top:12px;padding-bottom:12px}
+  .na-login{padding:18px 26px}
+  .na-login>img{width:124px}
+  .na-login .na-kicker{margin:10px 0 6px}
+  .na-login h1{font-size:30px;margin-bottom:6px}
+  .na-login>p:not(.na-kicker){margin:6px 0 10px}
+  .na-login .na-field{margin:8px 0}
+  .na-login .na-field input{padding:9px 11px}
+  .na-login>[role=status]{margin-top:6px}
+}
+@media(max-width:600px){
+  .na-shell:has(.na-login){padding:18px 14px}
+  .na-login{width:100%;padding:22px}
+}
