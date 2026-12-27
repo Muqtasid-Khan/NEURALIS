@@ -9,7 +9,7 @@ export interface ChartSpec {
   xMin?: number; xMax?: number; yMin?: number; yMax?: number; square?: boolean; xCats?: string[]
 }
 export interface QuizItem { q: string; options: string[]; correct: number; why: string }
-export interface Exercise { q: string; level: 'basic' | 'intermediate' | 'challenge'; hint?: string; answer: string }
+export interface Exercise { q: string; level: 'basic' | 'intermediate' | 'challenge'; hint?: string; answer: string; value?: number; tol?: number }
 export type Block =
   | { t: 'p'; text: string }
   | { t: 'h3'; text: string }

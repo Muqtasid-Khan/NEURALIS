@@ -23,3 +23,6 @@ Added (partial): healthcare, finance, education, business, image-recognition, ca
 
 ## feature/python-planets (on PR #51 head 51ea83d)
 Added (partial): python-basics, numpy, pandas, matplotlib, model-implementation, code-examples, python-lab. 89 guided, 8 missing (Assessment).
+
+## feature/assessment-planets (on PR #52)
+Added (partial): mcq, numerical, algorithm-questions, math-challenges, quizzes, feedback, viva, progress. 97/97 structurally guided, 0 fully verified.
