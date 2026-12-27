@@ -1,3 +1,4 @@
+import { useContent } from '../cms/useContent'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SceneBoundary } from '../three/light'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
@@ -7,10 +8,11 @@ const SplashScene = lazy(() => import('../three/SplashScene'))
 const KEY = 'noesitara-splash-seen'
 
 function shouldShow() {
-  try { return sessionStorage.getItem(KEY) !== '1' } catch { return true }
+  try { return new URLSearchParams(location.search).has('preview') || sessionStorage.getItem(KEY) !== '1' } catch { return true }
 }
 
 export default function SplashScreen() {
+  const c = useContent()
   const reduced = useReducedMotion()
   const { tier, failed } = useQuality()
   const [visible, setVisible] = useState(shouldShow)
@@ -66,14 +68,14 @@ export default function SplashScreen() {
 
     <header className="ns-splash-top">
       <img className="ns-splash-brand" src="/noesitara-logo.svg?v=3" alt="NOESITARA" />
-      <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>
+      <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>{c['intro.skip']} <span aria-hidden="true">→</span></button>
     </header>
 
     <div className="ns-splash-copy" style={{ opacity: 0 }}>
-      <p className="ns-splash-eyebrow">A UNIVERSE OF MATHEMATICAL KNOWLEDGE</p>
-      <h1>NOESITARA</h1>
-      <p className="ns-splash-sub">Enter a cosmos of definitions, derivations and living experiments.</p>
-      <p className="ns-splash-meta">97 PLANETS · 10 GALAXIES · ONE OBSERVATORY</p>
+      <p className="ns-splash-eyebrow">{c['intro.eyebrow']}</p>
+      <h1>{c['intro.title']}</h1>
+      <p className="ns-splash-sub">{c['intro.subtitle']}</p>
+      <p className="ns-splash-meta">{c['intro.stat1']} · {c['intro.stat2']} · {c['intro.stat3']}</p>
     </div>
 
   </div>
