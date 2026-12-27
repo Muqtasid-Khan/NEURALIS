@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '../state/prefs'
+import './splash.css'
 
 const ORBITS = [
   { rx: 236, ry: 78, tilt: -22, color: '#e3c48e', dot: 5, period: '7s', sway: '11s' },
@@ -52,9 +53,13 @@ export default function SplashScreen() {
   if (!visible) return null
   return <div className={`ns-splash${leaving ? ' is-leaving' : ''}${reduced ? ' is-reduced' : ''}`} role="dialog" aria-modal="true" aria-label="NOESITARA opening sequence">
     <div className="ns-splash-sky" aria-hidden="true" />
+    <header className="ns-splash-top">
+      <img src="/noesitara-logo.svg?v=3" alt="NOESITARA" />
+      <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>
+    </header>
+
     <div className="ns-splash-stage" aria-hidden="true">
-      <div className="ns-splash-fallback">
-        <svg viewBox="0 0 560 560" role="presentation">
+      <svg viewBox="35 105 490 350" preserveAspectRatio="xMidYMid meet" role="presentation">
           <defs>
             <radialGradient id="sp-core" cx="36%" cy="30%" r="72%"><stop offset="0%" stopColor="#f5e7cb" /><stop offset="24%" stopColor="#c9a66b" /><stop offset="62%" stopColor="#244a55" /><stop offset="100%" stopColor="#071018" /></radialGradient>
             <radialGradient id="sp-air"><stop offset="74%" stopColor="#8fc9bf" stopOpacity="0" /><stop offset="80%" stopColor="#8fc9bf" stopOpacity=".22" /><stop offset="100%" stopColor="#8fc9bf" stopOpacity="0" /></radialGradient>
@@ -71,15 +76,9 @@ export default function SplashScreen() {
           </g>
           <circle cx="280" cy="280" r="92" fill="none" stroke="rgba(231,216,190,.35)" />
           {ring(true)}
-          <circle cx="352" cy="80" r="1.6" fill="#eadcc4" /><circle cx="450" cy="430" r="1.4" fill="#eadcc4" /><circle cx="142" cy="118" r="1.2" fill="#eadcc4" />
-        </svg>
-      </div>
+          <circle cx="450" cy="430" r="1.4" fill="#eadcc4" /><circle cx="142" cy="118" r="1.2" fill="#eadcc4" />
+      </svg>
     </div>
-
-    <header className="ns-splash-top">
-      <img src="/noesitara-logo.svg?v=3" alt="NOESITARA" />
-      <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>
-    </header>
 
     <div className="ns-splash-copy">
       <p className="ns-splash-eyebrow">A UNIVERSE OF MATHEMATICAL KNOWLEDGE</p>

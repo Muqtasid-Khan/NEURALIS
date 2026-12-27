@@ -386,60 +386,6 @@ label.ns-option { cursor: pointer; }
 .ns-path-links em{font-style:normal;color:var(--subtle);font-size:12.5px;padding:8px 0}
 @media(max-width:700px){.ns-path-row{grid-template-columns:1fr;gap:9px}}
 
-/* ── Cinematic 3D splash ──────────────────────────────────────────── */
-.ns-splash{position:fixed;inset:0;z-index:200;display:grid;place-items:center;overflow:hidden;background:#02070c;color:#f6efe2;isolation:isolate;opacity:1;transition:opacity .6s ease,visibility .6s ease}
-.ns-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
-.ns-splash-sky{position:absolute;inset:0;z-index:-2;background:
-  radial-gradient(ellipse 62% 58% at 50% 44%,rgba(58,104,112,.34),transparent 66%),
-  radial-gradient(ellipse 40% 40% at 74% 28%,rgba(201,166,107,.15),transparent 70%),
-  radial-gradient(ellipse 46% 48% at 20% 74%,rgba(185,120,85,.11),transparent 72%),
-  #02070c}
-.ns-splash-sky::before{content:"";position:absolute;inset:0;opacity:.7;background-image:
-  radial-gradient(1px 1px at 12% 22%,rgba(246,235,215,.75) 50%,transparent 51%),
-  radial-gradient(1px 1px at 28% 64%,rgba(246,235,215,.5) 50%,transparent 51%),
-  radial-gradient(1.5px 1.5px at 42% 16%,rgba(246,235,215,.6) 50%,transparent 51%),
-  radial-gradient(1px 1px at 64% 76%,rgba(246,235,215,.55) 50%,transparent 51%),
-  radial-gradient(1.5px 1.5px at 78% 36%,rgba(246,235,215,.65) 50%,transparent 51%),
-  radial-gradient(1px 1px at 88% 18%,rgba(246,235,215,.5) 50%,transparent 51%),
-  radial-gradient(1px 1px at 92% 68%,rgba(246,235,215,.5) 50%,transparent 51%),
-  radial-gradient(1px 1px at 8% 84%,rgba(246,235,215,.45) 50%,transparent 51%)}
-.ns-splash-sky::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,transparent 34%,rgba(1,4,8,.72) 100%)}
-.ns-splash-stage{position:absolute;inset:0;z-index:0;display:grid;place-items:center;pointer-events:none}
-.ns-splash-stage canvas{position:absolute!important;inset:0;z-index:2;width:100%!important;height:100%!important}
-.ns-splash-fallback{width:min(88vw,700px);aspect-ratio:1;opacity:.92;animation:ns-splash-breathe 7s ease-in-out infinite}
-.ns-splash-stage.has-webgl .ns-splash-fallback{opacity:.24}
-.ns-splash-fallback svg{width:100%;height:100%;display:block;overflow:visible}
-.ns-splash-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px clamp(18px,4vw,46px)}
-.ns-splash-top img{height:30px;width:auto;display:block}
-.ns-splash-skip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 15px;border:1px solid rgba(231,216,190,.26);border-radius:999px;background:rgba(4,12,19,.45);color:#e9dfcf;font-family:var(--font-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(10px);transition:border-color .2s,background .2s,color .2s}
-.ns-splash-skip:hover{border-color:rgba(231,216,190,.6);background:rgba(231,216,190,.1);color:#fff7e9}
-.ns-splash-skip span{color:#d9b77c;font-size:13px;line-height:1}
-.ns-splash-copy{position:absolute;left:50%;bottom:clamp(78px,12vh,130px);transform:translateX(-50%);z-index:4;width:min(92vw,900px);text-align:center;pointer-events:none;animation:ns-splash-rise .9s cubic-bezier(.22,.8,.24,1) both}
-.ns-splash-eyebrow{font-family:var(--font-mono);font-size:clamp(8.5px,1.1vw,10.5px);letter-spacing:.34em;text-transform:uppercase;color:#cdb48a;margin:0 0 14px}
-.ns-splash-copy h1{font-family:var(--font-display);font-weight:400;font-size:clamp(2.5rem,7.2vw,5.6rem);line-height:1;letter-spacing:.2em;margin:0 0 0 .2em;background:linear-gradient(100deg,#fff7e9 0%,#e7cfa4 48%,#a9d2c9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px rgba(201,166,107,.12)}
-.ns-splash-sub{max-width:44ch;margin:16px auto 0;color:#b9b9ae;font-size:clamp(12px,1.5vw,15px);line-height:1.7;font-weight:400}
-.ns-splash-foot{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:12px;color:rgba(231,216,190,.58);font-family:var(--font-mono);font-size:9px;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap}
-.ns-splash-foot i{width:3px;height:3px;border-radius:50%;background:rgba(201,166,107,.7)}
-.ns-splash-progress{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:5;background:rgba(231,216,190,.08);overflow:hidden}
-.ns-splash-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#70b8ad,#e3c48e);animation:ns-splash-progress 3.3s linear forwards}
-.ns-splash.is-reduced .ns-splash-fallback,.ns-splash.is-reduced .ns-splash-copy{animation:none}
-.ns-splash.is-reduced .ns-splash-progress i{animation:none;width:100%}
-@keyframes ns-splash-breathe{0%,100%{transform:scale(.985);opacity:.82}50%{transform:scale(1.015);opacity:1}}
-@keyframes ns-splash-rise{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
-@keyframes ns-splash-progress{from{width:0}to{width:100%}}
-@media (max-width:640px){
-  .ns-splash-copy{bottom:clamp(86px,14vh,130px)}
-  .ns-splash-copy h1{letter-spacing:.14em;margin-left:.14em}
-  .ns-splash-sub{max-width:31ch;font-size:12px}
-  .ns-splash-top{padding:18px 16px}
-  .ns-splash-top img{height:24px}
-  .ns-splash-foot{bottom:26px;gap:8px;font-size:8px;letter-spacing:.12em}
-  .ns-splash-fallback{width:112vw}
-}
-@media (max-height:640px){
-  .ns-splash-copy{bottom:56px}.ns-splash-sub{display:none}.ns-splash-foot{bottom:18px}
-}
-
 /* ═══════════════════════════════════════════════════════════════════
    Planet interior professionalisation — formal examination sheet
    (overrides the earlier assessment hall block; loaded last on purpose)
@@ -649,10 +595,3 @@ label.ns-option { cursor: pointer; }
 .ns-footer p{margin:4px 0;color:#e9e0cf}
 .ns-footer .ns-footer-note{color:#c9a66b;font-size:.85rem;letter-spacing:.08em}
 
-/* Intro: six-second timing and small or short viewports */
-.ns-splash{height:100dvh}
-.ns-splash-progress i{animation-duration:6s}
-.ns-splash-skip{min-height:44px}
-.ns-splash .ns-splash-sub{display:block}
-@media (max-width:640px){.ns-splash-copy h1{font-size:min(2.5rem,10vw)}.ns-splash-fallback{width:min(94vw,62dvh)}.ns-splash-foot{white-space:nowrap}}
-@media (max-height:520px){.ns-splash .ns-splash-stage{inset:0 0 40%}.ns-splash .ns-splash-fallback{width:min(70vw,78dvh)}.ns-splash .ns-splash-copy{bottom:34px}.ns-splash .ns-splash-eyebrow{margin-bottom:6px}.ns-splash .ns-splash-copy h1{font-size:2.2rem}.ns-splash .ns-splash-sub{display:block;max-width:none;margin-top:6px;font-size:11px}.ns-splash .ns-splash-foot{display:flex;bottom:10px}.ns-splash .ns-splash-top{padding-top:10px}}
