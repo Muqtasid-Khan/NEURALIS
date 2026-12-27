@@ -318,3 +318,7 @@ Open: guides need major expansion and academic review. Next pending planet: 57 i
 ## Competition pass (on ef2b09a)
 
 Added sklearn, face-pipeline and semester-project guides (59/97), an end-to-end project lab (50 labs) and a Page contents menu. No mathematical review of existing content in this pass.
+
+## Mathematics pass 1 (on 66a3ebe)
+
+Core kernels cross-checked against NumPy/scikit-learn. Optimization expanded with LP, simplex, two-phase, Hessian, Lagrange, KKT and a simplex lab.
