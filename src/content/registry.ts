@@ -4,6 +4,13 @@ type Loader = () => Promise<{ default: PlanetContent }>
 type Versions = { en: Loader }
 
 export const GUIDES: Record<string, Versions> = {
+  'python-basics': { en: () => import('./algorithms/python-basics.en') },
+  'numpy': { en: () => import('./algorithms/numpy.en') },
+  'pandas': { en: () => import('./algorithms/pandas.en') },
+  'matplotlib': { en: () => import('./algorithms/matplotlib.en') },
+  'model-implementation': { en: () => import('./algorithms/model-implementation.en') },
+  'code-examples': { en: () => import('./algorithms/code-examples.en') },
+  'python-lab': { en: () => import('./algorithms/python-lab.en') },
   'knn': { en: () => import('./algorithms/knn.en') },
   'naive-bayes': { en: () => import('./algorithms/naive-bayes.en') },
   'linear-regression': { en: () => import('./algorithms/linear-regression.en') },
@@ -92,6 +99,13 @@ export const CONTENT: Record<string, Loader> = Object.fromEntries(
   Object.entries(GUIDES).map(([id, versions]) => [id, versions.en])
 )
 export const CONTENT_STATUS: Record<string, ContentStatus> = {
+  'python-basics': 'partial',
+  'numpy': 'partial',
+  'pandas': 'partial',
+  'matplotlib': 'partial',
+  'model-implementation': 'partial',
+  'code-examples': 'partial',
+  'python-lab': 'partial',
   'knn': 'partial',
   'naive-bayes': 'partial',
   'linear-regression': 'partial',
