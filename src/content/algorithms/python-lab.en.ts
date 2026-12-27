@@ -14,6 +14,6 @@ export default planet({ id: "python-lab", title: "Interactive Python Laboratory"
   chart({ title: "Ten iterations", xLabel: "iteration", yLabel: "w", caption: 'Computed in the browser from the formula, not by running Python.', params: [{ id: "e", label: "eta", min: 0.05, max: 0.95, step: 0.05, init: 0.1 }], build: v => [{ name: "w", pts: Array.from({length:11},(_,i):[number,number]=>[i,3-3*(1-2*v.e)**i]) }] }),
   quiz([{ q: "Which eta reaches 3 in one step?", options: ["0.5","0.1","1","1.1"], correct: 0, why: "The factor 1 - 2 eta is zero." }]),
   exercises([{ level: 'intermediate', q: "Edit the script for eta = 1 from w = 0. What happens?", answer: "w alternates between 6 and 0 and never converges." }]),
-  refs(["Python documentation, The Python Tutorial (not verified online)."]),
+  refs(["Python Software Foundation. The Python Tutorial. Python 3 documentation. https://docs.python.org/3/tutorial/"]),
  ] },
 ])

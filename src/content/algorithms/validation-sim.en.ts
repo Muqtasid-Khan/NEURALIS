@@ -13,6 +13,6 @@ export default planet({ id: 'validation-sim', title: 'Model Validation Simulator
   chart({ title: 'Training size per fit', xLabel: 'k', yLabel: 'training observations', caption: 'More folds train on more data but need more fits.', params: [{ id: 'n', label: 'sample size', min: 100, max: 1000, step: 100, init: 200 }], build: v => [{ name: 'n(k-1)/k', pts: Array.from({ length: 9 }, (_, i): [number, number] => [i + 2, v.n * (i + 1) / (i + 2)]) }] }),
   quiz([{ q: 'Where should a scaler be fitted?', options: ['On each training split only', 'On all the data', 'On the validation fold', 'On the test set'], correct: 0, why: 'Otherwise information leaks.' }, { q: 'How often is each observation used for scoring in k-fold?', options: ['Once', 'k times', 'k-1 times', 'Never'], correct: 0, why: 'It sits in exactly one fold.' }]),
   exercises([{ level: 'basic', q: 'With n = 500 and k = 10, how large is each training split?', answer: '450.' }]),
-  refs(['G. James, D. Witten, T. Hastie, R. Tibshirani, An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

@@ -14,6 +14,6 @@ export default planet({ id: "matplotlib", title: "Matplotlib", subtitle: "Plot a
   chart({ title: "Tangent to x squared", xLabel: "x", yLabel: "y", caption: 'Computed in the browser from the formula, not by running Python.', params: [{ id: "a", label: "point a", min: -2, max: 2, step: 0.5, init: 1 }], build: v => [{ name: "y", pts: Array.from({length:9},(_,i):[number,number]=>[i/2-2,v.a*v.a+2*v.a*(i/2-2-v.a)]) }] }),
   quiz([{ q: "What is the slope of x squared at 1?", options: ["2","1","0","4"], correct: 0, why: "f'(1) = 2." }]),
   exercises([{ level: 'intermediate', q: "Why use more than 5 points in linspace?", answer: "To draw the curve smoothly; five points give straight segments." }]),
-  refs(["Matplotlib documentation, Quick start guide (not verified online)."]),
+  refs(["Matplotlib developers. Quick start guide. Matplotlib documentation. https://matplotlib.org/stable/users/explain/quick_start.html"]),
  ] },
 ])

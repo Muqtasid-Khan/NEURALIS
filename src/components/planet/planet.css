@@ -39,3 +39,56 @@
 .pw-planet-hint{position:absolute;top:12px;right:12px;padding:7px 9px;border:1px solid rgba(180,215,225,.18);border-radius:5px;background:rgba(5,19,30,.58);color:#b9d4df;font:8px 'IBM Plex Mono',monospace;letter-spacing:.12em;pointer-events:none;opacity:.82}
 .pw-planet-interactive:hover .pw-planet-hint{border-color:color-mix(in srgb,var(--pw-accent) 55%,transparent);color:#e5f5f5}
 @media(max-width:640px){.pw-planet-hint{top:8px;right:8px;font-size:7px;padding:6px 7px}.pw-planet-interactive{touch-action:none}}
+
+/* ── Observatory design-system overrides ───────────────────────────── */
+.pw-shell{--pw-accent:#4f9e96;padding-bottom:40px}
+.pw-crumb{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:20px 2px 12px;color:var(--muted)}
+.pw-crumb a{transition:color .2s}.pw-crumb b{color:var(--sand-strong)}
+:root[data-theme='light'] .pw-crumb b{color:var(--text)}
+.pw-hero{border-radius:24px;border-color:var(--line);background:radial-gradient(ellipse at 78% 46%,color-mix(in srgb,var(--pw-accent) 20%,transparent),transparent 50%),radial-gradient(ellipse at 8% 0%,rgba(201,166,107,.12),transparent 44%),linear-gradient(135deg,#061019 0%,#0a1823 56%,#0d202c 100%);box-shadow:var(--shadow-soft)}
+.pw-hero::after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(231,216,190,.42),transparent);pointer-events:none;z-index:2}
+.pw-kicker{color:#c7bca9;letter-spacing:.17em}.pw-kicker span{width:5px;height:5px;background:var(--sand);box-shadow:0 0 0 3px rgba(231,216,190,.12)}
+.pw-hero h1{font-weight:500;letter-spacing:-.045em;color:#f8f2e7}.pw-subtitle{color:#c8c4b9}.pw-promise{color:#98a3aa}
+.pw-hero-meta{color:#9a9e9e;letter-spacing:.08em}.pw-hero-meta span+span{border-left-color:rgba(231,216,190,.2)}
+.pw-primary,.pw-secondary{border-radius:9px;font-size:11.5px;letter-spacing:.02em;min-height:42px}
+.pw-primary{background:linear-gradient(110deg,#f1e2c7,#cfae76);color:#1c1409;box-shadow:0 8px 24px rgba(201,166,107,.16)}.pw-primary:hover{background:#fff4df;transform:translateY(-1px)}
+.pw-secondary{border-color:rgba(231,216,190,.25);color:#ede5d7}.pw-secondary:hover{background:rgba(231,216,190,.08)}
+.pw-hero-index{color:rgba(231,216,190,.45);letter-spacing:.15em}
+@media(min-width:901px){.pw-layout{grid-template-columns:198px minmax(0,1fr);gap:40px;margin-top:36px}}
+.pw-sidebar-sticky{top:calc(var(--nav-h,58px) + 18px)}
+.pw-sidebar-label{color:var(--muted);letter-spacing:.16em}.pw-sidebar-foot{color:var(--subtle)}
+.pw-section-link{border-left:1px solid var(--line);color:var(--muted);padding:11px 9px;font-size:12px}
+.pw-section-link span{font-family:var(--font-mono);color:var(--accent);opacity:.85}
+.pw-section-link:hover{color:var(--text);border-color:var(--accent)}
+.pw-section{border-bottom-color:var(--line);scroll-margin-top:calc(var(--nav-h,58px) + 18px)}
+.pw-overline{color:var(--accent);letter-spacing:.17em}
+.pw-section-head h2{font-weight:500;letter-spacing:-.03em}
+.pw-section-tag{font-family:var(--font-mono);font-size:9px;letter-spacing:.14em;color:var(--muted);border-color:var(--line);border-radius:999px;padding:7px 11px}
+.pw-feature-card,.pw-side-note,.pw-math-card,.pw-deep-grid article,.pw-path-card,.pw-practical-card{border-color:var(--line);border-radius:16px;background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 92%,var(--bg)),var(--panel))}
+.pw-feature-main{background:linear-gradient(145deg,color-mix(in srgb,var(--pw-accent) 13%,var(--panel)),var(--panel))}
+.pw-card-label{color:var(--accent);letter-spacing:.15em}.pw-feature-card h3{font-weight:500;letter-spacing:-.015em}
+.pw-feature-card p,.pw-deep-grid p{color:var(--muted);line-height:1.8}
+.pw-math-card{background:linear-gradient(145deg,color-mix(in srgb,var(--pw-accent) 9%,var(--panel)),var(--panel))}.pw-math-card p{font-family:var(--font-mono);font-size:16px;line-height:1.9;color:var(--text)}
+.pw-path-formula{background:color-mix(in srgb,var(--bg) 72%,transparent);border:1px solid var(--line);border-radius:10px}.pw-path-formula span,.pw-path-bottom b{color:var(--accent)}
+.pw-study-wrap{border-color:var(--line);border-radius:18px;background:color-mix(in srgb,var(--panel) 90%,var(--bg));box-shadow:var(--shadow-soft)}
+.pw-visual-frame{border-color:var(--line);border-radius:14px;background:linear-gradient(150deg,#07131d,#0b1c29)}
+.pw-side-note li b{font-weight:500}.pw-path-card h3{font-weight:500}
+.pw-practical-card h3{font-weight:500}.pw-practical-hint{border-top-color:var(--line)}
+.pw-resource-card,.pw-open-grid a{border-color:var(--line);border-radius:12px;background:color-mix(in srgb,var(--panel) 86%,transparent)}
+.pw-resource-card:hover,.pw-open-grid a:hover{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.pw-resource-card span,.pw-open-grid span{color:var(--accent)}
+.pw-footer{border-top-color:var(--line);color:var(--muted)}
+.pw-footer a{color:var(--accent)}
+@media(max-width:900px){.pw-layout{gap:18px}.pw-sidebar-sticky{top:auto}}
+@media(max-width:640px){.pw-hero{border-radius:18px}.pw-section-tag{letter-spacing:.08em}}
+
+/* Mobile overflow guards: long section titles, metadata tags and visual headers must wrap inside the viewport. */
+.pw-visual-top{flex-wrap:wrap;row-gap:4px}
+@media(max-width:640px){
+  .pw-section-head{flex-direction:column;align-items:flex-start;row-gap:8px}
+  .pw-section-head>div{min-width:0;max-width:100%}
+  .pw-section-tag{white-space:normal;max-width:100%;line-height:1.4}
+  .pw-visual-top span{white-space:normal;line-height:1.4}
+  .pw-kicker{flex-wrap:wrap;row-gap:4px}
+  .pw-hero-meta{flex-wrap:wrap;row-gap:6px}
+}

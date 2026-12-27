@@ -14,6 +14,6 @@ export default planet({ id: "pandas", title: "Pandas", subtitle: "Summarise labe
   chart({ title: "Group b mean after imputation", xLabel: "imputed value", yLabel: "mean", caption: 'Computed in the browser from the formula, not by running Python.', params: [{ id: "k", label: "observed value", min: 50, max: 90, step: 5, init: 70 }], build: v => [{ name: "mean", pts: Array.from({length:11},(_,i):[number,number]=>[50+4*i,(v.k+50+4*i)/2]) }] }),
   quiz([{ q: "What does groupby do before mean()?", options: ["Splits rows by key","Sorts columns","Deletes missing rows","Scales values"], correct: 0, why: "Statistics are then computed per group." }]),
   exercises([{ level: 'intermediate', q: "Which value fills the gap in the example?", answer: "70, the median of 60, 80, 70." }]),
-  refs(["pandas documentation, Group by: split-apply-combine (not verified online)."]),
+  refs(["pandas developers. Group by: split-apply-combine. pandas User Guide. https://pandas.pydata.org/docs/user_guide/groupby.html"]),
  ] },
 ])

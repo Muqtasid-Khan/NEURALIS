@@ -17,6 +17,6 @@ export default planet({ id: 'threshold', title: 'Classification Threshold Explor
   p(r`Revision: $t^*=c_{FP}/(c_{FP}+c_{FN})$. Choose $t$ on validation data. Next: compare models in the Model Comparison Workbench.`),
   quiz([{ q: 'If a false negative costs 4 and a false positive costs 1, what is the optimal threshold?', options: ['0.2', '0.25', '0.5', '0.8'], correct: 0, why: '1/(1+4) = 0.2.' }, { q: 'Raising the threshold can never do what?', options: ['Increase recall', 'Increase precision', 'Lower the false positive rate', 'Lower accuracy'], correct: 0, why: 'The set of predicted positives only shrinks.' }]),
   exercises([{ level: 'intermediate', q: 'TP = 30, FP = 30, FN = 10. Find precision, recall and F1.', answer: 'Precision 0.5, recall 0.75, F1 = 60/100 = 0.6.' }]),
-  refs(['T. Fawcett, An introduction to ROC analysis, Pattern Recognition Letters, 2006 (link not verified).', 'C. Elkan, The foundations of cost-sensitive learning, IJCAI, 2001 (link not verified).']),
+  refs(['Fawcett, T. (2006). An introduction to ROC analysis. Pattern Recognition Letters, 27(8), 861–874. https://doi.org/10.1016/j.patrec.2005.10.010', 'Elkan, C. (2001). The foundations of cost-sensitive learning. Proceedings of the 17th International Joint Conference on Artificial Intelligence (IJCAI), 973–978.']),
  ] },
 ])

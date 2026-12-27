@@ -14,6 +14,6 @@ export default planet({ id: "python-basics", title: "Python Fundamentals for ML"
   chart({ title: "Variance grows with the square of spread", xLabel: "scale factor", yLabel: "variance", caption: 'Computed in the browser from the formula, not by running Python.', params: [{ id: "c", label: "largest scale", min: 1, max: 5, step: 1, init: 3 }], build: v => [{ name: "variance", pts: Array.from({length:11},(_,i):[number,number]=>[v.c*i/10,(v.c*i/10)**2*20/3]) }] }),
   quiz([{ q: "What is range(3)?", options: ["0, 1, 2","1, 2, 3","0, 1, 2, 3","3"], correct: 0, why: "The stop value is excluded." }]),
   exercises([{ level: 'intermediate', q: "Add 10 to every value. What happens to the mean and variance?", answer: "The mean rises by 10; the variance is unchanged." }]),
-  refs(["Python documentation, The Python Tutorial (not verified online)."]),
+  refs(["Python Software Foundation. The Python Tutorial. Python 3 documentation. https://docs.python.org/3/tutorial/"]),
  ] },
 ])

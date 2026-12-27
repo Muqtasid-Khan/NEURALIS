@@ -13,6 +13,6 @@ export default planet({ id: 'education', title: "Education Applications", subtit
   chart({ title: "Pass probability", xLabel: "study hours", yLabel: "probability", caption: "Estimate pass probability to offer support", params: [{ id: 'b', label: "slope b1", min: 0.1, max: 1, step: 0.1, init: 0.5 }], build: v => [{ name: "probability", pts: Array.from({length:11},(_,i):[number,number]=>[2*i,1/(1+Math.exp(4-v.b*2*i))]) }] }),
   quiz([{ q: "What does b1 > 0 mean?", options: ["Odds rise with hours","Hours cause passing","p is linear","Everyone passes"], correct: 0, why: "The log-odds increase." }]),
   exercises([{ level: 'intermediate', q: "Where is p = 0.5 when b1 = 0.4?", answer: "At h = 10." }]),
-  refs(["G. James et al., An Introduction to Statistical Learning, Springer (not verified online)."]),
+  refs(["James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/"]),
  ] },
 ])

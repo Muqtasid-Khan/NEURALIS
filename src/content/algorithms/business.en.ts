@@ -13,6 +13,6 @@ export default planet({ id: 'business', title: "Business Intelligence", subtitle
   chart({ title: "Profit per contact", xLabel: "churn probability", yLabel: "expected profit", caption: "Decide whom to contact to retain customers", params: [{ id: 'c', label: "contact cost", min: 5, max: 40, step: 5, init: 15 }], build: v => [{ name: "expected profit", pts: Array.from({length:11},(_,i):[number,number]=>[i/10,60*i/10-v.c]) }] }),
   quiz([{ q: "What happens to the threshold if contact cost rises?", options: ["It rises","It falls","It stays 0.5","It becomes negative"], correct: 0, why: "C is in the numerator." }]),
   exercises([{ level: 'intermediate', q: "Find the expected profit at p = 0.5.", answer: "0.5 x 60 - 15 = 15." }]),
-  refs(["C. Elkan, The foundations of cost-sensitive learning, IJCAI, 2001 (not verified online)."]),
+  refs(["Elkan, C. (2001). The foundations of cost-sensitive learning. Proceedings of the 17th International Joint Conference on Artificial Intelligence (IJCAI), 973–978."]),
  ] },
 ])

@@ -14,6 +14,6 @@ export default planet({ id: "model-implementation", title: "Model Implementation
   chart({ title: "Cost against slope (intercept 0.5)", xLabel: "slope", yLabel: "J", caption: 'Computed in the browser from the formula, not by running Python.', params: [{ id: "b", label: "largest slope", min: 2, max: 3, step: 0.2, init: 2.6 }], build: v => [{ name: "J", pts: Array.from({length:11},(_,i):[number,number]=>{const b=v.b*i/10;return [b,[1,2,3,4].reduce((s,x,k)=>s+(0.5+b*x-[2,3,5,6][k])**2,0)/8]}) }] }),
   quiz([{ q: "What shape is the gradient here?", options: ["(2,)","(4,)","(4, 2)","scalar"], correct: 0, why: "One component per weight." }]),
   exercises([{ level: 'intermediate', q: "Why compare with lstsq?", answer: "It gives the exact least-squares answer as an independent check." }]),
-  refs(["S. Boyd and L. Vandenberghe, Convex Optimization, 2004 (not verified online)."]),
+  refs(["Boyd, S. and Vandenberghe, L. (2004). Convex Optimization. Cambridge University Press. https://doi.org/10.1017/CBO9780511804441"]),
  ] },
 ])

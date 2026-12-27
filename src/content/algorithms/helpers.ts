@@ -11,7 +11,7 @@ export const table = (caption: string, head: string[], rows: string[][]): Block 
 export const example = (title: string, problem: string, given: string[], formula: string, steps: string[], answer: string, interpretation: string): Block => ({ t: 'example', title, problem, given, formula, steps, answer, interpretation })
 export const code = (lang: string, code: string, caption?: string): Block => ({ t: 'code', lang, code, caption })
 export const quiz = (items: { q: string; options: string[]; correct: number; why: string }[]): Block => ({ t: 'quiz', items: items.map(i => { const k = i.q.length % i.options.length, n = i.options.length; return { ...i, options: i.options.map((_, j) => i.options[(j + n - k) % n]), correct: (i.correct + k) % n } }) })
-export const exercises = (items: { level: 'basic' | 'intermediate' | 'challenge'; q: string; hint?: string; answer: string; value?: number; tol?: number }[]): Block => ({ t: 'exercises', items })
+export const exercises = (items: { level: 'basic' | 'intermediate' | 'challenge'; q: string; hint?: string; answer: string; value?: number; tol?: number; relTol?: number }[]): Block => ({ t: 'exercises', items })
 export const refs = (items: string[]): Block => ({ t: 'refs', items })
 export const lab = (): Block => ({ t: 'lab' })
 export const details = (summary: string, blocks: Block[]): Block => ({ t: 'details', summary, blocks })

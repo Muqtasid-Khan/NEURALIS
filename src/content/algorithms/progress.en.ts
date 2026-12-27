@@ -5,6 +5,6 @@ export default planet({ id: 'progress', title: "Learning Progress", subtitle: "R
  { id: 'practice', title: 'Questions', kind: 'practice', blocks: [
   quiz([{ q: "What does one high score show?", options: ["Performance on those questions", "Full mastery", "Exam success", "Nothing at all"], correct: 0, why: "A small question set is limited evidence." }]),
   exercises([{ level: 'intermediate', q: "A score is 7 out of 8. Find the percentage. (3 decimals)", answer: "87.5 percent.", value: 87.5, tol: 0.001 }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

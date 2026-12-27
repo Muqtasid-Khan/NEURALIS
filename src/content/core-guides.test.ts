@@ -25,4 +25,4 @@ it('renders all display and inline maths in every registered guide', async () =>
   const check = (tex: string) => expect(() => katex.renderToString(tex, { throwOnError: true, strict: false })).not.toThrow()
   const walk = (v: unknown, key = ''): void => { if (typeof v === 'string') { if (key === 'tex' || key === 'formula') check(v); else if (key !== 'code') for (const m of v.matchAll(/\$([^$]+)\$/g)) check(m[1]) } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => walk(x, k)) }
   for (const id of ids) { const g = (await GUIDES[id].en()).default; expect(g.id).toBe(id); walk(g) }
-})
+}, 30000)

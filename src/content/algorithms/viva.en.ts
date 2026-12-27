@@ -5,6 +5,6 @@ export default planet({ id: 'viva', title: "Viva Preparation", subtitle: "Explai
  { id: 'practice', title: 'Questions', kind: 'practice', blocks: [
   quiz([{ q: "Which matrix gives PCA its directions?", options: ["The covariance matrix", "The identity matrix", "The confusion matrix", "The label vector"], correct: 0, why: "Its eigenvectors are the principal axes." }]),
   exercises([{ level: 'intermediate', q: "Why centre data before PCA? Follow-up: does scaling matter?", answer: "Centring measures spread about the mean. Scaling matters because large units dominate variance." },{ level: 'intermediate', q: "Why does L1 regularisation give zeros? Follow-up: compare L2.", answer: "The L1 constraint has corners on the axes where optima often lie. L2 shrinks smoothly and rarely gives exact zeros." }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

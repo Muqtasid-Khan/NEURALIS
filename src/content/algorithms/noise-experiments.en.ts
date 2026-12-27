@@ -13,6 +13,6 @@ export default planet({ id: 'noise-experiments', title: 'Dataset Noise Experimen
   chart({ title: 'Observed accuracy under label noise', xLabel: 'flip rate', yLabel: 'observed accuracy', caption: 'At flip rate 0.5 the labels carry no information.', params: [{ id: 'a', label: 'true accuracy', min: 0.5, max: 1, step: 0.05, init: 0.9 }], build: v => [{ name: 'observed', pts: Array.from({ length: 11 }, (_, i): [number, number] => [i / 20, v.a * (1 - i / 20) + (1 - v.a) * i / 20]) }] }),
   quiz([{ q: 'What does more data not remove?', options: ['Systematic bias', 'Sampling variance', 'Random averaging error', 'Standard error'], correct: 0, why: 'Bias does not average out.' }, { q: 'Observed accuracy at rho = 0.5 is what?', options: ['0.5', '0', '1', 'A'], correct: 0, why: 'The formula reduces to 0.5.' }]),
   exercises([{ level: 'intermediate', q: 'If observed accuracy is 0.74 and rho = 0.1, find A.', answer: '(0.74 - 0.1) / 0.8 = 0.8.' }]),
-  refs(['B. Frenay and M. Verleysen, Classification in the presence of label noise: a survey, IEEE TNNLS, 2014 (not verified online).']),
+  refs(['Frénay, B. and Verleysen, M. (2014). Classification in the presence of label noise: a survey. IEEE Transactions on Neural Networks and Learning Systems, 25(5), 845–869. https://doi.org/10.1109/TNNLS.2013.2292894']),
  ] },
 ])

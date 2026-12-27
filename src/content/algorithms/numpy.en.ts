@@ -14,6 +14,6 @@ export default planet({ id: "numpy", title: "NumPy", subtitle: "Compute linear a
   chart({ title: "Prediction for the sample (1, 2)", xLabel: "second weight", yLabel: "prediction", caption: 'Computed in the browser from the formula, not by running Python.', params: [{ id: "a", label: "first weight", min: 0, max: 3, step: 0.5, init: 0.5 }], build: v => [{ name: "prediction", pts: Array.from({length:9},(_,i):[number,number]=>[i/2,v.a+2*(i/2)]) }] }),
   quiz([{ q: "Which axis gives one mean per column?", options: ["axis=0","axis=1","axis=2","none"], correct: 0, why: "axis=0 collapses the rows." }]),
   exercises([{ level: 'intermediate', q: "What is the shape of X.T @ X here?", answer: "(2, 2)." }]),
-  refs(["NumPy documentation, NumPy: the absolute basics for beginners (not verified online)."]),
+  refs(["NumPy developers. NumPy: the absolute basics for beginners. NumPy documentation. https://numpy.org/doc/stable/user/absolute_beginners.html"]),
  ] },
 ])

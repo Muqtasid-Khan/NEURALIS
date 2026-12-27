@@ -13,6 +13,6 @@ export default planet({ id: 'overfitting-sim', title: 'Overfitting and Underfitt
   chart({ title: 'Error against shrinkage', xLabel: 'c', yLabel: 'expected squared error', caption: 'The minimum moves towards 1 as n grows.', params: [{ id: 'n', label: 'sample size', min: 1, max: 16, step: 1, init: 4 }], build: v => [{ name: 'MSE', pts: Array.from({ length: 11 }, (_, i): [number, number] => [i / 10, 4 * (1 - i / 10) ** 2 + (i / 10) ** 2 * 4 / v.n + 4]) }] }),
   quiz([{ q: 'Low training error with high validation error indicates what?', options: ['Overfitting', 'Underfitting', 'No noise', 'A perfect model'], correct: 0, why: 'The model does not generalise.' }, { q: 'Which term cannot be reduced by the model?', options: ['Noise variance', 'Bias', 'Estimator variance', 'All three'], correct: 0, why: 'Noise belongs to the data.' }]),
   exercises([{ level: 'intermediate', q: 'Find the expected error at c = 0.', answer: '4 + 4 = 8: all bias and noise, no estimator variance.' }]),
-  refs(['G. James, D. Witten, T. Hastie, R. Tibshirani, An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

@@ -25,6 +25,7 @@ const SECTIONS = [
   ['pathway', 'Learning pathway'],
   ['practice', 'Practical laboratory'],
   ['resources', 'Research & resources'],
+  ['assessment', 'Assessment'],
 ] as const
 
 function searchUrl(base: string, query: string) {

@@ -14,6 +14,6 @@ export default planet({ id: "code-examples", title: "Code Examples", subtitle: "
   chart({ title: "Uncertainty of an accuracy estimate", xLabel: "test size", yLabel: "standard error", caption: 'Computed in the browser from the formula, not by running Python.', params: [{ id: "a", label: "accuracy", min: 0.5, max: 0.95, step: 0.05, init: 0.9 }], build: v => [{ name: "standard error", pts: Array.from({length:10},(_,i):[number,number]=>[20*(i+1),Math.sqrt(v.a*(1-v.a)/(20*(i+1)))]) }] }),
   quiz([{ q: "What does fit on a pipeline learn from?", options: ["Training data only","All data","Test data","Labels of the test set"], correct: 0, why: "Only what is passed to fit." }]),
   exercises([{ level: 'intermediate', q: "What does stratify=y do?", answer: "It keeps class proportions similar in both splits." }]),
-  refs(["scikit-learn documentation, Pipelines and composite estimators (not verified online)."]),
+  refs(["scikit-learn developers. Pipelines and composite estimators. scikit-learn User Guide. https://scikit-learn.org/stable/modules/compose.html"]),
  ] },
 ])

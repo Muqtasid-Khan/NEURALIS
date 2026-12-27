@@ -5,6 +5,6 @@ export default planet({ id: 'quizzes', title: "Interactive Quizzes", subtitle: "
  { id: 'practice', title: 'Questions', kind: 'practice', blocks: [
   quiz([{ q: "95% of cases are negative. A model predicting all negative has what recall?", options: ["0", "0.95", "1", "0.05"], correct: 0, why: "Accuracy 0.95 hides that no positive is found." },{ q: "Low training error and high validation error suggest what?", options: ["Overfitting", "Underfitting", "Perfect fit", "No variance"], correct: 0, why: "Underfitting would raise training error too." }]),
   exercises([{ level: 'intermediate', q: "TP = 8, FP = 2, FN = 4. Find F1. (3 decimals)", answer: "16 / (16 + 2 + 4) = 0.727.", value: 0.7273, tol: 0.001 }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

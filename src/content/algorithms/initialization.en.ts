@@ -12,6 +12,6 @@ export default planet({ id: 'initialization', title: 'Initialization Experiments
   chart({ title: 'Signal variance through layers', xLabel: 'layer', yLabel: 'variance', caption: 'A per-layer factor other than 1 shrinks or explodes.', params: [{ id: 'g', label: 'n Var(w)', min: 0.5, max: 1.5, step: 0.1, init: 0.8 }], build: v => [{ name: 'variance', pts: Array.from({ length: 11 }, (_, L): [number, number] => [L,v.g**L]) }] }),
   quiz([{ q: 'Why not start all weights at the same value?', options: ['Units stay identical','Loss becomes negative','Inputs vanish','It forces overfitting'], correct: 0, why: 'Symmetric units get identical updates.' }]),
   exercises([{ level: 'intermediate', q: 'If n Var(w) = 0.5, what is the variance factor after 10 linear layers?', answer: '0.5^10 = 1/1024.' }]),
-  refs(['X. Glorot and Y. Bengio, AISTATS, 2010; K. He et al., Delving deep into rectifiers, ICCV, 2015 (not verified online).']),
+  refs(['Glorot, X. and Bengio, Y. (2010). Understanding the difficulty of training deep feedforward neural networks. AISTATS, PMLR 9, 249–256. https://proceedings.mlr.press/v9/glorot10a.html', 'He, K., Zhang, X., Ren, S. and Sun, J. (2015). Delving deep into rectifiers: surpassing human-level performance on ImageNet classification. ICCV, 1026–1034. https://doi.org/10.1109/ICCV.2015.123']),
  ] },
 ])

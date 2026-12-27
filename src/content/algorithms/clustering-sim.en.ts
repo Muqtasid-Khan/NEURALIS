@@ -13,6 +13,6 @@ export default planet({ id: 'clustering-sim', title: 'Clustering Simulator', sub
   chart({ title: 'Cost of a centroid', xLabel: 'centroid', yLabel: 'sum of squares for 1, 2, 3', caption: 'The minimum is at the mean, 2.', params: [{ id: 'm', label: 'your centroid', min: 0, max: 4, step: 0.5, init: 1 }], build: v => [{ name: 'J', pts: Array.from({ length: 9 }, (_, i): [number, number] => [i / 2, 3 * (i / 2 - 2) ** 2 + 2]) }, { name: 'choice', kind: 'scatter', pts: [[v.m, 3 * (v.m - 2) ** 2 + 2]] }] }),
   quiz([{ q: 'What does Lloyd iteration guarantee?', options: ['J never increases', 'The global minimum', 'Equal cluster sizes', 'The correct k'], correct: 0, why: 'Both steps cannot raise J.' }, { q: 'Why scale features first?', options: ['Distances depend on units', 'Means need integers', 'It fixes k', 'It removes all outliers'], correct: 0, why: 'Large-unit features dominate distance.' }]),
   exercises([{ level: 'intermediate', q: 'Run k-means on 0, 4, 10 from centroids 0 and 10.', answer: 'Clusters {0,4} and {10}, centroids 2 and 10, J = 8.' }]),
-  refs(['G. James, D. Witten, T. Hastie, R. Tibshirani, An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

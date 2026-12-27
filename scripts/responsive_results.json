@@ -1,0 +1,122 @@
+[
+  {
+    "width": 360,
+    "page": "landing",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 0,
+    "levels": 0,
+    "qcards": 0,
+    "wide": 0,
+    "url": "",
+    "h1": "Machine learningin orbit."
+  },
+  {
+    "width": 360,
+    "page": "assessment",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 77,
+    "levels": 5,
+    "qcards": 14,
+    "wide": 3,
+    "url": "#/galaxy/mathematics/probability",
+    "h1": "Probability Theory"
+  },
+  {
+    "width": 390,
+    "page": "landing",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 0,
+    "levels": 0,
+    "qcards": 0,
+    "wide": 0,
+    "url": "",
+    "h1": "Machine learningin orbit."
+  },
+  {
+    "width": 390,
+    "page": "assessment",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 77,
+    "levels": 5,
+    "qcards": 14,
+    "wide": 3,
+    "url": "#/galaxy/mathematics/probability",
+    "h1": "Probability Theory"
+  },
+  {
+    "width": 768,
+    "page": "landing",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 0,
+    "levels": 0,
+    "qcards": 0,
+    "wide": 0,
+    "url": "",
+    "h1": "Machine learningin orbit."
+  },
+  {
+    "width": 768,
+    "page": "assessment",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 80,
+    "levels": 5,
+    "qcards": 14,
+    "wide": 0,
+    "url": "#/galaxy/mathematics/probability",
+    "h1": "Probability Theory"
+  },
+  {
+    "width": 1024,
+    "page": "landing",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 0,
+    "levels": 0,
+    "qcards": 0,
+    "wide": 0,
+    "url": "",
+    "h1": "Machine learningin orbit."
+  },
+  {
+    "width": 1024,
+    "page": "assessment",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 80,
+    "levels": 5,
+    "qcards": 14,
+    "wide": 3,
+    "url": "#/galaxy/mathematics/probability",
+    "h1": "Probability Theory"
+  },
+  {
+    "width": 1440,
+    "page": "landing",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 0,
+    "levels": 0,
+    "qcards": 0,
+    "wide": 0,
+    "url": "",
+    "h1": "Machine learningin orbit."
+  },
+  {
+    "width": 1440,
+    "page": "assessment",
+    "overflow": 0,
+    "bodyOverflow": 0,
+    "navH": 59,
+    "levels": 5,
+    "qcards": 14,
+    "wide": 0,
+    "url": "#/galaxy/mathematics/probability",
+    "h1": "Probability Theory"
+  }
+]

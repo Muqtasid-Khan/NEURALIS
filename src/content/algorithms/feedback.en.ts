@@ -5,6 +5,6 @@ export default planet({ id: 'feedback', title: "Instant Feedback", subtitle: "Fi
  { id: 'practice', title: 'Questions', kind: 'practice', blocks: [
   quiz([{ q: "A p-value of 0.03 means what?", options: ["Data this extreme has probability 0.03 under the null", "The null has probability 0.03", "The effect is large", "The result will replicate 97% of the time"], correct: 0, why: "A p-value is not the probability of a hypothesis. Revise Statistics." },{ q: "Correlation 0 guarantees what?", options: ["No linear association", "Independence", "No relationship at all", "Equal means"], correct: 0, why: "A curve can have zero correlation. Revise Data Exploration." }]),
   exercises([{ level: 'intermediate', q: "Explain in one sentence why scaling must be fitted on training data only.", answer: "Otherwise test information leaks into training and the score is optimistic." }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

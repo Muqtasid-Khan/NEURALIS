@@ -13,6 +13,6 @@ export default planet({ id: 'image-recognition', title: "Image Recognition", sub
   chart({ title: "Output width", xLabel: "input width", yLabel: "output width", caption: "Detect edges with a small filter", params: [{ id: 'k', label: "kernel width", min: 1, max: 7, step: 2, init: 3 }], build: v => [{ name: "output width", pts: Array.from({length:10},(_,i):[number,number]=>[8+4*i,8+4*i-v.k+1]) }] }),
   quiz([{ q: "What is the Sobel response on a constant patch?", options: ["0","1","4","8"], correct: 0, why: "The weights sum to zero." }]),
   exercises([{ level: 'intermediate', q: "Find the width for n = 28, k = 3, p = 0, stride 1.", answer: "26." }]),
-  refs(["I. Goodfellow, Y. Bengio and A. Courville, Deep Learning, MIT Press, 2016 (not verified online)."]),
+  refs(["Goodfellow, I., Bengio, Y. and Courville, A. (2016). Deep Learning. MIT Press. https://www.deeplearningbook.org/"]),
  ] },
 ])

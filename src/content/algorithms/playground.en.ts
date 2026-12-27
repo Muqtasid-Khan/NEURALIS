@@ -13,6 +13,6 @@ export default planet({ id: 'playground', title: 'What-if Playground', subtitle:
   chart({ title: 'Share of class B votes', xLabel: 'k', yLabel: 'B share', caption: 'Above 0.5 means class B.', params: [{ id: 'x', label: 'query', min: 1.2, max: 5.8, step: 0.2, init: 2.8 }], build: v => { const n = [1, 2, 4, 5, 6].sort((a, b) => Math.abs(a - v.x) - Math.abs(b - v.x)); return [{ name: 'B share', pts: [1, 3, 5].map((k): [number, number] => [k, n.slice(0, k).filter(p => p >= 4).length / k]) }] } }),
   quiz([{ q: 'What should stay fixed while k is varied?', options: ['Data and metric', 'The prediction', 'The vote share', 'Nothing'], correct: 0, why: 'Otherwise the cause is unclear.' }]),
   exercises([{ level: 'intermediate', q: 'For query 2.8, what is the B share when all five points vote?', answer: '3/5, the class proportion.' }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])
