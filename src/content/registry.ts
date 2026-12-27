@@ -63,6 +63,9 @@ export const GUIDES: Record<string, Versions> = {
   'sklearn': { en: () => import('./algorithms/sklearn.en') },
   'face-pipeline': { en: () => import('./algorithms/face-pipeline.en') },
   'semester-project': { en: () => import('./algorithms/semester-project.en') },
+  'threshold': { en: () => import('./algorithms/threshold.en') },
+  'learning-rate': { en: () => import('./algorithms/learning-rate.en') },
+  'probability-sim': { en: () => import('./algorithms/probability-sim.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -129,4 +132,7 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'sklearn': 'partial',
   'face-pipeline': 'partial',
   'semester-project': 'partial',
+  'threshold': 'partial',
+  'learning-rate': 'partial',
+  'probability-sim': 'partial',
 }
