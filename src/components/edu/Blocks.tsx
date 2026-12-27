@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react'
 import type { Block, ContentLanguage } from '../../content/types'
 import Rich, { Tex } from './Rich'
+import { useReducedMotion } from '../../state/prefs'
 import Chart from './Chart'
 import Quiz from './Quiz'
 const LEVEL: Record<ContentLanguage, Record<'basic'|'intermediate'|'challenge', string>> = {
@@ -11,11 +12,13 @@ const LABELS = {
   en: { definition: 'Definition', example: 'Example', problem: 'Problem:', given: 'Given:', formula: 'Formula / principle:', steps: 'Solution (step by step):', answer: 'Final answer:', interpretation: 'Interpretation:', hint: 'Hint:', reveal: 'Reveal answer' },
   ur: { definition: 'تعریف', example: 'مثال', problem: 'مسئلہ:', given: 'دیا گیا:', formula: 'کلیہ / اصول:', steps: 'حل (مرحلہ وار):', answer: 'حتمی جواب:', interpretation: 'تشریح:', hint: 'اشارہ:', reveal: 'جواب دیکھیں' },
 }
+const safeHttps = (value: string) => { try { const u = new URL(value); return u.protocol === 'https:' ? u.href : null } catch { return null } }
+const safeVideo = (value: string) => { try { const u = new URL(value); return u.protocol === 'https:' && ((u.hostname === 'www.youtube-nocookie.com' && u.pathname.startsWith('/embed/')) || (u.hostname === 'player.vimeo.com' && u.pathname.startsWith('/video/'))) ? u.href : null } catch { return null } }
 export default function Blocks({ blocks, Lab, language = 'en' }: { blocks: Block[]; Lab?: ComponentType; language?: ContentLanguage }) {
   return <>{blocks.map((b, i) => <One key={i} b={b} Lab={Lab} language={language} />)}</>
 }
 function One({ b, Lab, language }: { b: Block; Lab?: ComponentType; language: ContentLanguage }) {
-  const l = LABELS[language]
+  const l = LABELS[language], reduced = useReducedMotion()
   switch (b.t) {
     case 'p': return <p className="edu-p"><Rich text={b.text} /></p>
     case 'h3': return <h3 className="edu-h3"><Rich text={b.text} /></h3>
@@ -38,5 +41,10 @@ function One({ b, Lab, language }: { b: Block; Lab?: ComponentType; language: Co
       {e.hint && <p className="edu-hint">{l.hint} <Rich text={e.hint} /></p>}<details className="edu-details inline"><summary>{l.reveal}</summary><div><Rich text={e.answer} /></div></details></li>)}</ol>
     case 'lab': return Lab ? <div className="edu-lab" dir="ltr"><Lab /></div> : null
     case 'refs': return <ul className="edu-refs" dir="ltr">{b.items.map((x, i) => <li key={i}>{x}</li>)}</ul>
+    case 'image': { const src = safeHttps(b.src); return src ? <figure className="edu-media"><img src={src} alt={b.alt} loading="lazy" decoding="async"/>{b.caption && <figcaption><Rich text={b.caption}/></figcaption>}</figure> : <p className="edu-box" role="note">Image unavailable: use a valid HTTPS image URL.</p> }
+    case 'video': { const src = safeVideo(b.src); return src ? <figure className="edu-media"><div className="edu-video"><iframe src={src} title={b.title || 'Lesson video'} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin"/></div>{b.caption && <figcaption><Rich text={b.caption}/></figcaption>}</figure> : <p className="edu-box" role="note">Video unavailable: use a YouTube privacy-enhanced embed or Vimeo player URL.</p> }
+    case 'pdf': { const src = safeHttps(b.src); return src ? <section className="edu-pdf"><div className="edu-pdf-head"><b>{b.title || 'PDF resource'}</b><a href={src} target="_blank" rel="noreferrer">Open PDF ↗</a></div><iframe src={src} title={b.title || 'PDF document'} loading="lazy"/></section> : <p className="edu-box" role="note">PDF unavailable: use a valid HTTPS document URL.</p> }
+    case 'columns': return <div className="edu-columns">{b.columns.map((col, i) => <section className="edu-column" key={i}>{col.title && <h4>{col.title}</h4>}<Blocks blocks={col.blocks} Lab={Lab} language={language}/></section>)}</div>
+    case 'motion': return <div className={reduced ? 'edu-motion' : 'edu-motion edu-motion-' + b.effect}><Blocks blocks={b.blocks} Lab={Lab} language={language}/></div>
   }
 }
