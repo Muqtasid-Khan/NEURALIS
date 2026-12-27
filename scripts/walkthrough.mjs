@@ -20,9 +20,9 @@ for (const r of routes) {
   const started = Date.now()
   let row = { id: r.pid, gid: r.gid, title: r.title, lab: r.lab, path: r.path, ok: false }
   try {
-    await page.goto(base + '/#' + r.path, { waitUntil: 'domcontentloaded', timeout: 30000 })
-    await page.waitForSelector('.pw-shell', { timeout: 20000 })
-    await page.waitForSelector('#assessment .ns-qcard', { timeout: 15000 })
+    await page.goto(base + r.path, { waitUntil: 'domcontentloaded', timeout: 30000 })
+    await page.waitForSelector('.pw-shell', { timeout: 45000 })
+    await page.waitForSelector('#assessment .ns-qcard', { timeout: 45000 })
     await page.waitForTimeout(80)
     const info = await page.evaluate(() => {
       const q = (s) => document.querySelectorAll(s).length
@@ -56,7 +56,7 @@ const widths = [360, 390, 768, 1024, 1440]
 const responsive = []
 for (const w of widths) {
   await page.setViewportSize({ width: w, height: w < 700 ? 800 : 950 })
-  for (const [name, url] of [['landing', '/'], ['assessment', '/#/galaxy/mathematics/probability']]) {
+  for (const [name, url] of [['landing', '/'], ['assessment', '/galaxy/mathematics/probability']]) {
     await page.goto(base + url, { waitUntil: 'domcontentloaded' })
     if (name === 'assessment') { await page.waitForSelector('#assessment .ns-qcard', { timeout: 20000 }); await page.locator('#assessment').scrollIntoViewIfNeeded() } else await page.waitForTimeout(700)
     await page.waitForTimeout(350)

@@ -16,7 +16,7 @@ page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text().
 page.on('pageerror', e => pageErrors.push(String(e).slice(0, 300)))
 
 const report = { footer: [], overflow: [], contents: {}, assessment: {}, quiz: {}, katex: {}, reducedMotion: {}, light: {}, notes: [] }
-const planet = '/#/galaxy/mathematics/probability'
+const planet = '/galaxy/mathematics/probability'
 
 async function openPlanet(path = planet) {
   // Force a real document load so scroll position and React state always start fresh
@@ -139,7 +139,16 @@ c.legacyNav = await page.evaluate(() => ({
   oldPageContentsText: [...document.querySelectorAll('button, summary, a')].filter(el => /^page contents$/i.test((el.textContent || '').trim())).length,
   planetContentsButtons: [...document.querySelectorAll('button')].filter(el => /planet contents/i.test(el.textContent || '') && !el.closest('.pc-panel')).length,
   eduTocDetails: document.querySelectorAll('.edu-layout details').length,
+  planetFooters: document.querySelectorAll('.pw-footer').length,
+  siteFootersOnPlanet: document.querySelectorAll('.site-footer').length,
 }))
+// Non-planet learning pages keep the global SiteFooter from main.
+await page.goto('about:blank')
+await page.goto(base + '/knn', { waitUntil: 'domcontentloaded', timeout: 30000 })
+await page.waitForSelector('.ns-nav', { timeout: 20000 }).catch(() => {})
+await page.waitForTimeout(900)
+c.otherLearningPages = await page.evaluate(() => ({ path: location.pathname, siteFooters: document.querySelectorAll('.site-footer').length, planetFooters: document.querySelectorAll('.pw-footer').length }))
+await openPlanet()
 const fab = page.locator('.pc-fab')
 const panel = page.locator('#planet-contents-panel')
 c.initial = { expanded: await fab.getAttribute('aria-expanded'), panelOpen: await panel.getAttribute('data-open'), ariaHidden: await panel.getAttribute('aria-hidden') }
@@ -325,7 +334,7 @@ a.afterReset = await page.evaluate(() => ({ resultVisible: !!document.querySelec
 // ---------- 4. Checkpoint quiz (only the knn planet carries quiz blocks) ----------
 const q = report.quiz
 try {
-await openPlanet('/#/galaxy/algorithms/knn')
+await openPlanet('/galaxy/algorithms/knn')
 // The quiz lives in the final chapter, so jump there through Planet Contents.
 await page.locator('.pc-fab').click(); await waitPanel(true); await page.waitForTimeout(150)
 await page.locator('section[aria-labelledby="pc-chapters-title"] .pc-item').last().click()
@@ -399,7 +408,7 @@ console.log('FOOTER:', report.footer.map(f => `${f.label}: logoOffFooter=${f.log
 console.log('FOOTER problems:', badFooter.length)
 console.log('OVERFLOW:', report.overflow.map(o => `${o.width}:${o.docOverflow}(eqScrollers=${o.eqScrollers},scroll=${o.scrollableScrollers},notScrollable=${o.notScrollable},clipped=${o.clipped})`).join(' '))
 console.log('MOBILE:', JSON.stringify(report.mobile))
-console.log('CONTENTS legacy:', JSON.stringify(c.legacyNav))
+console.log('CONTENTS legacy:', JSON.stringify(c.legacyNav), 'otherPages:', JSON.stringify(c.otherLearningPages))
 console.log('CONTENTS counts:', JSON.stringify(c.counts))
 console.log('CONTENTS chapterJump:', JSON.stringify(c.chapterJump))
 console.log('CONTENTS activeAfterJump:', JSON.stringify(c.activeAfterJump))

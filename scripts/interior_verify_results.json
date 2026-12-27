@@ -560,7 +560,14 @@
       "pageContents": 0,
       "oldPageContentsText": 0,
       "planetContentsButtons": 1,
-      "eduTocDetails": 0
+      "eduTocDetails": 0,
+      "planetFooters": 1,
+      "siteFootersOnPlanet": 0
+    },
+    "otherLearningPages": {
+      "path": "/knn",
+      "siteFooters": 1,
+      "planetFooters": 0
     },
     "initial": {
       "expanded": "false",
@@ -606,9 +613,9 @@
       "panelOpenAfter": "false",
       "expandedAfter": "false",
       "eduTop": {
-        "edu": 0.2,
-        "main": 320,
-        "scrollY": 1929
+        "edu": 24.2,
+        "main": 344,
+        "scrollY": 1905
       },
       "scrolledToReader": true,
       "activeChapterAnnounced": true
@@ -626,7 +633,7 @@
       "focusOnFab": true
     },
     "sectionScrollSettled": true,
-    "sectionScrollMs": 2012,
+    "sectionScrollMs": 3980,
     "sectionJump": {
       "panelOpen": "false",
       "expanded": "false",
@@ -661,8 +668,8 @@
       "bounds": {
         "left": 10,
         "right": 350,
-        "top": 228.3,
-        "bottom": 740.3,
+        "top": 228,
+        "bottom": 740,
         "clientWidth": 360,
         "within": true,
         "overflow": 0

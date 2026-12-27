@@ -8,7 +8,7 @@ const responsive = []
 for (const w of widths) {
   const context = await browser.newContext({ viewport: { width: w, height: w < 700 ? 800 : 950 } })
   await context.addInitScript(() => { try { sessionStorage.setItem('noesitara-splash-seen', '1') } catch {} })
-  for (const [name, url] of [['landing', '/'], ['assessment', '/#/galaxy/mathematics/probability']]) {
+  for (const [name, url] of [['landing', '/'], ['assessment', '/galaxy/mathematics/probability']]) {
     const page = await context.newPage()
     try {
       await page.goto(base + url, { waitUntil: 'domcontentloaded', timeout: 30000 })

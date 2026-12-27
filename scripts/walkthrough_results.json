@@ -21,7 +21,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6248,
+    "ms": 6388,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -47,7 +47,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 476,
+    "ms": 10736,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -73,7 +73,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 3000,
+    "ms": 9836,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -98,7 +98,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 7912,
+    "ms": 7728,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -123,7 +123,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 839,
+    "ms": 3453,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -148,7 +148,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6766,
+    "ms": 10255,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -172,7 +172,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 2283,
+    "ms": 7042,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -197,7 +197,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 317,
+    "ms": 14419,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -221,7 +221,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6018,
+    "ms": 6596,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -245,7 +245,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 7234,
+    "ms": 5159,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -269,7 +269,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 496,
+    "ms": 8752,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -293,7 +293,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 3261,
+    "ms": 9024,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -317,7 +317,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 3173,
+    "ms": 4511,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -341,7 +341,7 @@
     "refs": 8,
     "overflow": 0,
     "labSections": 0,
-    "ms": 226,
+    "ms": 1842,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -365,7 +365,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 220,
+    "ms": 2467,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -389,7 +389,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1477,
+    "ms": 5163,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -413,7 +413,7 @@
     "refs": 8,
     "overflow": 0,
     "labSections": 0,
-    "ms": 5962,
+    "ms": 5350,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -437,7 +437,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 5513,
+    "ms": 7542,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -461,7 +461,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1825,
+    "ms": 2629,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -487,7 +487,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 488,
+    "ms": 13111,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -513,7 +513,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 5847,
+    "ms": 6083,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -539,7 +539,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6807,
+    "ms": 3958,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -565,7 +565,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 4352,
+    "ms": 11565,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -591,7 +591,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 9724,
+    "ms": 6507,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -617,7 +617,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 383,
+    "ms": 6171,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -643,7 +643,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 2416,
+    "ms": 2667,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -669,7 +669,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 7728,
+    "ms": 11607,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -695,7 +695,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 448,
+    "ms": 11605,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -721,7 +721,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6482,
+    "ms": 11780,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -747,7 +747,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1838,
+    "ms": 3267,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -773,7 +773,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 242,
+    "ms": 11927,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -799,7 +799,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 3378,
+    "ms": 13424,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -825,7 +825,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 12007,
+    "ms": 11354,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -851,7 +851,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1386,
+    "ms": 7705,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -877,7 +877,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 7004,
+    "ms": 10491,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -903,7 +903,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 302,
+    "ms": 6539,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -929,7 +929,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 5896,
+    "ms": 6868,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -955,7 +955,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 462,
+    "ms": 7439,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -981,7 +981,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 11905,
+    "ms": 13672,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1007,7 +1007,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 2453,
+    "ms": 12658,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1017,23 +1017,9 @@
     "title": "Encoding",
     "lab": true,
     "path": "/galaxy/data-science/encoding",
-    "ok": true,
-    "h1": "Encoding",
-    "qcards": 18,
-    "levels": [
-      "All levels18",
-      "Concept11",
-      "Basic2",
-      "Intermediate3",
-      "Challenge2"
-    ],
-    "katexErrors": 0,
-    "katex": 2,
-    "canvases": 2,
-    "refs": 6,
-    "overflow": 0,
-    "labSections": 0,
-    "ms": 473,
+    "ok": false,
+    "error": "TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.pw-shell') to be visible\u001b[22m\n",
+    "ms": 20836,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1059,7 +1045,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6017,
+    "ms": 7463,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1085,7 +1071,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 7512,
+    "ms": 13022,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1110,7 +1096,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 280,
+    "ms": 4690,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1135,7 +1121,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 208,
+    "ms": 5871,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1160,7 +1146,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6743,
+    "ms": 11611,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1185,7 +1171,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 187,
+    "ms": 11225,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1209,7 +1195,7 @@
     "refs": 8,
     "overflow": 0,
     "labSections": 0,
-    "ms": 195,
+    "ms": 18205,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1233,7 +1219,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 406,
+    "ms": 20934,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1257,7 +1243,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 7648,
+    "ms": 13136,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1281,7 +1267,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 10809,
+    "ms": 13210,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1305,7 +1291,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 169,
+    "ms": 13141,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1329,7 +1315,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 341,
+    "ms": 4286,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1353,7 +1339,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 11943,
+    "ms": 20804,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1377,7 +1363,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 134,
+    "ms": 4011,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1401,7 +1387,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 3458,
+    "ms": 4300,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1425,7 +1411,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 8766,
+    "ms": 18016,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1449,7 +1435,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 5513,
+    "ms": 14197,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1473,7 +1459,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 7410,
+    "ms": 21407,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1497,7 +1483,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 188,
+    "ms": 4457,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1521,7 +1507,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 160,
+    "ms": 17355,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1545,7 +1531,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 140,
+    "ms": 4779,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1555,21 +1541,9 @@
     "title": "Performance Analysis Simulator",
     "lab": false,
     "path": "/galaxy/simulation/performance-sim",
-    "ok": true,
-    "h1": "Performance Analysis Simulator",
-    "qcards": 2,
-    "levels": [
-      "All levels2",
-      "Concept1",
-      "Basic1"
-    ],
-    "katexErrors": 0,
-    "katex": 1,
-    "canvases": 2,
-    "refs": 5,
-    "overflow": 0,
-    "labSections": 0,
-    "ms": 4970,
+    "ok": false,
+    "error": "TimeoutError: page.waitForSelector: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.pw-shell') to be visible\u001b[22m\n\u001b[2m    - locator resolved to visible <main class=\"pw-shell\">…</main",
+    "ms": 20952,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1593,7 +1567,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1144,
+    "ms": 6328,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1617,7 +1591,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 2248,
+    "ms": 4557,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1641,7 +1615,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 145,
+    "ms": 5253,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1665,7 +1639,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 218,
+    "ms": 12872,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1689,7 +1663,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 161,
+    "ms": 6451,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1699,22 +1673,9 @@
     "title": "Feature Scaling Experiments",
     "lab": false,
     "path": "/galaxy/what-if/scaling-experiments",
-    "ok": true,
-    "h1": "Feature Scaling Experiments",
-    "qcards": 4,
-    "levels": [
-      "All levels4",
-      "Concept2",
-      "Basic1",
-      "Intermediate1"
-    ],
-    "katexErrors": 0,
-    "katex": 6,
-    "canvases": 2,
-    "refs": 8,
-    "overflow": 0,
-    "labSections": 0,
-    "ms": 10397,
+    "ok": false,
+    "error": "TimeoutError: page.waitForSelector: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#assessment .ns-qcard') to be visible\u001b[22m\n\u001b[2m    - locator resolved to 4 elements. Proceeding wit",
+    "ms": 16936,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1738,7 +1699,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 145,
+    "ms": 17639,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1762,7 +1723,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 154,
+    "ms": 27332,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1786,7 +1747,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 148,
+    "ms": 6640,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1810,7 +1771,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 2969,
+    "ms": 4953,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1834,7 +1795,7 @@
     "refs": 8,
     "overflow": 0,
     "labSections": 0,
-    "ms": 12084,
+    "ms": 13590,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1858,7 +1819,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 201,
+    "ms": 16308,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1882,7 +1843,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 159,
+    "ms": 14419,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1906,7 +1867,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1565,
+    "ms": 4211,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1930,7 +1891,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 3966,
+    "ms": 23089,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1954,7 +1915,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 3988,
+    "ms": 17496,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -1978,7 +1939,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 10948,
+    "ms": 15809,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2002,7 +1963,7 @@
     "refs": 8,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1550,
+    "ms": 14933,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2026,7 +1987,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 340,
+    "ms": 24122,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2050,7 +2011,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 140,
+    "ms": 4868,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2074,7 +2035,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 5250,
+    "ms": 4080,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2098,7 +2059,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1614,
+    "ms": 6055,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2122,7 +2083,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 10740,
+    "ms": 11510,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2146,7 +2107,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1599,
+    "ms": 20347,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2170,7 +2131,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 1641,
+    "ms": 6268,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2194,7 +2155,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 999,
+    "ms": 5275,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2218,7 +2179,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 6842,
+    "ms": 17387,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2242,7 +2203,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 392,
+    "ms": 4879,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2266,7 +2227,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 153,
+    "ms": 5588,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2290,7 +2251,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 5202,
+    "ms": 17951,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2314,7 +2275,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 174,
+    "ms": 5721,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2338,7 +2299,7 @@
     "refs": 5,
     "overflow": 0,
     "labSections": 0,
-    "ms": 146,
+    "ms": 3912,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2362,7 +2323,7 @@
     "refs": 7,
     "overflow": 0,
     "labSections": 0,
-    "ms": 176,
+    "ms": 15697,
     "consoleErrors": [],
     "pageErrors": []
   },
@@ -2386,7 +2347,7 @@
     "refs": 6,
     "overflow": 0,
     "labSections": 0,
-    "ms": 10338,
+    "ms": 13417,
     "consoleErrors": [],
     "pageErrors": []
   }

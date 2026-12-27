@@ -6,6 +6,7 @@ import { GALAXIES, galaxyById } from './data/universe'
 import { setReducedMotion, useReducedMotion } from './state/prefs'
 import Planned from './components/Planned'
 import { SECTIONS } from './data/sections'
+import SiteFooter from './components/SiteFooter'
 
 // Route-level code splitting keeps 3D laboratories, planet readers and assessments out of the first paint.
 const PcaLab = lazy(() => import('./components/labs/PcaLab3D'))
@@ -29,11 +30,44 @@ function RouteLoader() {
 export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
   useEffect(() => {
-    const [, area, gid, pid] = pathname.split('/'), g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined, pl = g?.planets.find(x => x.id === pid)
+    const [, area, gid, pid] = pathname.split('/')
+    const g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined
+    const pl = g?.planets.find(x => x.id === pid)
     const name = pl ? pl.title + ' · ' + g!.short : g ? g.title : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'A Universe of Knowledge'
-    document.title = 'NOESITARA — ' + name
+    const title = 'NOESITARA — ' + name
+    const description = pl
+      ? pl.blurb + ' Explore its mathematics, worked examples, validation guidance and interactive learning material on NOESITARA.'
+      : g
+        ? g.purpose + ' Explore the learning planets and machine-learning topics in this galaxy.'
+        : pathname === '/universe'
+          ? 'Explore ten interconnected galaxies covering machine-learning algorithms, mathematical foundations, data science and interactive experiments.'
+          : 'Explore machine learning through mathematical foundations, learning planets and interactive laboratories.'
+
+    document.title = title
+    let descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]')
+    if (!descriptionTag) {
+      descriptionTag = document.createElement('meta')
+      descriptionTag.name = 'description'
+      document.head.appendChild(descriptionTag)
+    }
+    descriptionTag.content = description
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!canonical) {
+      canonical = document.createElement('link')
+      canonical.rel = 'canonical'
+      document.head.appendChild(canonical)
+    }
+    canonical.href = 'https://noesitara.vercel.app' + pathname
+
+    let ogTitle = document.querySelector<HTMLMetaElement>('meta[property="og:title"]')
+    if (ogTitle) ogTitle.content = title
+    let ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
+    if (ogDescription) ogDescription.content = description
   }, [pathname])
   const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
+  // A planet page ends with PlanetFooter, so the global SiteFooter is skipped there to avoid two credit footers.
+  const hasPlanetFooter = /^\/galaxy\/[^/]+\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   return <>
@@ -65,5 +99,7 @@ export default function App() {
         {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}
       </Routes>
     </Suspense>
+    {/* Planet pages render their own centred brand footer (PlanetFooter); every other learning page uses SiteFooter. */}
+    {!immersive && !hasPlanetFooter && <SiteFooter />}
   </>
 }
