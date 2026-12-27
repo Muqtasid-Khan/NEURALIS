@@ -43,3 +43,10 @@ export const mx = (rows: (number | string)[][]): string => '\\begin{pmatrix}' + 
 export function planet(content: Omit<PlanetContent, 'chapters' | 'language'>, chapters: Chapter[]): PlanetContent {
   return { ...content, language: 'en', chapters }
 }
+
+/** Empirical ROC vertices [FPR, TPR], one per distinct score, so tied scores give one diagonal step. */
+export function rocPoints(pos: number[], neg: number[]): [number, number][] {
+  const ts = [...new Set([...pos, ...neg])].sort((a, b) => b - a)
+  const rate = (s: number[], t: number) => s.filter(v => v >= t).length / s.length
+  return [[0, 0], ...ts.map((t): [number, number] => [rate(neg, t), rate(pos, t)])]
+}
