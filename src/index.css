@@ -64,8 +64,8 @@ html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover{backgrou
 /* Quiet editorial credit footer for the learning workspace. */
 .site-footer{width:100%;padding:1.4rem 1.25rem 1.7rem;border-top:1px solid var(--line);background:linear-gradient(180deg,transparent, color-mix(in srgb,var(--panel) 48%,transparent));color:var(--muted);font-family:'IBM Plex Sans',system-ui,sans-serif}
 .site-footer-inner{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;text-align:center}
-.site-footer-brand{font-family:'Fraunces Variable',Georgia,serif;font-size:.82rem;letter-spacing:.19em;color:var(--text);opacity:.78;text-align:center}
-.site-footer-credit{font-size:.78rem;letter-spacing:.025em;text-align:center;max-width:100%}
-.site-footer-credit strong{font-weight:600;color:var(--text)}
-.site-footer-note{display:block;margin-top:.22rem;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);opacity:.72}
+.site-footer-logo{display:block;width:min(210px,58vw);height:auto;opacity:.96;filter:drop-shadow(0 0 12px rgba(216,183,125,.08))}
+.site-footer-credit{font-size:.78rem;letter-spacing:.025em;text-align:center;max-width:100%;color:var(--text);opacity:.84}
+.site-footer-credit strong{font-weight:600;color:#E8C98F}
+.site-footer-note{display:block;margin-top:.28rem;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#9CCBC3;opacity:.9}
 @media(max-width:560px){.site-footer{padding:1.25rem 1rem 2rem}.site-footer-inner{gap:.5rem}.site-footer-credit{line-height:1.6}}
