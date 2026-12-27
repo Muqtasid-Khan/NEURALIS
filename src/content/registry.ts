@@ -65,7 +65,10 @@ export const GUIDES: Record<string, Versions> = {
   'semester-project': { en: () => import('./algorithms/semester-project.en') },
   'threshold': { en: () => import('./algorithms/threshold.en') },
   'learning-rate': { en: () => import('./algorithms/learning-rate.en') },
-  'probability-sim': { en: () => import('./algorithms/probability-sim.en') },
+  'probability-sim': { en: () => import('./algorithms/probability-sim.en') },  'regression-sim': { en: () => import('./algorithms/regression-sim.en') },
+  'clustering-sim': { en: () => import('./algorithms/clustering-sim.en') },
+  'overfitting-sim': { en: () => import('./algorithms/overfitting-sim.en') },
+  'validation-sim': { en: () => import('./algorithms/validation-sim.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -135,4 +138,8 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'threshold': 'partial',
   'learning-rate': 'partial',
   'probability-sim': 'partial',
+  'regression-sim': 'partial',
+  'clustering-sim': 'partial',
+  'overfitting-sim': 'partial',
+  'validation-sim': 'partial',
 }
