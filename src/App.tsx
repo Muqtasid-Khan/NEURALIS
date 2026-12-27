@@ -16,6 +16,7 @@ import ForestLab from './pages/ForestLab'
 import SvmLab from './pages/SvmLab'
 import { NaiveBayesLab, LinRegLab, LogRegLab, TreeLab } from './pages/Labs2'
 import { SECTIONS } from './data/sections'
+import SiteFooter from './components/SiteFooter'
 export default function App() {
   const reduced = useReducedMotion(), { pathname } = useLocation()
   useEffect(() => {
@@ -75,5 +76,6 @@ export default function App() {
       <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/random-forest" element={<ForestLab />} /><Route path="/svm" element={<SvmLab />} /><Route path="/pca" element={<PcaLab />} />
       {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}
     </Routes>
+    {!immersive && <SiteFooter />}
   </>
 }
