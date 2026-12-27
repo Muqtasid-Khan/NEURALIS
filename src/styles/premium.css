@@ -643,36 +643,16 @@ label.ns-option { cursor: pointer; }
   .ns-option, .ns-mode-opt span, .ns-level-opt span, .ns-btn, .ns-progress-track i, .ns-result-track i, .ns-quiz-meter i { transition: none; }
 }
 
-/* Cinematic intro timing and layout */
-.ns-splash{height:100dvh;overflow:hidden}
-.ns-splash-stage{position:absolute;inset:8% 0 26%;width:auto;height:auto;transform:none;animation:ns-rise 2s ease 1.2s both}
-.ns-splash-stage.has-webgl .ns-splash-fallback{display:none}
-.ns-splash-fallback,.ns-splash-fallback svg{width:100%;height:100%}
-.ns-splash-copy{position:absolute;left:0;right:0;top:auto;bottom:calc(3% + env(safe-area-inset-bottom));transform:none;text-align:center;padding:0 16px;animation:ns-rise 1.4s ease 3.5s both}
-.ns-splash-copy img{width:min(220px,48vw);max-height:12vh}
-.ns-splash-copy h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.ns-splash-top{padding-top:env(safe-area-inset-top)}
-.ns-splash-skip{min-height:44px}
-.ns-splash-skip:focus-visible{outline:2px solid #e3c48e;outline-offset:3px}
-@keyframes ns-rise{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
-.ns-splash.is-reduced *{animation:none!important}
 .site-footer.ns-footer{display:block;background:#07111c;color:#e9e0cf;text-align:center;border-top:1px solid #c9a66b55;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
 .ns-footer-horizon{display:block;width:100%;height:64px;fill:none;stroke:#8fc9bf66;stroke-width:1;vector-effect:non-scaling-stroke}
 .ns-footer-logo{width:min(260px,70%);margin:4px auto 14px;display:block}
 .ns-footer p{margin:4px 0;color:#e9e0cf}
 .ns-footer .ns-footer-note{color:#c9a66b;font-size:.85rem;letter-spacing:.08em}
-.ns-splash .ns-splash-stage .ns-splash-fallback{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;transform:none!important}
-.ns-splash .ns-splash-fallback svg{position:static;width:100%!important;height:100%!important;max-width:none}
-.ns-splash .ns-splash-top{top:max(16px,env(safe-area-inset-top));padding-top:0}
-.ns-splash .ns-splash-copy{width:100%;max-width:none;margin:0}
-.ns-splash .ns-splash-copy img{display:block;margin:0 auto 8px}
-.ns-splash .ns-splash-copy p{margin:0 auto;text-align:center}
-.ns-splash-fallback ellipse{transform-box:view-box;transform-origin:280px 280px;animation:ns-orbit 24s linear infinite}
-.ns-splash-fallback ellipse+ellipse{animation-duration:34s;animation-direction:reverse}
-@keyframes ns-orbit{to{rotate:360deg}}
-.ns-splash-fallback ellipse{animation-name:ns-orbit-a}
-.ns-splash-fallback ellipse+ellipse{animation-name:ns-orbit-b;animation-direction:normal}
-@keyframes ns-orbit-a{from{rotate:-22deg}to{rotate:338deg}}
-@keyframes ns-orbit-b{from{rotate:42deg}to{rotate:-318deg}}
-.ns-splash.is-reduced ellipse{rotate:-22deg}
-.ns-splash .ns-splash-copy .ns-splash-sub{display:block!important;visibility:visible;opacity:1;font-size:clamp(.75rem,3.4vw,1rem);color:#e9e0cf}
+
+/* Intro: six-second timing and small or short viewports */
+.ns-splash{height:100dvh}
+.ns-splash-progress i{animation-duration:6s}
+.ns-splash-skip{min-height:44px}
+.ns-splash .ns-splash-sub{display:block}
+@media (max-width:640px){.ns-splash-copy h1{font-size:min(2.5rem,10vw)}.ns-splash-fallback{width:min(94vw,62dvh)}.ns-splash-foot{white-space:nowrap}}
+@media (max-height:520px){.ns-splash .ns-splash-stage{inset:0 0 40%}.ns-splash .ns-splash-fallback{width:min(70vw,78dvh)}.ns-splash .ns-splash-copy{bottom:34px}.ns-splash .ns-splash-eyebrow{margin-bottom:6px}.ns-splash .ns-splash-copy h1{font-size:2.2rem}.ns-splash .ns-splash-sub{display:block;max-width:none;margin-top:6px;font-size:11px}.ns-splash .ns-splash-foot{display:flex;bottom:10px}.ns-splash .ns-splash-top{padding-top:10px}}
