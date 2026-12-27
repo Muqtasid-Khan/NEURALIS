@@ -114,7 +114,7 @@ function Star({ color, reduced, onOpenAdmin }: {
         }}
         onPointerOut={() => setHovered(false)}
         onClick={e => { e.stopPropagation(); setHovered(true) }}
-        onDoubleClick={e => { e.stopPropagation(); if (!approaching) { elapsed.current = 0; opened.current = false; setApproaching(true) } }}
+        onDoubleClick={e => { e.stopPropagation(); if (reduced) { onOpenAdmin(); return } if (!approaching) { elapsed.current = 0; opened.current = false; setApproaching(true) } }}
       >
         <sphereGeometry args={[0.6, 48, 32]} />
         <primitive object={mat} attach="material" />
