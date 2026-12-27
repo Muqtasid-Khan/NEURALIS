@@ -1,3 +1,4 @@
+import { useContent } from './cms/useContent'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
@@ -9,6 +10,7 @@ import { SECTIONS } from './data/sections'
 import SiteFooter from './components/SiteFooter'
 
 // Route-level code splitting keeps 3D laboratories, planet readers and assessments out of the first paint.
+const AdminPage = lazy(() => import('./pages/AdminPage'))
 const PcaLab = lazy(() => import('./components/labs/PcaLab3D'))
 const UniverseHome = lazy(() => import('./pages/UniverseHome'))
 const GalaxyPage = lazy(() => import('./pages/GalaxyPage'))
@@ -28,20 +30,21 @@ function RouteLoader() {
 }
 
 export default function App() {
+  const c = useContent()
   const reduced = useReducedMotion(), { pathname } = useLocation()
   useEffect(() => {
     const [, area, gid, pid] = pathname.split('/')
     const g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined
     const pl = g?.planets.find(x => x.id === pid)
     const name = pl ? pl.title + ' · ' + g!.short : g ? g.title : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'A Universe of Knowledge'
-    const title = 'NOESITARA — ' + name
+    const title = pathname === '/' ? c['seo.title'] : 'NOESITARA — ' + name
     const description = pl
       ? pl.blurb + ' Explore its mathematics, worked examples, validation guidance and interactive learning material on NOESITARA.'
       : g
         ? g.purpose + ' Explore the learning planets and machine-learning topics in this galaxy.'
         : pathname === '/universe'
           ? 'Explore ten interconnected galaxies covering machine-learning algorithms, mathematical foundations, data science and interactive experiments.'
-          : 'Explore machine learning through mathematical foundations, learning planets and interactive laboratories.'
+          : c['seo.description']
 
     document.title = title
     let descriptionTag = document.querySelector<HTMLMetaElement>('meta[name="description"]')
@@ -64,7 +67,7 @@ export default function App() {
     if (ogTitle) ogTitle.content = title
     let ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
     if (ogDescription) ogDescription.content = description
-  }, [pathname])
+  }, [pathname, c])
   const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
   // A planet page ends with PlanetFooter, so the global SiteFooter is skipped there to avoid two credit footers.
   const hasPlanetFooter = /^\/galaxy\/[^/]+\/[^/]+\/?$/.test(pathname)
@@ -94,6 +97,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingPage />} /><Route path="/universe" element={<UniverseHome />} />
         <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
+        <Route path="/admin" element={<AdminPage />} />
         <Route path="/readiness" element={<Readiness />} />
         <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/random-forest" element={<ForestLab />} /><Route path="/svm" element={<SvmLab />} /><Route path="/pca" element={<PcaLab />} />
         {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}
