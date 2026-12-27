@@ -1,0 +1,28 @@
+/* Intro: four stacked rows (header, orbit stage, words, metadata) so nothing can overlap. */
+.ns-splash{position:fixed;inset:0;z-index:200;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;row-gap:clamp(8px,2.4vh,28px);overflow:hidden;background:#02070c;color:#f6efe2;text-align:center;transition:opacity .62s ease,visibility .62s ease;isolation:isolate;
+padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.ns-splash.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.ns-splash-sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 68% 28%,rgba(120,100,70,.18),transparent 45%),radial-gradient(ellipse at 45% 40%,rgba(40,90,100,.28),transparent 58%),#02070c}
+.ns-splash-top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 clamp(0px,2vw,28px)}
+.ns-splash-top img{height:clamp(24px,4vh,30px);width:auto}
+.ns-splash-skip{min-height:44px;padding:0 18px;border:1px solid rgba(231,216,190,.28);border-radius:999px;background:transparent;color:#eadcc4;font:11px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;cursor:pointer;flex:none}
+.ns-splash-skip:hover{border-color:#e3c48e}
+.ns-splash-skip:focus-visible{outline:2px solid #e3c48e;outline-offset:3px}
+.ns-splash-stage{min-height:0;animation:ns-splash-in 1.4s ease both}
+.ns-splash-stage svg{display:block;width:100%;height:100%;max-height:520px;margin:auto;overflow:hidden}
+.ns-splash-copy{min-width:0;animation:ns-splash-in 1s ease 1.5s both}
+.ns-splash-eyebrow{margin:0 0 clamp(8px,1.8vh,16px);font:clamp(8px,1.1vw,11px) var(--font-mono);letter-spacing:.3em;color:#cdb48a}
+.ns-splash-copy h1{margin:0;padding-left:.2em;font:400 min(9vw,9vh,5.4rem)/1.15 var(--font-display);letter-spacing:.2em;background:linear-gradient(90deg,#f6ead2,#e3c48e 55%,#b9d3c4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ns-splash-sub{max-width:44ch;margin:clamp(6px,1.6vh,16px) auto 0;font-size:clamp(12px,1.4vw,15px);line-height:1.6;color:#bdbdb2}
+.ns-splash-foot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;font:clamp(8px,1vw,10px) var(--font-mono);letter-spacing:.14em;color:rgba(231,216,190,.62);animation:ns-splash-in 1s ease 2.2s both;text-transform:uppercase}
+.ns-splash-foot i{align-self:center;width:3px;height:3px;border-radius:50%;background:#c9a66b}
+.ns-splash-progress{position:absolute;left:0;right:0;bottom:0;height:2px}
+.ns-splash-progress i{display:block;height:100%;background:linear-gradient(90deg,#70b8ad,#e3c48e);transform-origin:left;animation:ns-splash-bar 6s linear both}
+@media (max-height:520px){.ns-splash{row-gap:5px;padding-top:max(8px,env(safe-area-inset-top))}.ns-splash-copy h1{font-size:min(7vw,8.5vh)}.ns-splash-sub{max-width:none;font-size:11px}.ns-splash-eyebrow{margin-bottom:2px}}
+@keyframes ns-splash-in{from{opacity:0}to{opacity:1}}
+@keyframes ns-splash-bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.ns-splash.is-reduced *{animation:none!important}
+.ns-splash.is-leaving{transition:opacity .4s ease .2s,visibility 0s .6s}
+.ns-splash>:not(.ns-splash-sky){transition:opacity .2s ease}
+.ns-splash.is-leaving>:not(.ns-splash-sky){animation:none;opacity:0}
+@media (max-width:360px){.ns-splash-top{gap:10px;padding:0}.ns-splash-top img{width:120px;height:auto;min-width:0}.ns-splash-skip{padding:0 12px;letter-spacing:.08em}}
