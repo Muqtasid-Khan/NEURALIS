@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from '../state/prefs'
 import './splash.css'
+import GeometricGlobe from './GeometricGlobe'
 
 const ORBITS = [
   { rx: 236, ry: 78, tilt: -22, color: '#e3c48e', dot: 5, period: '7s', sway: '11s' },
@@ -69,12 +70,7 @@ export default function SplashScreen() {
           <circle cx="280" cy="280" r="118" fill="none" stroke="rgba(143,201,191,.22)" strokeDasharray="2 7" />
           {ring(false)}
           <circle cx="280" cy="280" r="118" fill="url(#sp-air)" />
-          <circle cx="280" cy="280" r="92" fill="url(#sp-core)" />
-          <g clipPath="url(#sp-clip)" fill="none" stroke="#f5e7cb" strokeOpacity=".09" strokeWidth=".8">
-            {[-60, -30, 0, 30, 60].map(y => <ellipse key={y} cx="280" cy={280 + y} rx={Math.sqrt(92 * 92 - y * y)} ry="9" />)}
-            {[0, 1, 2, 3].map(i => <ellipse key={i} cx="280" cy="280" rx={20 + i * 22} ry="92">{!reduced && <animate attributeName="rx" values="0;92;0" dur="9s" begin={`-${i * 2.25}s`} repeatCount="indefinite" />}</ellipse>)}
-          </g>
-          <circle cx="280" cy="280" r="92" fill="none" stroke="rgba(231,216,190,.35)" />
+          <GeometricGlobe reduced={reduced} />
           {ring(true)}
           <circle cx="450" cy="430" r="1.4" fill="#eadcc4" /><circle cx="142" cy="118" r="1.2" fill="#eadcc4" />
       </svg>
