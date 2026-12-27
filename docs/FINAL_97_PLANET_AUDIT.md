@@ -1,6 +1,6 @@
 # 97-planet audit (structural coverage)
 
-76/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
+82/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
 
 | Planet ID | Name | Galaxy | Guide | Math | Examples/Questions | References | Browser | Remaining |
 |---|---|---|---|---|---|---|---|---|
@@ -77,13 +77,13 @@
 | complexity-experiments | Complexity Experiments | What-If | implemented | not verified | review | not verified | not run | review |
 | initialization | Initialization | What-If | implemented | not verified | review | not verified | not run | review |
 | sensitivity | Sensitivity | What-If | implemented | not verified | review | not verified | not run | review |
-| healthcare | Healthcare | Applications | missing | — | guide | — | not run | guide |
-| finance | Finance | Applications | missing | — | guide | — | not run | guide |
-| education | Education | Applications | missing | — | guide | — | not run | guide |
-| business | Business | Applications | missing | — | guide | — | not run | guide |
-| image-recognition | Image Recognition | Applications | missing | — | guide | — | not run | guide |
+| healthcare | Healthcare | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| finance | Finance | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| education | Education | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| business | Business | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| image-recognition | Image Recognition | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
 | face-pipeline | Face Pipeline | Applications | implemented | not verified | review | not verified | not run | review |
-| case-studies | Case Studies | Applications | missing | — | guide | — | not run | guide |
+| case-studies | Case Studies | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
 | semester-project | Semester Project | Applications | implemented | not verified | review | not verified | not run | review |
 | python-basics | Python Basics | Python | missing | — | guide | — | not run | guide |
 | numpy | NumPy | Python | missing | — | guide | — | not run | guide |

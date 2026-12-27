@@ -17,3 +17,6 @@ ROC generated from scores; initialization assumptions corrected. Added (partial)
 
 ## feature/what-if-guides
 Added (partial): playground, hyperparameter-explorer, model-comparison, complexity-experiments. 76 guided, 21 missing.
+
+## feature/applications-guides (on PR #50 head)
+Added (partial): healthcare, finance, education, business, image-recognition, case-studies. 82 guided, 15 missing.

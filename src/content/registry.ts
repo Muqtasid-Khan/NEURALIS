@@ -79,6 +79,12 @@ export const GUIDES: Record<string, Versions> = {
   'hyperparameter-explorer': { en: () => import('./algorithms/hyperparameter-explorer.en') },
   'model-comparison': { en: () => import('./algorithms/model-comparison.en') },
   'complexity-experiments': { en: () => import('./algorithms/complexity-experiments.en') },
+  'healthcare': { en: () => import('./algorithms/healthcare.en') },
+  'finance': { en: () => import('./algorithms/finance.en') },
+  'education': { en: () => import('./algorithms/education.en') },
+  'business': { en: () => import('./algorithms/business.en') },
+  'image-recognition': { en: () => import('./algorithms/image-recognition.en') },
+  'case-studies': { en: () => import('./algorithms/case-studies.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -162,4 +168,10 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'hyperparameter-explorer': 'partial',
   'model-comparison': 'partial',
   'complexity-experiments': 'partial',
+  'healthcare': 'partial',
+  'finance': 'partial',
+  'education': 'partial',
+  'business': 'partial',
+  'image-recognition': 'partial',
+  'case-studies': 'partial',
 }
