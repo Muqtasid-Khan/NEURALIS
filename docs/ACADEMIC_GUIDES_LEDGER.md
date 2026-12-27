@@ -14,3 +14,6 @@ Added (partial): hyperparameter-sim, performance-sim, initialization, sensitivit
 
 ## feature/remaining-guides-fixes
 ROC generated from scores; initialization assumptions corrected. Added (partial): scaling-experiments, noise-experiments. 72 guided, 25 missing (see audit).
+
+## feature/what-if-guides
+Added (partial): playground, hyperparameter-explorer, model-comparison, complexity-experiments. 76 guided, 21 missing.

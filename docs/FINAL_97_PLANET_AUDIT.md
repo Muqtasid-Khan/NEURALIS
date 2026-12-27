@@ -1,12 +1,103 @@
 # 97-planet audit (structural coverage)
 
-72/97 guides present, all partial. Structural counts do not verify mathematics, references, browser behaviour or mobile layout.
+76/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
 
-## Missing guides (25)
-
-- What-If: playground, hyperparameter-explorer, model-comparison, complexity-experiments.
-- Applications: healthcare, finance, education, business, image-recognition, case-studies.
-- Python: python-basics, numpy, pandas, matplotlib, model-implementation, code-examples, python-lab.
-- Assessment: mcq, numerical, algorithm-questions, math-challenges, quizzes, feedback, viva, progress.
-
-Added scaling-experiments and noise-experiments as partial guides. All 97 planets still require academic and functional review before being marked complete.
+| Planet ID | Name | Galaxy | Guide | Math | Examples/Questions | References | Browser | Remaining |
+|---|---|---|---|---|---|---|---|---|
+| knn | k-Nearest Neighbors | Algorithms | implemented | not verified | review | not verified | not run | review |
+| naive-bayes | Naive Bayes | Algorithms | implemented | not verified | review | not verified | not run | review |
+| linear-regression | Linear Regression | Algorithms | implemented | not verified | review | not verified | not run | review |
+| logistic-regression | Logistic Regression | Algorithms | implemented | not verified | review | not verified | not run | review |
+| svm | Support Vector Machines | Algorithms | implemented | not verified | review | not verified | not run | review |
+| decision-trees | Decision Trees | Algorithms | implemented | not verified | review | not verified | not run | review |
+| random-forests | Random Forests | Algorithms | implemented | not verified | review | not verified | not run | review |
+| k-means | K Means | Algorithms | implemented | not verified | review | not verified | not run | review |
+| pca | Principal Component Analysis | Algorithms | implemented | not verified | review | not verified | not run | review |
+| manifold-learning | Manifold Learning | Algorithms | implemented | not verified | review | not verified | not run | review |
+| face-detection | Face Detection | Algorithms | implemented | not verified | review | not verified | not run | review |
+| student-performance | Student Performance | Artifacts | implemented | not verified | review | not verified | not run | review |
+| customer-segmentation | Customer Segmentation | Artifacts | implemented | not verified | review | not verified | not run | review |
+| house-price | House Price | Artifacts | implemented | not verified | review | not verified | not run | review |
+| text-classifier | Text Classifier | Artifacts | implemented | not verified | review | not verified | not run | review |
+| eval-workbench | Eval Workbench | Artifacts | implemented | not verified | review | not verified | not run | review |
+| churn | Churn | Artifacts | implemented | not verified | review | not verified | not run | review |
+| dimred-studio | Dimred Studio | Artifacts | implemented | not verified | review | not verified | not run | review |
+| face-demo | Face Demo | Artifacts | implemented | not verified | review | not verified | not run | review |
+| linear-algebra | Linear Algebra | Mathematics | implemented | not verified | review | not verified | not run | review |
+| probability | Probability | Mathematics | implemented | not verified | review | not verified | not run | review |
+| statistics | Statistics | Mathematics | implemented | not verified | review | not verified | not run | review |
+| calculus | Calculus | Mathematics | implemented | not verified | review | not verified | not run | review |
+| optimization | Optimization | Mathematics | implemented | not verified | review | not verified | not run | review |
+| vectors-matrices | Vectors Matrices | Mathematics | implemented | not verified | review | not verified | not run | review |
+| eigen | Eigen | Mathematics | implemented | not verified | review | not verified | not run | review |
+| distance | Distance | Mathematics | implemented | not verified | review | not verified | not run | review |
+| loss-functions | Loss Functions | Mathematics | implemented | not verified | review | not verified | not run | review |
+| gradient-descent | Gradient Descent | Mathematics | implemented | not verified | review | not verified | not run | review |
+| bayes | Bayes | Mathematics | implemented | not verified | review | not verified | not run | review |
+| regularization | Regularization | Mathematics | implemented | not verified | review | not verified | not run | review |
+| acquisition | Acquisition | Data Science | implemented | not verified | review | not verified | not run | review |
+| scraping | Scraping | Data Science | implemented | not verified | review | not verified | not run | review |
+| representation | Representation | Data Science | implemented | not verified | review | not verified | not run | review |
+| exploration | Exploration | Data Science | implemented | not verified | review | not verified | not run | review |
+| wrangling | Wrangling | Data Science | implemented | not verified | review | not verified | not run | review |
+| missing-values | Missing Values | Data Science | implemented | not verified | review | not verified | not run | review |
+| outliers | Outliers | Data Science | implemented | not verified | review | not verified | not run | review |
+| feature-engineering | Feature Engineering | Data Science | implemented | not verified | review | not verified | not run | review |
+| scaling | Scaling | Data Science | implemented | not verified | review | not verified | not run | review |
+| encoding | Encoding | Data Science | implemented | not verified | review | not verified | not run | review |
+| dataset-repository | Dataset Repository | Data Science | implemented | not verified | review | not verified | not run | review |
+| preprocessing | Preprocessing | Data Science | implemented | not verified | review | not verified | not run | review |
+| viz-2d | 2D Visualization Lab | Visualization | implemented | not verified | review | not verified | not run | review |
+| viz-3d | 3D Visualization Lab | Visualization | implemented | not verified | review | not verified | not run | review |
+| animation-lab | Animation Lab | Visualization | implemented | not verified | review | not verified | not run | review |
+| neural-net | Neural Net | Visualization | implemented | not verified | review | not verified | not run | review |
+| decision-boundary | Decision Boundary | Visualization | implemented | not verified | review | not verified | not run | review |
+| regression-surface | Regression Surface | Visualization | implemented | not verified | review | not verified | not run | review |
+| clustering-viz | Clustering Viz | Visualization | implemented | not verified | review | not verified | not run | review |
+| dimred-viz | Dimred Viz | Visualization | implemented | not verified | review | not verified | not run | review |
+| geometry-lab | Geometry Lab | Visualization | implemented | not verified | review | not verified | not run | review |
+| plot-gallery | Plot Gallery | Visualization | implemented | not verified | review | not verified | not run | review |
+| training-sim | Training Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| gd-sim | Gradient Descent Simulator | Simulation | implemented | not verified | review | not verified | not run | review |
+| classification-sim | Classification Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| regression-sim | Regression Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| clustering-sim | Clustering Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| probability-sim | Probability Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| overfitting-sim | Overfitting Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| validation-sim | Validation Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| hyperparameter-sim | Hyperparameter Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| performance-sim | Performance Sim | Simulation | implemented | not verified | review | not verified | not run | review |
+| playground | Playground | What-If | implemented | not verified | review | not verified | not run | review |
+| hyperparameter-explorer | Hyperparameter Explorer | What-If | implemented | not verified | review | not verified | not run | review |
+| model-comparison | Model Comparison | What-If | implemented | not verified | review | not verified | not run | review |
+| learning-rate | Learning Rate | What-If | implemented | not verified | review | not verified | not run | review |
+| threshold | Threshold | What-If | implemented | not verified | review | not verified | not run | review |
+| scaling-experiments | Scaling Experiments | What-If | implemented | not verified | review | not verified | not run | review |
+| noise-experiments | Noise Experiments | What-If | implemented | not verified | review | not verified | not run | review |
+| complexity-experiments | Complexity Experiments | What-If | implemented | not verified | review | not verified | not run | review |
+| initialization | Initialization | What-If | implemented | not verified | review | not verified | not run | review |
+| sensitivity | Sensitivity | What-If | implemented | not verified | review | not verified | not run | review |
+| healthcare | Healthcare | Applications | missing | — | guide | — | not run | guide |
+| finance | Finance | Applications | missing | — | guide | — | not run | guide |
+| education | Education | Applications | missing | — | guide | — | not run | guide |
+| business | Business | Applications | missing | — | guide | — | not run | guide |
+| image-recognition | Image Recognition | Applications | missing | — | guide | — | not run | guide |
+| face-pipeline | Face Pipeline | Applications | implemented | not verified | review | not verified | not run | review |
+| case-studies | Case Studies | Applications | missing | — | guide | — | not run | guide |
+| semester-project | Semester Project | Applications | implemented | not verified | review | not verified | not run | review |
+| python-basics | Python Basics | Python | missing | — | guide | — | not run | guide |
+| numpy | NumPy | Python | missing | — | guide | — | not run | guide |
+| pandas | Pandas | Python | missing | — | guide | — | not run | guide |
+| matplotlib | Matplotlib | Python | missing | — | guide | — | not run | guide |
+| sklearn | Scikit-learn | Python | implemented | not verified | review | not verified | not run | review |
+| model-implementation | Model Implementation | Python | missing | — | guide | — | not run | guide |
+| code-examples | Code Examples | Python | missing | — | guide | — | not run | guide |
+| python-lab | Python Lab | Python | missing | — | guide | — | not run | guide |
+| mcq | MCQ Assessment | Assessment | missing | — | guide | — | not run | guide |
+| numerical | Numerical | Assessment | missing | — | guide | — | not run | guide |
+| algorithm-questions | Algorithm Questions | Assessment | missing | — | guide | — | not run | guide |
+| math-challenges | Math Challenges | Assessment | missing | — | guide | — | not run | guide |
+| quizzes | Quizzes | Assessment | missing | — | guide | — | not run | guide |
+| feedback | Feedback | Assessment | missing | — | guide | — | not run | guide |
+| viva | Viva | Assessment | missing | — | guide | — | not run | guide |
+| progress | Progress | Assessment | missing | — | guide | — | not run | guide |

@@ -75,6 +75,10 @@ export const GUIDES: Record<string, Versions> = {
   'sensitivity': { en: () => import('./algorithms/sensitivity.en') },
   'scaling-experiments': { en: () => import('./algorithms/scaling-experiments.en') },
   'noise-experiments': { en: () => import('./algorithms/noise-experiments.en') },
+  'playground': { en: () => import('./algorithms/playground.en') },
+  'hyperparameter-explorer': { en: () => import('./algorithms/hyperparameter-explorer.en') },
+  'model-comparison': { en: () => import('./algorithms/model-comparison.en') },
+  'complexity-experiments': { en: () => import('./algorithms/complexity-experiments.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -154,4 +158,8 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'sensitivity': 'partial',
   'scaling-experiments': 'partial',
   'noise-experiments': 'partial',
+  'playground': 'partial',
+  'hyperparameter-explorer': 'partial',
+  'model-comparison': 'partial',
+  'complexity-experiments': 'partial',
 }
