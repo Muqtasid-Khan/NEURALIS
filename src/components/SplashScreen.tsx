@@ -65,14 +65,15 @@ export default function SplashScreen() {
     </div>
 
     <header className="ns-splash-top">
-      <span />
+      <img className="ns-splash-brand" src="/noesitara-logo.svg?v=3" alt="NOESITARA" />
       <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>
     </header>
 
-    <div className="ns-splash-copy">
-      <img src="/noesitara-logo.svg?v=3" alt="" />
+    <div className="ns-splash-copy" style={{ opacity: 0 }}>
+      <p className="ns-splash-eyebrow">A UNIVERSE OF MATHEMATICAL KNOWLEDGE</p>
       <h1>NOESITARA</h1>
-      <p className="ns-splash-sub">A universe of mathematical intelligence.</p>
+      <p className="ns-splash-sub">Enter a cosmos of definitions, derivations and living experiments.</p>
+      <p className="ns-splash-meta">97 PLANETS · 10 GALAXIES · ONE OBSERVATORY</p>
     </div>
 
   </div>
