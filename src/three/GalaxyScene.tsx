@@ -124,7 +124,7 @@ function Star({ color, reduced, onOpenAdmin }: {
             whiteSpace: 'nowrap',
             boxShadow: '0 0 18px currentColor'
           }}>
-            ✦ Galaxy Admin
+            Open Admin Dashboard
           </div>
         </Html>
       )}
