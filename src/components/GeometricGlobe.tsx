@@ -59,7 +59,7 @@ export default function GeometricGlobe({ reduced }: { reduced: boolean }) {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [reduced])
-  return <g>
+  return <g transform="translate(280 280) scale(1.3) translate(-280 -280)">
     <circle cx="280" cy="280" r="92" fill="#08252d" />
     <circle cx="280" cy="280" r="92" fill="url(#sp-core)" opacity=".18" />
     <path ref={ref} d={meshPath(0)} fill="none" stroke="#c5ad79" strokeOpacity=".65" strokeWidth=".65" />
