@@ -20,3 +20,6 @@ Added (partial): playground, hyperparameter-explorer, model-comparison, complexi
 
 ## feature/applications-guides (on PR #50 head)
 Added (partial): healthcare, finance, education, business, image-recognition, case-studies. 82 guided, 15 missing.
+
+## feature/python-planets (on PR #51 head 51ea83d)
+Added (partial): python-basics, numpy, pandas, matplotlib, model-implementation, code-examples, python-lab. 89 guided, 8 missing (Assessment).
