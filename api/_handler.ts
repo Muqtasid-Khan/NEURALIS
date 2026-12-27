@@ -1,4 +1,4 @@
-import{DEFAULTS,EMPTY_CMS,sanitize,sanitizeCms,type Content,type CmsOverrides}from'./_schema.js'
+import{DEFAULTS,EMPTY_CMS,sanitize,sanitizeCms,type Content,type CmsOverrides,validateCmsGuides}from'./_schema.js'
 export interface Doc{draft:Content;published:Content;cmsDraft:CmsOverrides;cmsPublished:CmsOverrides;history:{at:string;content:Content;cms?:CmsOverrides}[]}
 export interface Store{read():Promise<Doc|null>;write(doc:Doc):Promise<void>}
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store'}})
@@ -12,7 +12,7 @@ export async function handle(req:Request,store:Store|null,token?:string,user?:st
  if(!store)return json({error:'Storage is not configured. Configure Vercel KV/Redis first.'},503)
  try{const doc=migrate(await store.read());if(req.method==='GET')return json(doc)
  const b=await req.json().catch(()=>null) as {action?:string;content?:unknown;cms?:unknown;index?:number}|null
- if(req.method==='PUT'&&b){if(b.content)doc.draft=sanitize(b.content);if(b.cms)doc.cmsDraft=sanitizeCms(b.cms)}
+ if(req.method==='PUT'&&b){if(b.cms&&!validateCmsGuides(b.cms))return json({error:'Invalid lesson guide: check chapter structure, supported block types and nested content.'},400);if(b.content)doc.draft=sanitize(b.content);if(b.cms)doc.cmsDraft=sanitizeCms(b.cms)}
  else if(req.method==='POST'&&b?.action==='publish'){doc.history=[{at:new Date().toISOString(),content:doc.published,cms:doc.cmsPublished},...doc.history].slice(0,20);doc.published=doc.draft;doc.cmsPublished=doc.cmsDraft}
  else if(req.method==='POST'&&b?.action==='restore'&&doc.history[b.index??-1]){const v=doc.history[b.index!];doc.draft=sanitize(v.content);doc.cmsDraft=sanitizeCms(v.cms)}
  else return json({error:'Bad request'},400)
