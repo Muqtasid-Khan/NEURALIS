@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "generate:sitemap": "node scripts/generate-sitemap.mjs",
-    "prebuild": "npm run generate:sitemap"
+    "prebuild": "npm run generate:sitemap",
+    "postbuild": "node scripts/generate-prerender.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.1.0",
