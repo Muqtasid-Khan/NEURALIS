@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SceneBoundary } from '../three/light'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
@@ -15,18 +15,20 @@ export default function SplashScreen() {
   const { tier, failed } = useQuality()
   const [visible, setVisible] = useState(shouldShow)
   const [leaving, setLeaving] = useState(false)
+  const exit = useRef<number>()
+  useEffect(() => () => window.clearTimeout(exit.current), [])
   const canRender3D = hasWebGL() && !failed && tier !== 'light'
 
   const dismiss = () => {
     if (leaving) return
     try { sessionStorage.setItem(KEY, '1') } catch { /* storage unavailable */ }
     setLeaving(true)
-    window.setTimeout(() => setVisible(false), reduced ? 0 : 620)
+    exit.current = window.setTimeout(() => setVisible(false), reduced ? 0 : 620)
   }
 
   useEffect(() => {
     if (!visible) return
-    const timer = window.setTimeout(dismiss, reduced ? 1100 : 3300)
+    const timer = window.setTimeout(dismiss, reduced ? 1500 : 5400)
     return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, reduced])
@@ -50,8 +52,8 @@ export default function SplashScreen() {
             <linearGradient id="sp-ring" x1="0" x2="1"><stop offset="0%" stopColor="#e3c48e" stopOpacity="0" /><stop offset="50%" stopColor="#e3c48e" stopOpacity=".9" /><stop offset="100%" stopColor="#e3c48e" stopOpacity="0" /></linearGradient>
           </defs>
           <circle cx="280" cy="280" r="152" fill="none" stroke="rgba(231,216,190,.12)" strokeWidth="1" />
-          <ellipse cx="280" cy="280" rx="236" ry="78" fill="none" stroke="url(#sp-ring)" strokeWidth="1.4" transform="rotate(-22 280 280)" />
-          <ellipse cx="280" cy="280" rx="198" ry="108" fill="none" stroke="rgba(143,201,191,.46)" strokeWidth="1" transform="rotate(42 280 280)" />
+          <ellipse cx="280" cy="280" rx="236" ry="78" fill="none" stroke="url(#sp-ring)" strokeWidth="1.4" />
+          <ellipse cx="280" cy="280" rx="198" ry="108" fill="none" stroke="rgba(143,201,191,.46)" strokeWidth="1" />
           <circle cx="280" cy="280" r="92" fill="url(#sp-core)" />
           <circle cx="280" cy="280" r="92" fill="none" stroke="rgba(231,216,190,.35)" strokeWidth="1" />
           <circle cx="280" cy="280" r="118" fill="none" stroke="rgba(143,201,191,.22)" strokeWidth="1" strokeDasharray="2 7" />
@@ -63,19 +65,15 @@ export default function SplashScreen() {
     </div>
 
     <header className="ns-splash-top">
-      <img src="/noesitara-logo.svg?v=3" alt="NOESITARA" />
-      <button type="button" className="ns-splash-skip" onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>
+      <span />
+      <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>Skip intro <span aria-hidden="true">→</span></button>
     </header>
 
     <div className="ns-splash-copy">
-      <p className="ns-splash-eyebrow">A UNIVERSE OF MATHEMATICAL KNOWLEDGE</p>
+      <img src="/noesitara-logo.svg?v=3" alt="" />
       <h1>NOESITARA</h1>
-      <p className="ns-splash-sub">Enter a cosmos of definitions, derivations and living experiments.</p>
+      <p className="ns-splash-sub">A universe of mathematical intelligence.</p>
     </div>
 
-    <div className="ns-splash-foot" aria-hidden="true">
-      <span>97 planets</span><i /><span>10 galaxies</span><i /><span>one observatory</span>
-    </div>
-    <div className="ns-splash-progress" aria-hidden="true"><i /></div>
   </div>
 }
