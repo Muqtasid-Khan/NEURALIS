@@ -26,6 +26,11 @@ export type Block =
   | { t: 'exercises'; items: Exercise[] }
   | { t: 'lab' }
   | { t: 'refs'; items: string[] }
+  | { t: 'image'; src: string; alt: string; caption?: string }
+  | { t: 'video'; src: string; title: string; caption?: string }
+  | { t: 'pdf'; src: string; title: string; caption?: string }
+  | { t: 'columns'; columns: { title?: string; blocks: Block[] }[] }
+  | { t: 'motion'; effect: 'float' | 'pulse' | 'reveal'; blocks: Block[] }
 export interface Chapter { id: string; title: string; kind: ChapterKind; blocks: Block[] }
 export interface PlanetContent {
   id: string

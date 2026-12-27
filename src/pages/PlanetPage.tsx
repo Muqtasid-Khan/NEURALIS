@@ -1,52 +1,17 @@
-import { lazy, Suspense } from 'react'
-import { Navigate, useParams } from 'react-router-dom'
-import { useReducedMotion } from '../state/prefs'
-import { galaxyById } from '../data/universe'
-import { LABS } from './labs'
-import { CONTENT } from '../content/registry'
-import { buildPlanetUnits } from '../data/planetCurriculum'
-import { KNOWLEDGE_SOURCES, knowledgeForPlanet } from '../data/planetKnowledge'
-import PlanetAtmosphere from '../components/planet/PlanetAtmosphere'
-import PlanetExperience from '../components/planet/PlanetExperience'
-
-import PlanetContents from '../components/planet/PlanetContents'
-import PlanetFooter from '../components/planet/PlanetFooter'
-import LearningPath from '../components/planet/LearningPath'
-const Assessment = lazy(() => import('../components/planet/Assessment'))
-
-const Study = lazy(() => import('../components/edu/StudyPlanet'))
-
-export default function PlanetPage() {
-  const reduced = useReducedMotion()
-  const { gid = '', pid = '' } = useParams()
-  const galaxy = galaxyById(gid)
-  const planet = galaxy?.planets.find(p => p.id === pid)
-
-  if (!galaxy || !planet) return <Navigate to={galaxy ? '/galaxy/' + galaxy.id : '/'} replace />
-
-  const knowledge = knowledgeForPlanet(galaxy, planet)
-  const units = buildPlanetUnits(galaxy, planet)
-  const Lab = planet.lab ? LABS[planet.lab] : undefined
-  const hasStudy = Boolean(CONTENT[planet.id])
-
-  if (!knowledge) return <Navigate to={'/galaxy/' + galaxy.id} replace />
-
-  return <div key={galaxy.id + planet.id} className={reduced ? 'pw-reduced' : ''}>
-    <PlanetAtmosphere planetId={planet.id}>
-    <PlanetExperience
-      galaxy={galaxy}
-      planet={planet}
-      knowledge={knowledge}
-      units={units}
-      sources={KNOWLEDGE_SOURCES}
-      studyAvailable={hasStudy}
-      Lab={Lab}
-      Study={hasStudy ? <Suspense fallback={<p className="px-6 py-12" style={{ color: 'var(--muted)' }}>Loading study guide…</p>}><Study planetId={planet.id} title={planet.title} color={galaxy.color} Lab={Lab} /></Suspense> : undefined}
-    />
-    </PlanetAtmosphere>
-    <LearningPath id={planet.id} />
-    <Suspense fallback={null}><Assessment key={planet.id} id={planet.id} /></Suspense>
-    <PlanetFooter galaxy={galaxy} />
-    <PlanetContents planetId={planet.id} />
-  </div>
-}
+import{lazy,Suspense}from'react'
+import{Navigate,useParams}from'react-router-dom'
+import{useReducedMotion}from'../state/prefs'
+import{galaxyById,type Galaxy,type Planet}from'../data/universe'
+import{LABS}from'./labs'
+import{buildPlanetUnits}from'../data/planetCurriculum'
+import{KNOWLEDGE_SOURCES,knowledgeForPlanet}from'../data/planetKnowledge'
+import{useCmsContent}from'../cms/useContent'
+import{GUIDES}from'../content/registry'
+import type{PlanetContent}from'../content/types'
+import PlanetAtmosphere from'../components/planet/PlanetAtmosphere'
+import PlanetExperience from'../components/planet/PlanetExperience'
+import PlanetContents from'../components/planet/PlanetContents'
+import PlanetFooter from'../components/planet/PlanetFooter'
+import LearningPath from'../components/planet/LearningPath'
+const Assessment=lazy(()=>import('../components/planet/Assessment')),Study=lazy(()=>import('../components/edu/StudyPlanet'))
+export default function PlanetPage(){const reduced=useReducedMotion(),{gid='',pid=''}=useParams(),cms=useCmsContent(),base=galaxyById(gid);if(!base)return <Navigate to="/" replace/>;const galaxy:Galaxy={...base,...(cms.galaxies[gid]??{})},bp=base.planets.find(p=>p.id===pid);if(!bp)return <Navigate to={'/galaxy/'+base.id} replace/>;const po=cms.planets[pid]??{},planet:Planet={...bp,title:po.title??bp.title,blurb:po.blurb??bp.blurb},kb=knowledgeForPlanet(galaxy,planet),knowledge=kb?{...kb,...po.knowledge}:null,units=(po.units as ReturnType<typeof buildPlanetUnits>|undefined)??buildPlanetUnits(galaxy,planet),Lab=planet.lab?LABS[planet.lab]:undefined,hasStudy=Boolean(po.guide||GUIDES[planet.id]);if(!knowledge)return <Navigate to={'/galaxy/'+galaxy.id} replace/>;const guide=po.guide as PlanetContent|undefined;return <div key={galaxy.id+planet.id} className={reduced?'pw-reduced':''}><PlanetAtmosphere planetId={planet.id}><PlanetExperience galaxy={galaxy} planet={planet} knowledge={knowledge} units={units} sources={KNOWLEDGE_SOURCES} studyAvailable={hasStudy} Lab={Lab} Study={hasStudy?<Suspense fallback={<p className="px-6 py-12" style={{color:'var(--muted)'}}>Loading study guide…</p>}><Study planetId={planet.id} title={planet.title} color={galaxy.color} Lab={Lab} guide={guide}/></Suspense>:undefined}/></PlanetAtmosphere><LearningPath id={planet.id}/><Suspense fallback={null}><Assessment key={planet.id} id={planet.id}/></Suspense><PlanetFooter galaxy={galaxy}/><PlanetContents planetId={planet.id} guide={guide}/></div>}
