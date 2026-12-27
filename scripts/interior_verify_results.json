@@ -1,0 +1,828 @@
+{
+  "footer": [
+    {
+      "label": "360",
+      "clientWidth": 360,
+      "viewportMid": 180,
+      "footer": {
+        "cx": 180,
+        "top": 633.3,
+        "bottom": 718,
+        "left": 14,
+        "right": 346,
+        "w": 332,
+        "h": 84.7
+      },
+      "footerMid": 180,
+      "footerLeft": 14,
+      "footerRight": 346,
+      "logo": {
+        "cx": 180,
+        "top": 652.3,
+        "bottom": 670.3,
+        "left": 120.9,
+        "right": 239.1,
+        "w": 118.1,
+        "h": 18
+      },
+      "logoMid": 180,
+      "logoOffsetFromFooter": 0,
+      "logoOffsetFromViewport": 0,
+      "lines": [
+        {
+          "text": "Designed & developed by Muqtasid Khan",
+          "mid": 180,
+          "offsetFromFooter": 0,
+          "offsetFromViewport": 0,
+          "align": "center",
+          "color": "color(srgb 0.859059 0.771216 0.618902)"
+        },
+        {
+          "text": "Powered by mathematics and curiosity",
+          "mid": 179.99,
+          "offsetFromFooter": -0.01,
+          "offsetFromViewport": -0.01,
+          "align": "center",
+          "color": "color(srgb 0.515216 0.709647 0.694824)"
+        }
+      ],
+      "footerDisplay": "flex",
+      "footerDirection": "column",
+      "footerAlign": "center",
+      "footerTextAlign": "center",
+      "footerTransform": "none",
+      "footerJustify": "center",
+      "logoLoaded": true,
+      "logoNatural": "300x46",
+      "logoHeight": 18,
+      "gapLogoToLine1": 8,
+      "gapLine1ToLine2": 5,
+      "fabOverlapsFooterContent": false,
+      "fabOverlapsAtmosphere": false,
+      "endnavOverlapsAtmosphere": false,
+      "fabRect": {
+        "cx": 270.09,
+        "top": 748,
+        "bottom": 786,
+        "left": 192.2,
+        "right": 348,
+        "w": 155.8,
+        "h": 38
+      },
+      "atmoRect": {
+        "cx": 80.4,
+        "top": 748,
+        "bottom": 786,
+        "left": 12,
+        "right": 148.8,
+        "w": 136.8,
+        "h": 38
+      },
+      "fabInViewport": true,
+      "footerAfterAssessment": true,
+      "footerAfterPath": true,
+      "gapToDocumentEnd": 82,
+      "lastContentIsFooter": true
+    },
+    {
+      "label": "390",
+      "clientWidth": 390,
+      "viewportMid": 195,
+      "footer": {
+        "cx": 195,
+        "top": 633.7,
+        "bottom": 718.4,
+        "left": 14,
+        "right": 376,
+        "w": 362,
+        "h": 84.7
+      },
+      "footerMid": 195,
+      "footerLeft": 14,
+      "footerRight": 376,
+      "logo": {
+        "cx": 195,
+        "top": 652.7,
+        "bottom": 670.7,
+        "left": 135.9,
+        "right": 254.1,
+        "w": 118.1,
+        "h": 18
+      },
+      "logoMid": 195,
+      "logoOffsetFromFooter": 0,
+      "logoOffsetFromViewport": 0,
+      "lines": [
+        {
+          "text": "Designed & developed by Muqtasid Khan",
+          "mid": 195,
+          "offsetFromFooter": 0,
+          "offsetFromViewport": 0,
+          "align": "center",
+          "color": "color(srgb 0.859059 0.771216 0.618902)"
+        },
+        {
+          "text": "Powered by mathematics and curiosity",
+          "mid": 194.99,
+          "offsetFromFooter": -0.01,
+          "offsetFromViewport": -0.01,
+          "align": "center",
+          "color": "color(srgb 0.515216 0.709647 0.694824)"
+        }
+      ],
+      "footerDisplay": "flex",
+      "footerDirection": "column",
+      "footerAlign": "center",
+      "footerTextAlign": "center",
+      "footerTransform": "none",
+      "footerJustify": "center",
+      "logoLoaded": true,
+      "logoNatural": "300x46",
+      "logoHeight": 18,
+      "gapLogoToLine1": 8,
+      "gapLine1ToLine2": 5,
+      "fabOverlapsFooterContent": false,
+      "fabOverlapsAtmosphere": false,
+      "endnavOverlapsAtmosphere": false,
+      "fabRect": {
+        "cx": 300.09,
+        "top": 748,
+        "bottom": 786,
+        "left": 222.2,
+        "right": 378,
+        "w": 155.8,
+        "h": 38
+      },
+      "atmoRect": {
+        "cx": 85.02,
+        "top": 748,
+        "bottom": 786,
+        "left": 12,
+        "right": 158,
+        "w": 146,
+        "h": 38
+      },
+      "fabInViewport": true,
+      "footerAfterAssessment": true,
+      "footerAfterPath": true,
+      "gapToDocumentEnd": 82,
+      "lastContentIsFooter": true
+    },
+    {
+      "label": "768",
+      "clientWidth": 768,
+      "viewportMid": 384,
+      "footer": {
+        "cx": 384,
+        "top": 781.5,
+        "bottom": 873.7,
+        "left": 18,
+        "right": 750,
+        "w": 732,
+        "h": 92.2
+      },
+      "footerMid": 384,
+      "footerLeft": 18,
+      "footerRight": 750,
+      "logo": {
+        "cx": 384,
+        "top": 804.5,
+        "bottom": 824.5,
+        "left": 318.4,
+        "right": 449.6,
+        "w": 131.3,
+        "h": 20
+      },
+      "logoMid": 384,
+      "logoOffsetFromFooter": 0,
+      "logoOffsetFromViewport": 0,
+      "lines": [
+        {
+          "text": "Designed & developed by Muqtasid Khan",
+          "mid": 383.99,
+          "offsetFromFooter": -0.01,
+          "offsetFromViewport": -0.01,
+          "align": "center",
+          "color": "color(srgb 0.859059 0.771216 0.618902)"
+        },
+        {
+          "text": "Powered by mathematics and curiosity",
+          "mid": 384,
+          "offsetFromFooter": 0,
+          "offsetFromViewport": 0,
+          "align": "center",
+          "color": "color(srgb 0.515216 0.709647 0.694824)"
+        }
+      ],
+      "footerDisplay": "flex",
+      "footerDirection": "column",
+      "footerAlign": "center",
+      "footerTextAlign": "center",
+      "footerTransform": "none",
+      "footerJustify": "center",
+      "logoLoaded": true,
+      "logoNatural": "300x46",
+      "logoHeight": 20,
+      "gapLogoToLine1": 8,
+      "gapLine1ToLine2": 5,
+      "fabOverlapsFooterContent": false,
+      "fabOverlapsAtmosphere": false,
+      "endnavOverlapsAtmosphere": false,
+      "fabRect": {
+        "cx": 657.75,
+        "top": 890,
+        "bottom": 930,
+        "left": 567.5,
+        "right": 748,
+        "w": 180.5,
+        "h": 40
+      },
+      "atmoRect": {
+        "cx": 105.84,
+        "top": 897.8,
+        "bottom": 930,
+        "left": 20,
+        "right": 191.7,
+        "w": 171.7,
+        "h": 32.3
+      },
+      "fabInViewport": true,
+      "footerAfterAssessment": true,
+      "footerAfterPath": true,
+      "gapToDocumentEnd": 76,
+      "lastContentIsFooter": true
+    },
+    {
+      "label": "1024",
+      "clientWidth": 1024,
+      "viewportMid": 512,
+      "footer": {
+        "cx": 512,
+        "top": 781.9,
+        "bottom": 874.1,
+        "left": 28,
+        "right": 996,
+        "w": 968,
+        "h": 92.2
+      },
+      "footerMid": 512,
+      "footerLeft": 28,
+      "footerRight": 996,
+      "logo": {
+        "cx": 512,
+        "top": 804.9,
+        "bottom": 824.9,
+        "left": 446.4,
+        "right": 577.6,
+        "w": 131.3,
+        "h": 20
+      },
+      "logoMid": 512,
+      "logoOffsetFromFooter": 0,
+      "logoOffsetFromViewport": 0,
+      "lines": [
+        {
+          "text": "Designed & developed by Muqtasid Khan",
+          "mid": 511.99,
+          "offsetFromFooter": -0.01,
+          "offsetFromViewport": -0.01,
+          "align": "center",
+          "color": "color(srgb 0.859059 0.771216 0.618902)"
+        },
+        {
+          "text": "Powered by mathematics and curiosity",
+          "mid": 512,
+          "offsetFromFooter": 0,
+          "offsetFromViewport": 0,
+          "align": "center",
+          "color": "color(srgb 0.515216 0.709647 0.694824)"
+        }
+      ],
+      "footerDisplay": "flex",
+      "footerDirection": "column",
+      "footerAlign": "center",
+      "footerTextAlign": "center",
+      "footerTransform": "none",
+      "footerJustify": "center",
+      "logoLoaded": true,
+      "logoNatural": "300x46",
+      "logoHeight": 20,
+      "gapLogoToLine1": 8,
+      "gapLine1ToLine2": 5,
+      "fabOverlapsFooterContent": false,
+      "fabOverlapsAtmosphere": false,
+      "endnavOverlapsAtmosphere": false,
+      "fabRect": {
+        "cx": 913.75,
+        "top": 890,
+        "bottom": 930,
+        "left": 823.5,
+        "right": 1004,
+        "w": 180.5,
+        "h": 40
+      },
+      "atmoRect": {
+        "cx": 105.84,
+        "top": 897.8,
+        "bottom": 930,
+        "left": 20,
+        "right": 191.7,
+        "w": 171.7,
+        "h": 32.3
+      },
+      "fabInViewport": true,
+      "footerAfterAssessment": true,
+      "footerAfterPath": true,
+      "gapToDocumentEnd": 76,
+      "lastContentIsFooter": true
+    },
+    {
+      "label": "1440",
+      "clientWidth": 1440,
+      "viewportMid": 720,
+      "footer": {
+        "cx": 720,
+        "top": 781.3,
+        "bottom": 873.5,
+        "left": 28,
+        "right": 1412,
+        "w": 1384,
+        "h": 92.2
+      },
+      "footerMid": 720,
+      "footerLeft": 28,
+      "footerRight": 1412,
+      "logo": {
+        "cx": 720,
+        "top": 804.3,
+        "bottom": 824.3,
+        "left": 654.4,
+        "right": 785.6,
+        "w": 131.3,
+        "h": 20
+      },
+      "logoMid": 720,
+      "logoOffsetFromFooter": 0,
+      "logoOffsetFromViewport": 0,
+      "lines": [
+        {
+          "text": "Designed & developed by Muqtasid Khan",
+          "mid": 719.99,
+          "offsetFromFooter": -0.01,
+          "offsetFromViewport": -0.01,
+          "align": "center",
+          "color": "color(srgb 0.859059 0.771216 0.618902)"
+        },
+        {
+          "text": "Powered by mathematics and curiosity",
+          "mid": 720,
+          "offsetFromFooter": 0,
+          "offsetFromViewport": 0,
+          "align": "center",
+          "color": "color(srgb 0.515216 0.709647 0.694824)"
+        }
+      ],
+      "footerDisplay": "flex",
+      "footerDirection": "column",
+      "footerAlign": "center",
+      "footerTextAlign": "center",
+      "footerTransform": "none",
+      "footerJustify": "center",
+      "logoLoaded": true,
+      "logoNatural": "300x46",
+      "logoHeight": 20,
+      "gapLogoToLine1": 8,
+      "gapLine1ToLine2": 5,
+      "fabOverlapsFooterContent": false,
+      "fabOverlapsAtmosphere": false,
+      "endnavOverlapsAtmosphere": false,
+      "fabRect": {
+        "cx": 1329.75,
+        "top": 890,
+        "bottom": 930,
+        "left": 1239.5,
+        "right": 1420,
+        "w": 180.5,
+        "h": 40
+      },
+      "atmoRect": {
+        "cx": 105.84,
+        "top": 897.8,
+        "bottom": 930,
+        "left": 20,
+        "right": 191.7,
+        "w": 171.7,
+        "h": 32.3
+      },
+      "fabInViewport": true,
+      "footerAfterAssessment": true,
+      "footerAfterPath": true,
+      "gapToDocumentEnd": 77,
+      "lastContentIsFooter": true
+    },
+    {
+      "label": "light-1440",
+      "clientWidth": 1440,
+      "viewportMid": 720,
+      "footer": {
+        "cx": 720,
+        "top": 731.3,
+        "bottom": 823.5,
+        "left": 28,
+        "right": 1412,
+        "w": 1384,
+        "h": 92.2
+      },
+      "footerMid": 720,
+      "footerLeft": 28,
+      "footerRight": 1412,
+      "logo": {
+        "cx": 720,
+        "top": 754.3,
+        "bottom": 774.3,
+        "left": 654.4,
+        "right": 785.6,
+        "w": 131.3,
+        "h": 20
+      },
+      "logoMid": 720,
+      "logoOffsetFromFooter": 0,
+      "logoOffsetFromViewport": 0,
+      "lines": [
+        {
+          "text": "Designed & developed by Muqtasid Khan",
+          "mid": 719.99,
+          "offsetFromFooter": -0.01,
+          "offsetFromViewport": -0.01,
+          "align": "center",
+          "color": "color(srgb 0.351765 0.285098 0.18)"
+        },
+        {
+          "text": "Powered by mathematics and curiosity",
+          "mid": 720,
+          "offsetFromFooter": 0,
+          "offsetFromViewport": 0,
+          "align": "center",
+          "color": "color(srgb 0.252863 0.468235 0.463137)"
+        }
+      ],
+      "footerDisplay": "flex",
+      "footerDirection": "column",
+      "footerAlign": "center",
+      "footerTextAlign": "center",
+      "footerTransform": "none",
+      "footerJustify": "center",
+      "logoLoaded": true,
+      "logoNatural": "300x46",
+      "logoHeight": 20,
+      "gapLogoToLine1": 8,
+      "gapLine1ToLine2": 5,
+      "fabOverlapsFooterContent": false,
+      "fabOverlapsAtmosphere": false,
+      "endnavOverlapsAtmosphere": false,
+      "fabRect": {
+        "cx": 1329.75,
+        "top": 840,
+        "bottom": 880,
+        "left": 1239.5,
+        "right": 1420,
+        "w": 180.5,
+        "h": 40
+      },
+      "atmoRect": {
+        "cx": 105.84,
+        "top": 847.8,
+        "bottom": 880,
+        "left": 20,
+        "right": 191.7,
+        "w": 171.7,
+        "h": 32.3
+      },
+      "fabInViewport": true,
+      "footerAfterAssessment": true,
+      "footerAfterPath": true,
+      "gapToDocumentEnd": 77,
+      "lastContentIsFooter": true
+    }
+  ],
+  "overflow": [
+    {
+      "width": 360,
+      "docOverflow": 0,
+      "offenders": [],
+      "eqScrollers": 4,
+      "scrollableScrollers": 3,
+      "notScrollable": 0,
+      "clipped": 0
+    },
+    {
+      "width": 390,
+      "docOverflow": 0,
+      "offenders": [],
+      "eqScrollers": 4,
+      "scrollableScrollers": 3,
+      "notScrollable": 0,
+      "clipped": 0
+    },
+    {
+      "width": 768,
+      "docOverflow": 0,
+      "offenders": [],
+      "eqScrollers": 4,
+      "scrollableScrollers": 0,
+      "notScrollable": 0,
+      "clipped": 0
+    },
+    {
+      "width": 1024,
+      "docOverflow": 0,
+      "offenders": [],
+      "eqScrollers": 4,
+      "scrollableScrollers": 0,
+      "notScrollable": 0,
+      "clipped": 0
+    },
+    {
+      "width": 1440,
+      "docOverflow": 0,
+      "offenders": [],
+      "eqScrollers": 4,
+      "scrollableScrollers": 0,
+      "notScrollable": 0,
+      "clipped": 0
+    }
+  ],
+  "contents": {
+    "legacyNav": {
+      "pwSidebar": 0,
+      "eduSide": 0,
+      "eduMtoc": 0,
+      "pageContents": 0,
+      "oldPageContentsText": 0,
+      "planetContentsButtons": 1,
+      "eduTocDetails": 0
+    },
+    "initial": {
+      "expanded": "false",
+      "panelOpen": "false",
+      "ariaHidden": "true"
+    },
+    "opened": {
+      "expanded": "true",
+      "panelOpen": "true",
+      "ariaHidden": "false"
+    },
+    "counts": {
+      "sections": 8,
+      "chapters": 6,
+      "sectionLabels": [
+        "Overview",
+        "Visual laboratory",
+        "Mathematical foundations",
+        "Worked investigation",
+        "Learning pathway",
+        "Practical laboratory",
+        "Research & resources",
+        "Assessment"
+      ],
+      "panelRect": {
+        "left": 1040,
+        "top": 200,
+        "right": 1420,
+        "bottom": 830,
+        "w": 380,
+        "h": 630
+      },
+      "panelVisible": "visible"
+    },
+    "chapterCount": 6,
+    "chapterScrollSettled": true,
+    "chapterJump": {
+      "targetText": "Limit theorems, conditional expectation and Bayesian inferenceAdvanced",
+      "beforeHeading": "Chapter 01 / 06 · FundamentalsSample spaces, axioms and conditioning",
+      "afterHeading": "Chapter 04 / 06 · AdvancedLimit theorems, conditional expectation and Bayesian inference",
+      "headingChanged": true,
+      "hasChapter04": true,
+      "panelOpenAfter": "false",
+      "expandedAfter": "false",
+      "eduTop": {
+        "edu": 0.2,
+        "main": 320,
+        "scrollY": 1929
+      },
+      "scrolledToReader": true,
+      "activeChapterAnnounced": true
+    },
+    "activeAfterJump": [
+      null,
+      null,
+      null,
+      "true",
+      null,
+      null
+    ],
+    "escape": {
+      "panelOpen": "false",
+      "focusOnFab": true
+    },
+    "sectionScrollSettled": true,
+    "sectionScrollMs": 2012,
+    "sectionJump": {
+      "panelOpen": "false",
+      "expanded": "false",
+      "assessmentTop": -0.4,
+      "inView": true,
+      "active": 7
+    },
+    "outsideClick": {
+      "panelOpen": "false",
+      "expanded": "false"
+    },
+    "keyboard": {
+      "openAfterEnter": "true",
+      "activeAfterEnter": "pc-fab",
+      "afterTab": {
+        "cls": "pc-close",
+        "inPanel": true
+      },
+      "afterEscape": {
+        "panelOpen": "false",
+        "focusOnFab": true
+      }
+    },
+    "closedFocusable": {
+      "visibility": "hidden",
+      "pointerEvents": "none",
+      "inert": true,
+      "panelButtonFocusable": false,
+      "activeAfterAttempt": "pc-fab"
+    },
+    "mobile_360": {
+      "bounds": {
+        "left": 10,
+        "right": 350,
+        "top": 228.3,
+        "bottom": 740.3,
+        "clientWidth": 360,
+        "within": true,
+        "overflow": 0
+      },
+      "jump": {
+        "heading": "Chapter 02 / 06 · MathematicsBayes’ theorem, random variables and moments",
+        "panelOpen": "false",
+        "hasChapter02": true
+      }
+    },
+    "mobile_390": {
+      "bounds": {
+        "left": 10,
+        "right": 380,
+        "top": 228.1,
+        "bottom": 740.1,
+        "clientWidth": 390,
+        "within": true,
+        "overflow": 0
+      },
+      "jump": {
+        "heading": "Chapter 02 / 06 · MathematicsBayes’ theorem, random variables and moments",
+        "panelOpen": "false",
+        "hasChapter02": true
+      }
+    },
+    "mobile_768": {
+      "bounds": {
+        "left": 368,
+        "right": 748,
+        "top": 240,
+        "bottom": 880,
+        "clientWidth": 768,
+        "within": true,
+        "overflow": 0
+      },
+      "jump": {
+        "heading": "Chapter 02 / 06 · MathematicsBayes’ theorem, random variables and moments",
+        "panelOpen": "false",
+        "hasChapter02": true
+      }
+    }
+  },
+  "assessment": {
+    "initial": {
+      "qcards": 14,
+      "levels": [
+        "All levels14",
+        "Concept8",
+        "Basic2",
+        "Intermediate2",
+        "Challenge2"
+      ],
+      "checkedLevel": "All levels14",
+      "modes": [
+        "Practice",
+        "Examination"
+      ],
+      "progress": "0/13",
+      "katex": 19,
+      "katexErrors": 0
+    },
+    "choice": {
+      "optionCount": 4,
+      "revealed": "true",
+      "feedback": "Not yet correctdependentTheir intersection has probability 0, which cannot equal the positive product P(A)P(B)P(A)P(B)P(",
+      "feedbackOk": "false",
+      "states": [
+        "dim",
+        "bad",
+        "dim",
+        "ok"
+      ],
+      "progress": "1/13"
+    },
+    "numeric": {
+      "feedback": "Not yet correct1−1/4=3/41-1/4=3/41−1/4=3/4.",
+      "revealed": "true",
+      "progress": "2/13",
+      "invalidAria": "true",
+      "validAria": "false"
+    },
+    "exam": {
+      "modeChecked": "Examination",
+      "progress": "0/13",
+      "feedbackCount": 0,
+      "revealButtons": 0,
+      "submitVisible": true,
+      "levelNote": "Every question in this planet bank. Feedback is withheld until you submit."
+    },
+    "examAfterSelect": {
+      "feedbackCount": 0,
+      "revealedCount": 0,
+      "progress": "1/13"
+    },
+    "examAfterSubmit": {
+      "resultVisible": true,
+      "resultText": "ATTEMPT SUMMARY0/130% on automatically graded questionsExamination submitted. Written responses are not auto-scored; compare them with the model answers above.Basic0 / 2Intermediat",
+      "marks": 14,
+      "feedbackCount": 14,
+      "revealButtons": 0,
+      "breakdown": [
+        "Basic0 / 2",
+        "Intermediate0 / 2",
+        "Challenge0 / 1"
+      ]
+    },
+    "afterReset": {
+      "resultVisible": false,
+      "progress": "0/13",
+      "feedbackCount": 0
+    }
+  },
+  "quiz": {
+    "before": {
+      "questions": 8,
+      "score": "Correct: 0",
+      "katexErrors": 0
+    },
+    "after": {
+      "answered": "true",
+      "feedback": "Correct answer and explanationMost query-specific computation is deferred until predictionkNN retains examples",
+      "feedbackOk": "false",
+      "disabled": true,
+      "score": "Correct: 0Restart quiz"
+    }
+  },
+  "katex": {
+    "total": 63,
+    "errors": 0,
+    "displayEq": 2,
+    "errorTexts": []
+  },
+  "reducedMotion": {
+    "panelOpen": "true",
+    "panelTransition": "0s",
+    "fabTransition": "0s",
+    "chevronTransition": "0s",
+    "itemTransition": "0s",
+    "chapterJumpInstant": true
+  },
+  "light": {
+    "theme": "light",
+    "backToDark": "dark"
+  },
+  "notes": [],
+  "mobile": {
+    "optionHeights": [
+      46,
+      66.2,
+      46,
+      46,
+      46,
+      46
+    ],
+    "fab": 38,
+    "fabFont": "9px",
+    "input": 42,
+    "assessBtn": 40
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

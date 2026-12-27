@@ -92,3 +92,136 @@
   .pw-kicker{flex-wrap:wrap;row-gap:4px}
   .pw-hero-meta{flex-wrap:wrap;row-gap:6px}
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   Planet interior professionalisation — research-monograph workspace
+   (loaded last; overrides earlier card/hero treatments)
+   ═══════════════════════════════════════════════════════════════════ */
+.pw-layout { display: block; margin-top: 34px; }
+.pw-content { max-width: 1120px; margin: 0 auto; }
+.pw-hero { min-height: 390px; padding: 42px 4.8%; border-radius: 8px; gap: 26px; }
+.pw-hero h1 { font-size: clamp(2.25rem, 4vw, 3.6rem); margin: 18px 0 14px; letter-spacing: -.04em; line-height: 1.04; }
+.pw-subtitle { font-size: 15px; line-height: 1.7; max-width: 580px; }
+.pw-promise { font-size: 12.5px; line-height: 1.75; margin-top: 14px; }
+.pw-hero-meta { margin-top: 22px; font-size: 9.5px; }
+.pw-hero-actions { margin-top: 24px; gap: 8px; }
+.pw-primary, .pw-secondary { border-radius: 3px; min-height: 40px; padding: 0 16px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; gap: 12px; }
+.pw-primary { box-shadow: none; }
+.pw-primary:hover { transform: none; background: #f6ead4; }
+.pw-secondary:hover { background: rgba(231, 216, 190, .08); }
+.pw-section { padding-bottom: 42px; margin-bottom: 38px; }
+.pw-section-head { gap: 16px; margin-bottom: 20px; }
+.pw-section-head h2 { font-size: clamp(1.6rem, 2.6vw, 2.15rem); letter-spacing: -.028em; }
+.pw-overline { font-size: 9.5px; letter-spacing: .2em; margin-bottom: 7px; }
+.pw-section-tag { font-size: 8.5px; letter-spacing: .14em; padding: 5px 9px; border-radius: 2px; }
+.pw-feature-card, .pw-side-note, .pw-math-card, .pw-deep-grid article, .pw-path-card, .pw-practical-card { border-radius: 6px; background: linear-gradient(160deg, color-mix(in srgb, var(--panel) 90%, var(--bg)), color-mix(in srgb, var(--panel) 96%, var(--bg))); box-shadow: none; }
+.pw-feature-card { padding: 22px; min-height: 0; }
+.pw-feature-main { border-top: 2px solid color-mix(in srgb, var(--pw-accent) 65%, transparent); }
+.pw-card-label { font-size: 9px; letter-spacing: .16em; margin-bottom: 11px; }
+.pw-feature-card h3 { font-size: 1.3rem; line-height: 1.4; margin: 0 0 10px; }
+.pw-feature-card p, .pw-deep-grid p { font-size: 13px; line-height: 1.8; }
+.pw-side-note { padding: 20px; }
+.pw-side-note li b { font-size: 15px; }
+.pw-math-card { padding: 22px; }
+.pw-math-card p { font-size: 14.5px; line-height: 1.9; }
+.pw-deep-grid article { padding: 18px; }
+.pw-visual-frame { border-radius: 4px; }
+.pw-study-wrap { border-radius: 6px; background: var(--panel); box-shadow: none; }
+.pw-path-grid { gap: 12px; }
+.pw-path-card { padding: 18px; }
+.pw-path-card h3 { font-size: 1.18rem; margin: 12px 0 8px; }
+.pw-path-card > p { font-size: 12.5px; line-height: 1.75; min-height: 0; }
+.pw-path-formula { border-radius: 3px; }
+.pw-path-bottom { gap: 14px; }
+.pw-practical-card { padding: 20px; border-radius: 6px; }
+.pw-practical-card h3 { font-size: 1.3rem; }
+.pw-lab-empty { border-radius: 3px; }
+.pw-resource-card, .pw-open-grid a { border-radius: 4px; background: transparent; }
+.pw-resource-card { min-height: 0; padding: 16px; }
+.pw-open-grid a { padding: 16px; }
+.pw-resource-card:hover, .pw-open-grid a:hover { transform: none; background: color-mix(in srgb, var(--accent) 5%, transparent); }
+.pw-study-placeholder { border-radius: 6px; }
+.pw-study-placeholder h3 { font-size: 1.25rem; }
+
+/* Tail: end navigation + brand footer, always the final block on a planet page (after the assessment) */
+.pw-tail { max-width: 1440px; margin: 0 auto; padding: 0 28px 76px; }
+@media (max-width: 900px) { .pw-tail { padding: 0 18px 76px; } }
+
+/* End-of-planet navigation (galaxy/universe links stay available outside the brand footer) */
+.pw-endnav { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 1120px; margin: 0 auto; padding: 4px 0 0; }
+.pw-endnav a { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding: 8px 0; transition: color .2s; }
+.pw-endnav a:hover { color: var(--accent); }
+
+/* Centered brand footer: logo + two lines, one shared vertical axis, no transforms or offsets */
+.pw-footer {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 5px; width: 100%; margin: 18px auto 0; padding: 22px 0 6px;
+  border-top: 1px solid var(--line); color: var(--muted);
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; line-height: 1.5;
+}
+.pw-footer-logo { display: block; height: 20px; width: auto; margin: 0 auto 3px; }
+.pw-footer-line { margin: 0; padding: 0; text-align: center; line-height: 1.55; color: color-mix(in srgb, var(--accent) 58%, var(--text)); }
+.pw-footer-sub { color: color-mix(in srgb, var(--accent-2) 62%, var(--muted)); font-size: 9.5px; letter-spacing: .08em; }
+
+/* Single Planet Contents control */
+.pc-fab {
+  position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); z-index: 70;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px;
+  border: 1px solid var(--line-strong); border-radius: 4px; background: color-mix(in srgb, var(--panel) 94%, transparent);
+  color: var(--text); font-family: var(--font-mono); font-size: 10px; letter-spacing: .11em; text-transform: uppercase;
+  cursor: pointer; box-shadow: 0 10px 28px rgba(0, 0, 0, .26); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  transition: border-color .2s, color .2s, background .2s;
+}
+.pc-fab svg { width: 14px; height: 14px; flex: none; color: var(--accent); }
+.pc-fab:hover { border-color: var(--accent); background: var(--panel); }
+.pc-fab[aria-expanded='true'] { border-color: color-mix(in srgb, var(--accent) 70%, transparent); color: var(--sand-strong); background: var(--panel); }
+:root[data-theme='light'] .pc-fab[aria-expanded='true'] { color: var(--text); }
+.pc-chevron { transition: transform .2s ease; }
+.pc-fab[aria-expanded='true'] .pc-chevron { transform: rotate(180deg); }
+.pc-panel {
+  position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 50px); z-index: 75;
+  width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 640px); display: flex; flex-direction: column;
+  border: 1px solid var(--line-strong); border-radius: 6px; background: var(--panel); box-shadow: 0 24px 64px rgba(0, 0, 0, .42);
+  opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(8px);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s;
+}
+.pc-panel[data-open='true'] { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+.pc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 13px 14px 11px; border-bottom: 1px solid var(--line); }
+.pc-eyebrow { display: block; font-family: var(--font-mono); font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; }
+.pc-title { display: block; font-family: var(--font-display); font-size: 1.15rem; font-weight: 500; letter-spacing: -.015em; color: var(--text); line-height: 1.2; }
+.pc-close { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border: 1px solid var(--line); border-radius: 3px; background: transparent; color: var(--muted); cursor: pointer; transition: border-color .18s, color .18s; }
+.pc-close svg { width: 13px; height: 13px; }
+.pc-close:hover { border-color: var(--line-strong); color: var(--text); }
+.pc-scroll { overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 12px; scrollbar-width: thin; }
+.pc-group { font-family: var(--font-mono); font-size: 9px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 12px 6px 5px; }
+.pc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.pc-item { display: grid; grid-template-columns: 1.8rem minmax(0, 1fr); gap: 8px; align-items: baseline; width: 100%; padding: 8px; border: 0; border-left: 2px solid transparent; border-radius: 0; background: transparent; color: var(--muted); text-align: left; cursor: pointer; transition: background .16s, color .16s, border-color .16s; }
+.pc-item:hover { background: color-mix(in srgb, var(--sand) 6%, transparent); color: var(--text); }
+.pc-item[aria-current='true'] { color: var(--text); border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.pc-num { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .06em; color: var(--accent); opacity: .9; }
+.pc-label { font-size: 12.5px; line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
+.pc-label em { display: block; font-style: normal; font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--subtle); margin-top: 2px; }
+.pc-item[aria-current='true'] .pc-label em { color: var(--muted); }
+
+@media (max-width: 640px) {
+  /* Reserve clearance for the fixed Planet Contents control so it never covers the footer */
+  .pw-shell { padding: 0 14px 26px; }
+  .pw-tail { padding: 0 14px 82px; }
+  .pw-hero { padding: 24px 18px 20px; border-radius: 6px; }
+  .pw-hero h1 { font-size: 2.2rem; margin: 14px 0 12px; }
+  .pw-subtitle { font-size: 13.5px; }
+  .pw-promise { font-size: 12px; }
+  .pw-primary, .pw-secondary { min-height: 40px; font-size: 9.5px; }
+  .pw-section { padding-bottom: 32px; margin-bottom: 28px; }
+  .pw-section-head h2 { font-size: 1.5rem; }
+  .pw-feature-card, .pw-side-note, .pw-math-card, .pw-deep-grid article, .pw-path-card, .pw-practical-card { padding: 16px; }
+  .pw-path-card h3 { font-size: 1.1rem; }
+  .pw-footer { font-size: 9.5px; padding-top: 18px; margin-top: 14px; }
+  .pw-footer-logo { height: 18px; }
+  .pw-footer-sub { font-size: 9px; }
+  .pc-fab { right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); min-height: 38px; padding: 0 11px; font-size: 9px; letter-spacing: .08em; gap: 6px; }
+  .pc-panel { right: 10px; left: 10px; width: auto; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 46px); max-height: 64vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-panel, .pc-fab, .pc-chevron, .pc-item { transition: none; }
+}

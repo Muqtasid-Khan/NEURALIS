@@ -143,7 +143,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
         setEnabled(next)
         try { localStorage.setItem(KEY, next ? 'on' : 'off') } catch { /* storage unavailable */ }
       }}>
-      <span aria-hidden="true">✧</span> {profile?.label} · {active ? 'On' : 'Off'}
+      <span className="planet-atmosphere-dot" aria-hidden="true" /> {profile?.label} · {active ? 'On' : 'Off'}
     </button>
   </>
 }

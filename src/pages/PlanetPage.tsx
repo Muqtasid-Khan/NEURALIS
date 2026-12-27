@@ -9,7 +9,8 @@ import { KNOWLEDGE_SOURCES, knowledgeForPlanet } from '../data/planetKnowledge'
 import PlanetAtmosphere from '../components/planet/PlanetAtmosphere'
 import PlanetExperience from '../components/planet/PlanetExperience'
 
-import PageContents from '../components/planet/PageContents'
+import PlanetContents from '../components/planet/PlanetContents'
+import PlanetFooter from '../components/planet/PlanetFooter'
 import LearningPath from '../components/planet/LearningPath'
 const Assessment = lazy(() => import('../components/planet/Assessment'))
 
@@ -45,6 +46,7 @@ export default function PlanetPage() {
     </PlanetAtmosphere>
     <LearningPath id={planet.id} />
     <Suspense fallback={null}><Assessment key={planet.id} id={planet.id} /></Suspense>
-    <PageContents />
+    <PlanetFooter galaxy={galaxy} />
+    <PlanetContents planetId={planet.id} />
   </div>
 }

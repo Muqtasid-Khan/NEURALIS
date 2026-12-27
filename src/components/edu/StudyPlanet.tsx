@@ -26,5 +26,5 @@ export default function StudyPlanet({ planetId, title, color, Lab }: { planetId:
   if (error) return <p className="max-w-3xl mx-auto px-6 py-12">Unable to load this lesson. Please reopen the planet.</p>
   if (!content) return <p className="max-w-3xl mx-auto px-6 py-12" style={{ color: 'var(--muted)' }}>Loading lesson…</p>
 
-  return <Reader key={planetId} content={content} color={color} titleEn={title} Lab={Lab} />
+  return <Reader key={planetId} content={content} color={color} titleEn={title} planetId={planetId} Lab={Lab} />
 }

@@ -20,17 +20,17 @@ function One({ b, Lab, language }: { b: Block; Lab?: ComponentType; language: Co
     case 'p': return <p className="edu-p"><Rich text={b.text} /></p>
     case 'h3': return <h3 className="edu-h3"><Rich text={b.text} /></h3>
     case 'eq': return <div className="edu-eqwrap">{b.label && <div className="edu-eqlabel"><Rich text={b.label} /></div>}<div dir="ltr" className="edu-eqscroll"><Tex tex={b.tex} display /></div></div>
-    case 'def': return <aside className="edu-box" data-k="def"><div className="edu-boxt">{l.definition} · <Rich text={b.term} /></div><Rich text={b.text} /></aside>
-    case 'note': return <aside className="edu-box" data-k={b.kind}><div className="edu-boxt"><Rich text={b.title} /></div><Rich text={b.text} /></aside>
+    case 'def': return <aside className="edu-box" data-k="def"><div className="edu-boxt">{l.definition} · <Rich text={b.term} /></div><div className="edu-boxbody"><Rich text={b.text} /></div></aside>
+    case 'note': return <aside className="edu-box" data-k={b.kind}><div className="edu-boxt"><Rich text={b.title} /></div><div className="edu-boxbody"><Rich text={b.text} /></div></aside>
     case 'list': { const L = b.ordered ? 'ol' : 'ul'; return <L className="edu-list">{b.items.map((x, i) => <li key={i}><Rich text={x} /></li>)}</L> }
     case 'table': return <div className="edu-tablewrap"><div className="edu-tcap"><Rich text={b.caption} /></div><div className="edu-scroll"><table className="edu-table"><thead><tr>{b.head.map((h, i) => <th key={i}><Rich text={h} /></th>)}</tr></thead><tbody>{b.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Rich text={c} /></td>)}</tr>)}</tbody></table></div></div>
     case 'chart': return <Chart spec={b.chart} />
     case 'example': return <section className="edu-example"><h4><span>{l.example}</span> <Rich text={b.title} /></h4>
-      <div className="edu-ex-row"><b>{l.problem}</b> <Rich text={b.problem} /></div>
-      <div className="edu-ex-row"><b>{l.given}</b><ul className="edu-list">{b.given.map((g, i) => <li key={i}><Rich text={g} /></li>)}</ul></div>
-      <div className="edu-ex-row"><b>{l.formula}</b><div dir="ltr" className="edu-eqscroll"><Tex tex={b.formula} display /></div></div>
-      <div className="edu-ex-row"><b>{l.steps}</b><ol className="edu-list">{b.steps.map((s, i) => <li key={i}><Rich text={s} /></li>)}</ol></div>
-      <div className="edu-answer"><b>{l.answer}</b> <Rich text={b.answer} /></div><div className="edu-ex-row"><b>{l.interpretation}</b> <Rich text={b.interpretation} /></div></section>
+      <div className="edu-ex-row"><b>{l.problem}</b><div className="edu-ex-body"><Rich text={b.problem} /></div></div>
+      <div className="edu-ex-row"><b>{l.given}</b><div className="edu-ex-body"><ul className="edu-list">{b.given.map((g, i) => <li key={i}><Rich text={g} /></li>)}</ul></div></div>
+      <div className="edu-ex-row"><b>{l.formula}</b><div className="edu-ex-body edu-ex-formula" dir="ltr"><div className="edu-eqscroll"><Tex tex={b.formula} display /></div></div></div>
+      <div className="edu-ex-row"><b>{l.steps}</b><div className="edu-ex-body"><ol className="edu-list">{b.steps.map((s, i) => <li key={i}><Rich text={s} /></li>)}</ol></div></div>
+      <div className="edu-answer"><b>{l.answer}</b> <Rich text={b.answer} /></div><div className="edu-ex-row"><b>{l.interpretation}</b><div className="edu-ex-body"><Rich text={b.interpretation} /></div></div></section>
     case 'code': return <figure className="edu-code">{b.caption && <figcaption><Rich text={b.caption} /></figcaption>}<pre dir="ltr"><code>{b.code}</code></pre></figure>
     case 'details': return <details className="edu-details"><summary><Rich text={b.summary} /></summary><div><Blocks blocks={b.blocks} Lab={Lab} language={language} /></div></details>
     case 'quiz': return <Quiz items={b.items} language={language} />

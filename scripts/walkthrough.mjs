@@ -56,7 +56,7 @@ const widths = [360, 390, 768, 1024, 1440]
 const responsive = []
 for (const w of widths) {
   await page.setViewportSize({ width: w, height: w < 700 ? 800 : 950 })
-  for (const [name, url] of [['landing', '/'], ['assessment', '/#/galaxy/algorithms/probability']]) {
+  for (const [name, url] of [['landing', '/'], ['assessment', '/#/galaxy/mathematics/probability']]) {
     await page.goto(base + url, { waitUntil: 'domcontentloaded' })
     if (name === 'assessment') { await page.waitForSelector('#assessment .ns-qcard', { timeout: 20000 }); await page.locator('#assessment').scrollIntoViewIfNeeded() } else await page.waitForTimeout(700)
     await page.waitForTimeout(350)

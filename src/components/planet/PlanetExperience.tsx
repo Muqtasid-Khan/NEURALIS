@@ -17,17 +17,6 @@ type Props = {
   studyAvailable: boolean
 }
 
-const SECTIONS = [
-  ['overview', 'Overview'],
-  ['visual', 'Visual laboratory'],
-  ['foundations', 'Mathematical foundations'],
-  ['investigation', 'Worked investigation'],
-  ['pathway', 'Learning pathway'],
-  ['practice', 'Practical laboratory'],
-  ['resources', 'Research & resources'],
-  ['assessment', 'Assessment'],
-] as const
-
 function searchUrl(base: string, query: string) {
   return base + encodeURIComponent(query)
 }
@@ -101,12 +90,6 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
     </section>
 
     <div className="pw-layout">
-      <aside className="pw-sidebar"><div className="pw-sidebar-sticky">
-        <div className="pw-sidebar-label">PLANET NAVIGATION</div>
-        {SECTIONS.map(([id, label], i) => <button type="button" key={id} className="pw-section-link" onClick={() => scrollToSection(id)}><span>{String(i + 1).padStart(2, '0')}</span>{label}</button>)}
-        <div className="pw-sidebar-foot">A knowledge world is explored, not skimmed.</div>
-      </div></aside>
-
       <div className="pw-content">
         <section id="overview" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">01 / ORIENTATION</span><h2>Enter the subject</h2></div><span className="pw-section-tag">THE BIG PICTURE</span></div>
@@ -169,6 +152,5 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         </section>
       </div>
     </div>
-    <footer className="pw-footer"><span className="inline-flex items-center gap-2"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="inline-block h-[18px] w-auto" /> · KNOWLEDGE WORLDS</span><span>{galaxy.title} / {planet.title}</span><Link to={'/galaxy/' + galaxy.id}>Return to galaxy ↑</Link></footer>
   </main>
 }
