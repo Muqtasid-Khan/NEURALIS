@@ -11,6 +11,6 @@ export default planet({ id: 'sensitivity', title: 'Sensitivity Analysis', subtit
   chart({ title: 'Response of x^a', xLabel: 'input change %', yLabel: 'output change %', caption: 'The slope at zero is the elasticity a.', params: [{ id: 'a', label: 'exponent a', min: 0.5, max: 3, step: 0.5, init: 2 }], build: v => [{ name: 'change', pts: Array.from({ length: 11 }, (_, i): [number, number] => [10*i-50, ((1+(10*i-50)/100)**v.a-1)*100]) }] }),
   quiz([{ q: 'What is the elasticity of f = 5x³ with respect to x?', options: ['3','5','15','1'], correct: 0, why: 'For a power law it equals the exponent.' }]),
   exercises([{ level: 'basic', q: 'For f = 4x + y at (1, 6), find both elasticities.', answer: 'f = 10, so E_x = 0.4 and E_y = 0.6.' }]),
-  refs(['A. Saltelli et al., Global Sensitivity Analysis: The Primer, Wiley, 2008 (not verified online).']),
+  refs(['Saltelli, A., Ratto, M., Andres, T., Campolongo, F., Cariboni, J., Gatelli, D., Saisana, M. and Tarantola, S. (2008). Global Sensitivity Analysis: The Primer. Wiley. https://doi.org/10.1002/9780470725184']),
  ] },
 ])

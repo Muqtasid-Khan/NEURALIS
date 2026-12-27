@@ -6,7 +6,7 @@ export interface Galaxy { id: string; n: number; title: string; short: string; p
 const P = (id: string, title: string, blurb: string, lab?: string): Planet => ({ id, title, blurb, status: lab ? 'partial' : 'planned', lab })
 
 export const GALAXIES: Galaxy[] = [
-  { id: 'algorithms', n: 1, title: 'Algorithm Galaxy', short: 'Algorithms', color: '#13B8A6',
+  { id: 'algorithms', n: 1, title: 'Algorithm Galaxy', short: 'Algorithms', color: '#4F9E96',
     purpose: 'The mandatory machine learning algorithms, each with its own learning environment.',
     planets: [
       P('knn', 'k-Nearest Neighbors', 'Classification by a vote of the k closest points.', 'knn'),
@@ -21,7 +21,7 @@ export const GALAXIES: Galaxy[] = [
       P('manifold-learning', 'Manifold Learning', 'MDS, Isomap and LLE on the Swiss roll.'),
       P('face-detection', 'Face Detection', 'Sliding windows, features and detection thresholds.', 'face'),
     ] },
-  { id: 'artifacts', n: 2, title: 'Digital Artifacts Galaxy', short: 'Artifacts', color: '#E8B45B',
+  { id: 'artifacts', n: 2, title: 'Digital Artifacts Galaxy', short: 'Artifacts', color: '#C49A5C',
     purpose: 'Working machine learning tools that solve concrete tasks.',
     planets: [
       P('student-performance', 'Student Performance Predictor', 'Predict outcomes from academic features.', 'student'),
@@ -33,7 +33,7 @@ export const GALAXIES: Galaxy[] = [
       P('dimred-studio', 'Dimensionality Reduction Studio', 'PCA and manifold views of high-dimensional data.', 'dimred'),
       P('face-demo', 'Face Detection Demonstrator', 'Candidate-window scanning with live scores.', 'facescan'),
     ] },
-  { id: 'mathematics', n: 3, title: 'Mathematical Foundations Galaxy', short: 'Mathematics', color: '#7C8CFF',
+  { id: 'mathematics', n: 3, title: 'Mathematical Foundations Galaxy', short: 'Mathematics', color: '#8B98D6',
     purpose: 'The mathematics that powers machine learning.',
     planets: [
       P('linear-algebra', 'Linear Algebra', 'Spaces, maps and decompositions.'),
@@ -49,7 +49,7 @@ export const GALAXIES: Galaxy[] = [
       P('bayes', "Bayes' Theorem", 'Updating beliefs with evidence.', 'bayes'),
       P('regularization', 'Regularization', 'Penalties that control complexity.', 'regularization'),
     ] },
-  { id: 'data-science', n: 4, title: 'Data Science Galaxy', short: 'Data Science', color: '#4FC3F7',
+  { id: 'data-science', n: 4, title: 'Data Science Galaxy', short: 'Data Science', color: '#5D9FC4',
     purpose: 'Acquiring, understanding, preparing and representing data.',
     planets: [
       P('acquisition', 'Data Acquisition', 'Where data comes from and how to load it.', 'acquisition'),
@@ -65,7 +65,7 @@ export const GALAXIES: Galaxy[] = [
       P('dataset-repository', 'Dataset Repository', 'Documented datasets with sources and licenses.', 'dataset-repository'),
       P('preprocessing', 'Data Preprocessing', 'A leakage-free preprocessing pipeline.', 'preprocessing'),
     ] },
-  { id: 'visualization', n: 5, title: 'Visualization & Animation Galaxy', short: 'Visualization', color: '#F06292',
+  { id: 'visualization', n: 5, title: 'Visualization & Animation Galaxy', short: 'Visualization', color: '#C47B93',
     purpose: 'Understanding algorithms through visual experience.',
     planets: [
       P('viz-2d', '2D Visualization Lab', 'Interactive plots of real data.', 'viz2d'),
@@ -79,7 +79,7 @@ export const GALAXIES: Galaxy[] = [
       P('geometry-lab', 'Mathematical Geometry Lab', 'Surfaces, hyperplanes and margins.', 'geometry-lab'),
       P('plot-gallery', 'Scientific Plot Gallery', 'A gallery of computed figures.', 'plot-gallery'),
     ] },
-  { id: 'simulation', n: 6, title: 'Simulation & Experimentation Galaxy', short: 'Simulation', color: '#FF8A65',
+  { id: 'simulation', n: 6, title: 'Simulation & Experimentation Galaxy', short: 'Simulation', color: '#C88363',
     purpose: 'Run experiments and watch behavior change as inputs change.',
     planets: [
       P('training-sim', 'Model Training Simulator', 'Watch loss fall during training.', 'training-sim'),
@@ -93,7 +93,7 @@ export const GALAXIES: Galaxy[] = [
       P('hyperparameter-sim', 'Hyperparameter Simulator', 'Search over settings.'),
       P('performance-sim', 'Performance Analysis Simulator', 'Confusion matrices, ROC and PR curves.'),
     ] },
-  { id: 'what-if', n: 7, title: 'What-If & Model Comparison Galaxy', short: 'What-If', color: '#BA68C8',
+  { id: 'what-if', n: 7, title: 'What-If & Model Comparison Galaxy', short: 'What-If', color: '#9A7CBD',
     purpose: 'Compare models and test alternative assumptions under one protocol.',
     planets: [
       P('playground', 'What-if Playground', 'Change one assumption, compare outcomes.'),
@@ -107,7 +107,7 @@ export const GALAXIES: Galaxy[] = [
       P('initialization', 'Initialization Experiments', 'Sensitivity to starting points.'),
       P('sensitivity', 'Sensitivity Analysis', 'Which inputs move the output most.'),
     ] },
-  { id: 'applications', n: 8, title: 'Applications & Semester Project Galaxy', short: 'Applications', color: '#AED581',
+  { id: 'applications', n: 8, title: 'Applications & Semester Project Galaxy', short: 'Applications', color: '#90A97D',
     purpose: 'Machine learning applied to real problems, ending in a complete project.',
     planets: [
       P('healthcare', 'Healthcare Demonstrations', 'Risk modelling on open clinical data.'),
@@ -119,7 +119,7 @@ export const GALAXIES: Galaxy[] = [
       P('case-studies', 'Real-world ML Case Studies', 'Documented applied cases.'),
       P('semester-project', 'Complete Semester Project', 'Problem to decision, end to end.', 'project'),
     ] },
-  { id: 'python', n: 9, title: 'Python & Scientific Computing Galaxy', short: 'Python', color: '#FFD54F',
+  { id: 'python', n: 9, title: 'Python & Scientific Computing Galaxy', short: 'Python', color: '#C8A85E',
     purpose: 'Practical programming for machine learning.',
     planets: [
       P('python-basics', 'Python Fundamentals for ML', 'The language features ML code relies on.'),
@@ -131,7 +131,7 @@ export const GALAXIES: Galaxy[] = [
       P('code-examples', 'Code Examples', 'Ten explained examples.'),
       P('python-lab', 'Interactive Python Laboratory', 'Run code in the browser.'),
     ] },
-  { id: 'assessment', n: 10, title: 'Assessment & Knowledge Galaxy', short: 'Assessment', color: '#4DB6AC',
+  { id: 'assessment', n: 10, title: 'Assessment & Knowledge Galaxy', short: 'Assessment', color: '#5AA9A2',
     purpose: 'Check understanding and prepare for assessment and viva.',
     planets: [
       P('mcq', 'MCQ Assessment', 'Graded multiple-choice questions.'),

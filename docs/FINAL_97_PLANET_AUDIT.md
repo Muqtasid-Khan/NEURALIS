@@ -1,6 +1,6 @@
 # 97-planet audit (structural coverage)
 
-76/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
+97/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
 
 | Planet ID | Name | Galaxy | Guide | Math | Examples/Questions | References | Browser | Remaining |
 |---|---|---|---|---|---|---|---|---|
@@ -77,27 +77,27 @@
 | complexity-experiments | Complexity Experiments | What-If | implemented | not verified | review | not verified | not run | review |
 | initialization | Initialization | What-If | implemented | not verified | review | not verified | not run | review |
 | sensitivity | Sensitivity | What-If | implemented | not verified | review | not verified | not run | review |
-| healthcare | Healthcare | Applications | missing | — | guide | — | not run | guide |
-| finance | Finance | Applications | missing | — | guide | — | not run | guide |
-| education | Education | Applications | missing | — | guide | — | not run | guide |
-| business | Business | Applications | missing | — | guide | — | not run | guide |
-| image-recognition | Image Recognition | Applications | missing | — | guide | — | not run | guide |
+| healthcare | Healthcare | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| finance | Finance | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| education | Education | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| business | Business | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
+| image-recognition | Image Recognition | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
 | face-pipeline | Face Pipeline | Applications | implemented | not verified | review | not verified | not run | review |
-| case-studies | Case Studies | Applications | missing | — | guide | — | not run | guide |
+| case-studies | Case Studies | Applications | implemented | not verified | 1/2 | none | not verified | not run | review |
 | semester-project | Semester Project | Applications | implemented | not verified | review | not verified | not run | review |
-| python-basics | Python Basics | Python | missing | — | guide | — | not run | guide |
-| numpy | NumPy | Python | missing | — | guide | — | not run | guide |
-| pandas | Pandas | Python | missing | — | guide | — | not run | guide |
-| matplotlib | Matplotlib | Python | missing | — | guide | — | not run | guide |
+| python-basics | Python Basics | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| numpy | NumPy | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| pandas | Pandas | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| matplotlib | Matplotlib | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
 | sklearn | Scikit-learn | Python | implemented | not verified | review | not verified | not run | review |
-| model-implementation | Model Implementation | Python | missing | — | guide | — | not run | guide |
-| code-examples | Code Examples | Python | missing | — | guide | — | not run | guide |
-| python-lab | Python Lab | Python | missing | — | guide | — | not run | guide |
-| mcq | MCQ Assessment | Assessment | missing | — | guide | — | not run | guide |
-| numerical | Numerical | Assessment | missing | — | guide | — | not run | guide |
-| algorithm-questions | Algorithm Questions | Assessment | missing | — | guide | — | not run | guide |
-| math-challenges | Math Challenges | Assessment | missing | — | guide | — | not run | guide |
-| quizzes | Quizzes | Assessment | missing | — | guide | — | not run | guide |
-| feedback | Feedback | Assessment | missing | — | guide | — | not run | guide |
-| viva | Viva | Assessment | missing | — | guide | — | not run | guide |
-| progress | Progress | Assessment | missing | — | guide | — | not run | guide |
+| model-implementation | Model Implementation | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| code-examples | Code Examples | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| python-lab | Python Lab | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
+| mcq | MCQ Assessment | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| numerical | Numerical | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| algorithm-questions | Algorithm Questions | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| math-challenges | Math Challenges | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| quizzes | Quizzes | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| feedback | Feedback | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| viva | Viva | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| progress | Progress | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |

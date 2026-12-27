@@ -14,3 +14,23 @@
 @media (prefers-reduced-motion: reduce) {
   .planet-atmosphere { display: none; }
 }
+
+/* Restrained, secondary control in the lower-left; Planet Contents owns the lower-right. */
+.planet-atmosphere-toggle {
+  left: max(20px, env(safe-area-inset-left)); right: auto; bottom: max(20px, env(safe-area-inset-bottom)); z-index: 55;
+  display: inline-flex; align-items: center; gap: 7px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  padding: 8px 11px; border: 1px solid var(--line, rgba(231,216,190,.14)); border-radius: 3px;
+  background: color-mix(in srgb, var(--panel, #0e1c28) 88%, transparent); color: var(--muted, #a3b0b8);
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: none; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.planet-atmosphere-toggle:hover { border-color: var(--line-strong, rgba(231,216,190,.28)); color: var(--text, #f4efe4); background: var(--panel, #0e1c28); }
+.planet-atmosphere-toggle:focus-visible { outline: 2px solid var(--accent, #c9a66b); outline-offset: 3px; }
+.planet-atmosphere-toggle:disabled { opacity: .55; cursor: not-allowed; }
+.planet-atmosphere-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2, #70b8ad); flex: none; opacity: .9; }
+.planet-atmosphere-toggle[aria-pressed='false'] .planet-atmosphere-dot { background: var(--subtle, #788994); }
+@media (max-width: 640px) {
+  .planet-atmosphere-toggle { left: 12px; bottom: max(14px, env(safe-area-inset-bottom)); max-width: 38vw; min-height: 38px; padding: 0 9px; font-size: 8.5px; letter-spacing: .05em; gap: 5px; }
+}
+@media (prefers-reduced-motion: reduce) { .planet-atmosphere-toggle { transition: none; } }

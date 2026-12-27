@@ -1,5 +1,5 @@
 import type { Block, PlanetContent } from './types'
-export interface Question { id: string; type: 'choice' | 'written'; level: string; text: string; options: string[]; correct: number; answer: string; why: string }
+export interface Question { id: string; type: 'choice' | 'written'; level: string; text: string; options: string[]; correct: number; answer: string; why: string; value?: number; tol?: number; relTol?: number }
 /** Stable order derived from the question id, so the answer is not always in the same position. */
 function order(id: string, n: number) {
   let h = 2166136261; for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0
@@ -11,7 +11,7 @@ export function questionsOf(c: PlanetContent): Question[] {
   const out: Question[] = []
   const walk = (blocks: Block[]) => blocks.forEach(b => {
     if (b.t === 'quiz') b.items.forEach(q => { const id = `${c.id}-${out.length + 1}`, o = order(id, q.options.length); out.push({ id, type: 'choice', level: 'concept', text: q.q, options: o.map(i => q.options[i]), correct: o.indexOf(q.correct), answer: q.options[q.correct], why: q.why }) })
-    else if (b.t === 'exercises') b.items.forEach(e => out.push({ id: `${c.id}-${out.length + 1}`, type: 'written', level: e.level, text: e.q, options: [], correct: -1, answer: e.answer, why: '' }))
+    else if (b.t === 'exercises') b.items.forEach(e => out.push({ id: `${c.id}-${out.length + 1}`, type: 'written', level: e.level, text: e.q, options: [], correct: -1, answer: e.answer, why: '', value: e.value, tol: e.tol, relTol: e.relTol }))
     else if (b.t === 'details') walk(b.blocks)
   })
   c.chapters.forEach(ch => walk(ch.blocks))

@@ -11,6 +11,6 @@ export default planet({ id: 'hyperparameter-sim', title: 'Hyperparameter Simulat
   chart({ title: 'Chance of a good trial', xLabel: 'trials n', yLabel: 'probability', caption: 'Returns diminish as n grows.', params: [{ id: 'q', label: 'good fraction', min: 0.01, max: 0.2, step: 0.01, init: 0.05 }], build: v => [{ name: 'P', pts: Array.from({ length: 21 }, (_, i): [number, number] => [5*i, 1-(1-v.q)**(5*i)]) }] }),
   quiz([{ q: 'Where should hyperparameters be chosen?', options: ['Validation folds', 'Test set', 'Training error only', 'After deployment only'], correct: 0, why: 'The test set must stay unseen.' }]),
   exercises([{ level: 'basic', q: 'Three hyperparameters have 5 values each, with 5-fold validation. How many fits does a grid need?', answer: '125 combinations times 5 folds = 625 fits.' }]),
-  refs(['J. Bergstra and Y. Bengio, Random search for hyper-parameter optimization, JMLR, 2012 (not verified online).']),
+  refs(['Bergstra, J. and Bengio, Y. (2012). Random search for hyper-parameter optimization. Journal of Machine Learning Research, 13, 281–305. https://jmlr.org/papers/v13/bergstra12a.html']),
  ] },
 ])

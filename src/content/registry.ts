@@ -4,6 +4,13 @@ type Loader = () => Promise<{ default: PlanetContent }>
 type Versions = { en: Loader }
 
 export const GUIDES: Record<string, Versions> = {
+  'python-basics': { en: () => import('./algorithms/python-basics.en') },
+  'numpy': { en: () => import('./algorithms/numpy.en') },
+  'pandas': { en: () => import('./algorithms/pandas.en') },
+  'matplotlib': { en: () => import('./algorithms/matplotlib.en') },
+  'model-implementation': { en: () => import('./algorithms/model-implementation.en') },
+  'code-examples': { en: () => import('./algorithms/code-examples.en') },
+  'python-lab': { en: () => import('./algorithms/python-lab.en') },
   'knn': { en: () => import('./algorithms/knn.en') },
   'naive-bayes': { en: () => import('./algorithms/naive-bayes.en') },
   'linear-regression': { en: () => import('./algorithms/linear-regression.en') },
@@ -79,6 +86,20 @@ export const GUIDES: Record<string, Versions> = {
   'hyperparameter-explorer': { en: () => import('./algorithms/hyperparameter-explorer.en') },
   'model-comparison': { en: () => import('./algorithms/model-comparison.en') },
   'complexity-experiments': { en: () => import('./algorithms/complexity-experiments.en') },
+  'healthcare': { en: () => import('./algorithms/healthcare.en') },
+  'finance': { en: () => import('./algorithms/finance.en') },
+  'education': { en: () => import('./algorithms/education.en') },
+  'business': { en: () => import('./algorithms/business.en') },
+  'image-recognition': { en: () => import('./algorithms/image-recognition.en') },
+  'case-studies': { en: () => import('./algorithms/case-studies.en') },
+  'mcq': { en: () => import('./algorithms/mcq.en') },
+  'numerical': { en: () => import('./algorithms/numerical.en') },
+  'algorithm-questions': { en: () => import('./algorithms/algorithm-questions.en') },
+  'math-challenges': { en: () => import('./algorithms/math-challenges.en') },
+  'quizzes': { en: () => import('./algorithms/quizzes.en') },
+  'feedback': { en: () => import('./algorithms/feedback.en') },
+  'viva': { en: () => import('./algorithms/viva.en') },
+  'progress': { en: () => import('./algorithms/progress.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -86,6 +107,13 @@ export const CONTENT: Record<string, Loader> = Object.fromEntries(
   Object.entries(GUIDES).map(([id, versions]) => [id, versions.en])
 )
 export const CONTENT_STATUS: Record<string, ContentStatus> = {
+  'python-basics': 'partial',
+  'numpy': 'partial',
+  'pandas': 'partial',
+  'matplotlib': 'partial',
+  'model-implementation': 'partial',
+  'code-examples': 'partial',
+  'python-lab': 'partial',
   'knn': 'partial',
   'naive-bayes': 'partial',
   'linear-regression': 'partial',
@@ -162,4 +190,18 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'hyperparameter-explorer': 'partial',
   'model-comparison': 'partial',
   'complexity-experiments': 'partial',
+  'healthcare': 'partial',
+  'finance': 'partial',
+  'education': 'partial',
+  'business': 'partial',
+  'image-recognition': 'partial',
+  'case-studies': 'partial',
+  'mcq': 'partial',
+  'numerical': 'partial',
+  'algorithm-questions': 'partial',
+  'math-challenges': 'partial',
+  'quizzes': 'partial',
+  'feedback': 'partial',
+  'viva': 'partial',
+  'progress': 'partial',
 }

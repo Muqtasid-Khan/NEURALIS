@@ -13,6 +13,6 @@ export default planet({ id: 'model-comparison', title: 'Model Comparison Workben
   chart({ title: 't against spread of differences', xLabel: 's_d', yLabel: 't', caption: 'The same gap is weaker evidence when folds disagree.', params: [{ id: 'd', label: 'mean difference', min: 0.002, max: 0.03, step: 0.002, init: 0.014 }], build: v => [{ name: 't', pts: Array.from({ length: 8 }, (_, i): [number, number] => [0.005 * (i + 1), v.d * Math.sqrt(5) / (0.005 * (i + 1))]) }] }),
   quiz([{ q: 'Why use the same folds for both models?', options: ['To pair the differences', 'To train faster', 'To remove the test set', 'To raise accuracy'], correct: 0, why: 'Shared variation cancels.' }]),
   exercises([{ level: 'intermediate', q: 'With 95% of cases negative, what accuracy does always predicting negative get?', answer: '0.95, so accuracy alone can mislead.' }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

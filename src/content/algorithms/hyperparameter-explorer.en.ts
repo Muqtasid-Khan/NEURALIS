@@ -13,6 +13,6 @@ export default planet({ id: 'hyperparameter-explorer', title: 'Hyperparameter Ex
   chart({ title: 'Weight against penalty', xLabel: 'lambda', yLabel: 'w', caption: 'More informative data resists shrinkage.', params: [{ id: 's', label: 'sum of x squared', min: 5, max: 40, step: 5, init: 10 }], build: v => [{ name: 'w', pts: Array.from({ length: 11 }, (_, i): [number, number] => [2 * i, 1.4 * v.s / (v.s + 2 * i)]) }] }),
   quiz([{ q: 'What happens to the ridge weight as lambda grows?', options: ['It shrinks towards 0', 'It grows', 'It changes sign', 'It is unchanged'], correct: 0, why: 'The denominator grows.' }]),
   exercises([{ level: 'intermediate', q: 'Which lambda gives w = 0.5 here?', answer: '14/(10 + lambda) = 0.5, so lambda = 18.' }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

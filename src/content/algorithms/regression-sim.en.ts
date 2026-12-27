@@ -13,6 +13,6 @@ export default planet({ id: 'regression-sim', title: 'Regression Simulator', sub
   chart({ title: 'Try a slope', xLabel: 'x', yLabel: 'y', caption: 'The line passes through the mean point. Slope 1.4 gives the least squared error.', params: [{ id: 'b', label: 'slope', min: 0, max: 3, step: 0.2, init: 1 }], build: v => [{ name: 'data', kind: 'scatter', pts: [[1, 2], [2, 3], [3, 5], [4, 6]] }, { name: 'line', pts: [[1, 4 - 1.5 * v.b], [4, 4 + 1.5 * v.b]] }] }),
   quiz([{ q: 'What does least squares minimise?', options: ['Sum of squared residuals', 'Sum of residuals', 'Largest residual', 'Number of outliers'], correct: 0, why: 'By definition of the objective.' }, { q: 'A curved residual pattern suggests what?', options: ['The straight-line form is inadequate', 'The fit is exact', 'R² equals 1', 'x is constant'], correct: 0, why: 'Structure is left unexplained.' }]),
   exercises([{ level: 'basic', q: 'Predict y at x = 5 from the fitted line, and state one risk.', answer: '7.5. It is extrapolation beyond the observed x range.' }]),
-  refs(['G. James, D. Witten, T. Hastie, R. Tibshirani, An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

@@ -1,0 +1,642 @@
+{
+  "10.1006/ijhc.2002.1017": {
+    "ok": true,
+    "title": "Animation: can it facilitate?",
+    "year": 2002,
+    "first": "TVERSKY",
+    "journal": "International Journal of Human-Computer Studies",
+    "type": "journal-article"
+  },
+  "10.1007/3-540-44503-X_27": {
+    "ok": true,
+    "title": "On the Surprising Behavior of Distance Metrics in High Dimensional Space",
+    "year": 2001,
+    "first": "Aggarwal",
+    "journal": "Lecture Notes in Computer Science",
+    "type": "book-chapter"
+  },
+  "10.1007/3-540-49257-7_15": {
+    "ok": true,
+    "title": "When Is \u201cNearest Neighbor\u201d Meaningful?",
+    "year": 1999,
+    "first": "Beyer",
+    "journal": "Lecture Notes in Computer Science",
+    "type": "book-chapter"
+  },
+  "10.1007/978-0-387-21736-9": {
+    "ok": true,
+    "title": "All of Statistics",
+    "year": 2004,
+    "first": "Wasserman",
+    "journal": "Springer Texts in Statistics",
+    "type": "book"
+  },
+  "10.1007/978-0-387-40065-5": {
+    "ok": true,
+    "title": "Numerical Optimization",
+    "year": 2006,
+    "first": "Nocedal",
+    "journal": "Springer Series in Operations Research and Financial Engineering",
+    "type": "book"
+  },
+  "10.1007/978-0-387-84858-7": {
+    "ok": true,
+    "title": "The Elements of Statistical Learning",
+    "year": 2009,
+    "first": "Hastie",
+    "journal": "Springer Series in Statistics",
+    "type": "book"
+  },
+  "10.1007/978-3-319-91578-4": {
+    "ok": true,
+    "title": "Lectures on Convex Optimization",
+    "year": 2018,
+    "first": "Nesterov",
+    "journal": "Springer Optimization and Its Applications",
+    "type": "book"
+  },
+  "10.1007/BF00058655": {
+    "ok": true,
+    "title": "Bagging predictors",
+    "year": 1996,
+    "first": "Breiman",
+    "journal": "Machine Learning",
+    "type": "journal-article"
+  },
+  "10.1007/BF00116251": {
+    "ok": true,
+    "title": "Induction of decision trees",
+    "year": 1986,
+    "first": "Quinlan",
+    "journal": "Machine Learning",
+    "type": "journal-article"
+  },
+  "10.1007/BF00994018": {
+    "ok": true,
+    "title": "Support-vector networks",
+    "year": 1995,
+    "first": "Cortes",
+    "journal": "Machine Learning",
+    "type": "journal-article"
+  },
+  "10.1007/BF01025868": {
+    "ok": true,
+    "title": "On the histogram as a density estimator:L 2 theory",
+    "year": 1981,
+    "first": "Freedman",
+    "journal": "Zeitschrift f\ufffdr Wahrscheinlichkeitstheorie und Verwandte Gebiete",
+    "type": "journal-article"
+  },
+  "10.1007/BF02288916": {
+    "ok": true,
+    "title": "Multidimensional Scaling: I. Theory and Method",
+    "year": 1952,
+    "first": "Torgerson",
+    "journal": "Psychometrika",
+    "type": "journal-article"
+  },
+  "10.1016/j.ejor.2011.09.031": {
+    "ok": true,
+    "title": "New insights into churn prediction in the telecommunication sector: A profit driven data mining approach",
+    "year": 2012,
+    "first": "Verbeke",
+    "journal": "European Journal of Operational Research",
+    "type": "journal-article"
+  },
+  "10.1016/j.patrec.2005.10.010": {
+    "ok": true,
+    "title": "An introduction to ROC analysis",
+    "year": 2006,
+    "first": "Fawcett",
+    "journal": "Pattern Recognition Letters",
+    "type": "journal-article"
+  },
+  "10.1016/j.patter.2023.100804": {
+    "ok": true,
+    "title": "Leakage and the reproducibility crisis in machine-learning-based science",
+    "year": 2023,
+    "first": "Kapoor",
+    "journal": "Patterns",
+    "type": "journal-article"
+  },
+  "10.1017/CBO9780511804441": {
+    "ok": true,
+    "title": "Convex Optimization",
+    "year": 2004,
+    "first": "Boyd",
+    "journal": "",
+    "type": "monograph"
+  },
+  "10.1023/A:1007413511361": {
+    "ok": true,
+    "title": "On the Optimality of the Simple Bayesian Classifier under Zero-One Loss",
+    "year": 1997,
+    "first": "Domingos",
+    "journal": "Machine Learning",
+    "type": "journal-article"
+  },
+  "10.1023/A:1010933404324": {
+    "ok": true,
+    "title": "Random Forests",
+    "year": 2001,
+    "first": "Breiman",
+    "journal": "Machine Learning",
+    "type": "journal-article"
+  },
+  "10.1037/0033-295X.102.4.684": {
+    "ok": true,
+    "title": "How to improve Bayesian reasoning without instruction: Frequency formats.",
+    "year": 1995,
+    "first": "Gigerenzer",
+    "journal": "Psychological Review",
+    "type": "journal-article"
+  },
+  "10.1037/1082-989X.7.2.147": {
+    "ok": true,
+    "title": "Missing data: Our view of the state of the art.",
+    "year": 2002,
+    "first": "Schafer",
+    "journal": "Psychological Methods",
+    "type": "journal-article"
+  },
+  "10.1037/h0034747": {
+    "ok": true,
+    "title": "On the psychology of prediction.",
+    "year": 1973,
+    "first": "Kahneman",
+    "journal": "Psychological Review",
+    "type": "journal-article"
+  },
+  "10.1038/323533a0": {
+    "ok": true,
+    "title": "Learning representations by back-propagating errors",
+    "year": 1986,
+    "first": "Rumelhart",
+    "journal": "Nature",
+    "type": "journal-article"
+  },
+  "10.1038/s41586-020-2649-2": {
+    "ok": true,
+    "title": "Array programming with NumPy",
+    "year": 2020,
+    "first": "Harris",
+    "journal": "Nature",
+    "type": "journal-article"
+  },
+  "10.1038/sdata.2016.18": {
+    "ok": true,
+    "title": "The FAIR Guiding Principles for scientific data management and stewardship",
+    "year": 2016,
+    "first": "Wilkinson",
+    "journal": "Scientific Data",
+    "type": "journal-article"
+  },
+  "10.1080/00031305.1973.10478966": {
+    "ok": true,
+    "title": "Graphs in Statistical Analysis",
+    "year": 1973,
+    "first": "Anscombe",
+    "journal": "The American Statistician",
+    "type": "journal-article"
+  },
+  "10.1080/00031305.1978.10479237": {
+    "ok": true,
+    "title": "The Hat Matrix in Regression and ANOVA",
+    "year": 1978,
+    "first": "Hoaglin",
+    "journal": "The American Statistician",
+    "type": "journal-article"
+  },
+  "10.1080/00031305.1996.10473566": {
+    "ok": true,
+    "title": "Sample Quantiles in Statistical Packages",
+    "year": 1996,
+    "first": "Hyndman",
+    "journal": "The American Statistician",
+    "type": "journal-article"
+  },
+  "10.1080/00401706.1970.10488634": {
+    "ok": true,
+    "title": "Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+    "year": 1970,
+    "first": "Hoerl",
+    "journal": "Technometrics",
+    "type": "journal-article"
+  },
+  "10.1080/00401706.1977.10489493": {
+    "ok": true,
+    "title": "Detection of Influential Observation in Linear Regression",
+    "year": 1977,
+    "first": "Cook",
+    "journal": "Technometrics",
+    "type": "journal-article"
+  },
+  "10.1080/00401706.1999.10485670": {
+    "ok": true,
+    "title": "A Fast Algorithm for the Minimum Covariance Determinant Estimator",
+    "year": 1999,
+    "first": "Rousseeuw",
+    "journal": "Technometrics",
+    "type": "journal-article"
+  },
+  "10.1080/01621459.1974.10482962": {
+    "ok": true,
+    "title": "The Influence Curve and its Role in Robust Estimation",
+    "year": 1974,
+    "first": "Hampel",
+    "journal": "Journal of the American Statistical Association",
+    "type": "journal-article"
+  },
+  "10.1080/01621459.1984.10478080": {
+    "ok": true,
+    "title": "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods",
+    "year": 1984,
+    "first": "Cleveland",
+    "journal": "Journal of the American Statistical Association",
+    "type": "journal-article"
+  },
+  "10.1080/14786440109462720": {
+    "ok": true,
+    "title": "LIII.\n                    <i>On lines and planes of closest fit to systems of points in space</i>",
+    "year": 1901,
+    "first": "Pearson",
+    "journal": "The London, Edinburgh, and Dublin Philosophical Magazine and Journal of Science",
+    "type": "journal-article"
+  },
+  "10.1086/260169": {
+    "ok": true,
+    "title": "Hedonic Prices and Implicit Markets: Product Differentiation in Pure Competition",
+    "year": 1974,
+    "first": "Rosen",
+    "journal": "Journal of Political Economy",
+    "type": "journal-article"
+  },
+  "10.1093/biomet/30.1-2.81": {
+    "ok": true,
+    "title": "A NEW MEASURE OF RANK CORRELATION",
+    "year": 1938,
+    "first": "KENDALL",
+    "journal": "Biometrika",
+    "type": "journal-article"
+  },
+  "10.1093/biomet/63.3.581": {
+    "ok": true,
+    "title": "Inference and missing data",
+    "year": 1976,
+    "first": "RUBIN",
+    "journal": "Biometrika",
+    "type": "journal-article"
+  },
+  "10.1093/biomet/87.4.954": {
+    "ok": true,
+    "title": "A new family of power transformations to improve normality or symmetry",
+    "year": 2000,
+    "first": "Yeo",
+    "journal": "Biometrika",
+    "type": "journal-article"
+  },
+  "10.1098/rspl.1895.0041": {
+    "ok": true,
+    "title": "VII. Note on regression and inheritance in the case of two parents",
+    "year": 1895,
+    "first": "Pearson",
+    "journal": "Proceedings of the Royal Society of London",
+    "type": "journal-article"
+  },
+  "10.1098/rsta.2015.0202": {
+    "ok": true,
+    "title": "Principal component analysis: a review and recent developments",
+    "year": 2016,
+    "first": "Jolliffe",
+    "journal": "Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences",
+    "type": "journal-article"
+  },
+  "10.1109/CVPR.2001.990517": {
+    "ok": true,
+    "title": "Rapid object detection using a boosted cascade of simple features",
+    "year": null,
+    "first": "Viola",
+    "journal": "Proceedings of the 2001 IEEE Computer Society Conference on Computer Vision and Pattern Recognition. CVPR 2001",
+    "type": "proceedings-article"
+  },
+  "10.1109/ICDM.2008.17": {
+    "ok": true,
+    "title": "Isolation Forest",
+    "year": 2008,
+    "first": "Liu",
+    "journal": "2008 Eighth IEEE International Conference on Data Mining",
+    "type": "proceedings-article"
+  },
+  "10.1109/TIT.1967.1053964": {
+    "ok": true,
+    "title": "Nearest neighbor pattern classification",
+    "year": 1967,
+    "first": "Cover",
+    "journal": "IEEE Transactions on Information Theory",
+    "type": "journal-article"
+  },
+  "10.1109/TIT.1982.1056489": {
+    "ok": true,
+    "title": "Least squares quantization in PCM",
+    "year": 1982,
+    "first": "Lloyd",
+    "journal": "IEEE Transactions on Information Theory",
+    "type": "journal-article"
+  },
+  "10.1109/VL.1996.545307": {
+    "ok": true,
+    "title": "The eyes have it: a task by data type taxonomy for information visualizations",
+    "year": null,
+    "first": "Shneiderman",
+    "journal": "Proceedings 1996 IEEE Symposium on Visual Languages",
+    "type": "proceedings-article"
+  },
+  "10.1111/j.1467-9868.2005.00503.x": {
+    "ok": true,
+    "title": "Regularization and Variable Selection Via the Elastic Net",
+    "year": 2005,
+    "first": "Zou",
+    "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "type": "journal-article"
+  },
+  "10.1111/j.2517-6161.1951.tb00088.x": {
+    "ok": true,
+    "title": "The Interpretation of Interaction in Contingency Tables",
+    "year": 1951,
+    "first": "Simpson",
+    "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "type": "journal-article"
+  },
+  "10.1111/j.2517-6161.1958.tb00292.x": {
+    "ok": true,
+    "title": "The Regression Analysis of Binary Sequences",
+    "year": 1958,
+    "first": "Cox",
+    "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "type": "journal-article"
+  },
+  "10.1111/j.2517-6161.1964.tb00553.x": {
+    "ok": true,
+    "title": "An Analysis of Transformations",
+    "year": 1964,
+    "first": "Box",
+    "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "type": "journal-article"
+  },
+  "10.1111/j.2517-6161.1977.tb01600.x": {
+    "ok": true,
+    "title": "Maximum Likelihood from Incomplete Data Via the\n                    <i>EM</i>\n                    Algorithm",
+    "year": 1977,
+    "first": "Dempster",
+    "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "type": "journal-article"
+  },
+  "10.1111/j.2517-6161.1996.tb02080.x": {
+    "ok": true,
+    "title": "Regression Shrinkage and Selection Via the Lasso",
+    "year": 1996,
+    "first": "Tibshirani",
+    "journal": "Journal of the Royal Statistical Society Series B: Statistical Methodology",
+    "type": "journal-article"
+  },
+  "10.1126/science.290.5500.2319": {
+    "ok": true,
+    "title": "A Global Geometric Framework for Nonlinear Dimensionality Reduction",
+    "year": 2000,
+    "first": "Tenenbaum",
+    "journal": "Science",
+    "type": "journal-article"
+  },
+  "10.1126/science.290.5500.2323": {
+    "ok": true,
+    "title": "Nonlinear Dimensionality Reduction by Locally Linear Embedding",
+    "year": 2000,
+    "first": "Roweis",
+    "journal": "Science",
+    "type": "journal-article"
+  },
+  "10.1137/1.9780898718027": {
+    "ok": true,
+    "title": "Accuracy and Stability of Numerical Algorithms",
+    "year": 2002,
+    "first": "Higham",
+    "journal": "",
+    "type": "monograph"
+  },
+  "10.1145/1541880.1541882": {
+    "ok": true,
+    "title": "Anomaly detection",
+    "year": 2009,
+    "first": "Chandola",
+    "journal": "ACM Computing Surveys",
+    "type": "journal-article"
+  },
+  "10.1145/1553374.1553516": {
+    "ok": true,
+    "title": "Feature hashing for large scale multitask learning",
+    "year": 2009,
+    "first": "Weinberger",
+    "journal": "Proceedings of the 26th Annual International Conference on Machine Learning",
+    "type": "proceedings-article"
+  },
+  "10.1145/2382577.2382579": {
+    "ok": true,
+    "title": "Leakage in data mining",
+    "year": 2012,
+    "first": "Kaufman",
+    "journal": "ACM Transactions on Knowledge Discovery from Data",
+    "type": "journal-article"
+  },
+  "10.1145/256163.256168": {
+    "ok": true,
+    "title": "Recursive hashing functions for\n            <i>n</i>\n            -grams",
+    "year": 1997,
+    "first": "Cohen",
+    "journal": "ACM Transactions on Information Systems",
+    "type": "journal-article"
+  },
+  "10.1145/2641190.2641198": {
+    "ok": true,
+    "title": "OpenML",
+    "year": 2014,
+    "first": "Vanschoren",
+    "journal": "ACM SIGKDD Explorations Newsletter",
+    "type": "journal-article"
+  },
+  "10.1145/3287560.3287596": {
+    "ok": true,
+    "title": "Model Cards for Model Reporting",
+    "year": 2019,
+    "first": "Mitchell",
+    "journal": "Proceedings of the Conference on Fairness, Accountability, and Transparency",
+    "type": "proceedings-article"
+  },
+  "10.1145/342009.335388": {
+    "ok": true,
+    "title": "LOF",
+    "year": 2000,
+    "first": "Breunig",
+    "journal": "Proceedings of the 2000 ACM SIGMOD international conference on Management of data",
+    "type": "proceedings-article"
+  },
+  "10.1145/3458723": {
+    "ok": true,
+    "title": "Datasheets for datasets",
+    "year": 2021,
+    "first": "Gebru",
+    "journal": "Communications of the ACM",
+    "type": "journal-article"
+  },
+  "10.1145/362384.362685": {
+    "ok": true,
+    "title": "A relational model of data for large shared data banks",
+    "year": 1970,
+    "first": "Codd",
+    "journal": "Communications of the ACM",
+    "type": "journal-article"
+  },
+  "10.1145/507533.507538": {
+    "ok": true,
+    "title": "A preprocessing scheme for high-cardinality categorical attributes in classification and prediction problems",
+    "year": 2001,
+    "first": "Micci-Barreca",
+    "journal": "ACM SIGKDD Explorations Newsletter",
+    "type": "journal-article"
+  },
+  "10.1145/514183.514185": {
+    "ok": true,
+    "title": "Principled design of the modern Web architecture",
+    "year": 2002,
+    "first": "Fielding",
+    "journal": "ACM Transactions on Internet Technology",
+    "type": "journal-article"
+  },
+  "10.1162/tacl_a_00041": {
+    "ok": true,
+    "title": "Data Statements for Natural Language Processing: Toward Mitigating System Bias and Enabling Better Science",
+    "year": 2018,
+    "first": "Bender",
+    "journal": "Transactions of the Association for Computational Linguistics",
+    "type": "journal-article"
+  },
+  "10.1198/016214506000001437": {
+    "ok": true,
+    "title": "Strictly Proper Scoring Rules, Prediction, and Estimation",
+    "year": 2007,
+    "first": "Gneiting",
+    "journal": "Journal of the American Statistical Association",
+    "type": "journal-article"
+  },
+  "10.1214/aoms/1177703732": {
+    "ok": true,
+    "title": "Robust Estimation of a Location Parameter",
+    "year": 1964,
+    "first": "Huber",
+    "journal": "The Annals of Mathematical Statistics",
+    "type": "journal-article"
+  },
+  "10.1214/aoms/1177729586": {
+    "ok": true,
+    "title": "A Stochastic Approximation Method",
+    "year": 1951,
+    "first": "Robbins",
+    "journal": "The Annals of Mathematical Statistics",
+    "type": "journal-article"
+  },
+  "10.1214/aoms/1177729885": {
+    "ok": true,
+    "title": "Sample Criteria for Testing Outlying Observations",
+    "year": 1950,
+    "first": "Grubbs",
+    "journal": "The Annals of Mathematical Statistics",
+    "type": "journal-article"
+  },
+  "10.1214/aos/1176343886": {
+    "ok": true,
+    "title": "Consistent Nonparametric Regression",
+    "year": 1977,
+    "first": "Stone",
+    "journal": "The Annals of Statistics",
+    "type": "journal-article"
+  },
+  "10.18637/jss.v033.i01": {
+    "ok": true,
+    "title": "Regularization Paths for Generalized Linear Models via Coordinate Descent",
+    "year": 2010,
+    "first": "Friedman",
+    "journal": "Journal of Statistical Software",
+    "type": "journal-article"
+  },
+  "10.18637/jss.v045.i03": {
+    "ok": true,
+    "title": "<b>mice</b>: Multivariate Imputation by Chained Equations in<i>R</i>",
+    "year": 2011,
+    "first": "Buuren",
+    "journal": "Journal of Statistical Software",
+    "type": "journal-article"
+  },
+  "10.18637/jss.v059.i10": {
+    "ok": true,
+    "title": "Tidy Data",
+    "year": 2014,
+    "first": "Wickham",
+    "journal": "Journal of Statistical Software",
+    "type": "journal-article"
+  },
+  "10.2307/1412159": {
+    "ok": true,
+    "title": "The Proof and Measurement of Association between Two Things",
+    "year": 1904,
+    "first": "Spearman",
+    "journal": "The American Journal of Psychology",
+    "type": "journal-article"
+  },
+  "10.25080/Majora-92bf1922-00a": {
+    "ok": true,
+    "title": "Data Structures for Statistical Computing in Python",
+    "year": 2010,
+    "first": "McKinney",
+    "journal": "Proceedings of the Python in Science Conference",
+    "type": "proceedings-article"
+  },
+  "10.1002/047174882X": {
+    "ok": true,
+    "title": "Elements of Information Theory",
+    "year": 2005
+  },
+  "10.1002/9780470725184": {
+    "ok": true,
+    "title": "Global Sensitivity Analysis. The Primer",
+    "year": 2007
+  },
+  "10.1007/BF02288367": {
+    "ok": true,
+    "title": "The Approximation of One Matrix by Another of Lower Rank",
+    "year": 1936
+  },
+  "10.1109/ICCV.2015.123": {
+    "ok": true,
+    "title": "Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classificatio",
+    "year": 2015
+  },
+  "10.1109/TNNLS.2013.2292894": {
+    "ok": true,
+    "title": "Classification in the Presence of Label Noise: A Survey",
+    "year": 2014
+  },
+  "10.1111/j.1540-6261.1952.tb01525.x": {
+    "ok": true,
+    "title": "PORTFOLIO SELECTION*",
+    "year": 1952
+  },
+  "10.1136/bmj.309.6947.102": {
+    "ok": true,
+    "title": "Statistics Notes: Diagnostic tests 2: predictive values",
+    "year": 1994
+  },
+  "10.1201/9780429246593": {
+    "ok": true,
+    "title": "An Introduction to the Bootstrap",
+    "year": 1994
+  }
+}

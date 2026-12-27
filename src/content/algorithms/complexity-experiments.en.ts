@@ -13,6 +13,6 @@ export default planet({ id: 'complexity-experiments', title: 'Model Complexity E
   chart({ title: 'Choose the degree', xLabel: 'x', yLabel: 'y', caption: 'Degree 2 passes through all three points.', params: [{ id: 'd', label: 'degree', min: 0, max: 2, step: 1, init: 1 }], build: v => [{ name: 'data', kind: 'scatter', pts: [[0, 0], [1, 1], [2, 4]] }, { name: 'fit', pts: Array.from({ length: 9 }, (_, i): [number, number] => { const t = i / 4; return [t, v.d === 0 ? 5 / 3 : v.d === 1 ? 2 * t - 1 / 3 : t * t] }) }] }),
   quiz([{ q: 'Can training SSE rise when a nested model gets larger?', options: ['No, at the exact minimum', 'Yes, always', 'Only with noise', 'Only for lines'], correct: 0, why: 'The smaller solution is still available.' }]),
   exercises([{ level: 'intermediate', q: 'Predict at x = 3 with the line and the quadratic.', answer: '17/3 and 9: they diverge outside the data.' }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

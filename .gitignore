@@ -1,2 +1,6 @@
 node_modules
 dist
+
+# Local audit artifacts (not part of the app)
+.artifacts/
+dist-audit/

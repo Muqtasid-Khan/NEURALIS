@@ -1,0 +1,72 @@
+[
+  {
+    "width": 360,
+    "page": "landing",
+    "overflow": 0,
+    "nav": 0,
+    "levels": 0
+  },
+  {
+    "width": 360,
+    "page": "assessment",
+    "overflow": 0,
+    "nav": 77,
+    "levels": 5
+  },
+  {
+    "width": 390,
+    "page": "landing",
+    "overflow": 0,
+    "nav": 0,
+    "levels": 0
+  },
+  {
+    "width": 390,
+    "page": "assessment",
+    "overflow": 0,
+    "nav": 77,
+    "levels": 5
+  },
+  {
+    "width": 768,
+    "page": "landing",
+    "overflow": 0,
+    "nav": 0,
+    "levels": 0
+  },
+  {
+    "width": 768,
+    "page": "assessment",
+    "overflow": 0,
+    "nav": 80,
+    "levels": 5
+  },
+  {
+    "width": 1024,
+    "page": "landing",
+    "overflow": 0,
+    "nav": 0,
+    "levels": 0
+  },
+  {
+    "width": 1024,
+    "page": "assessment",
+    "overflow": 0,
+    "nav": 80,
+    "levels": 5
+  },
+  {
+    "width": 1440,
+    "page": "landing",
+    "overflow": 0,
+    "nav": 0,
+    "levels": 0
+  },
+  {
+    "width": 1440,
+    "page": "assessment",
+    "overflow": 0,
+    "nav": 59,
+    "levels": 5
+  }
+]

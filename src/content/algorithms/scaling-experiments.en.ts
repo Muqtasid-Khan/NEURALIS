@@ -13,6 +13,6 @@ export default planet({ id: 'scaling-experiments', title: 'Feature Scaling Exper
   chart({ title: 'Distances as income is rescaled', xLabel: 'income divisor', yLabel: 'distance from query', caption: 'The lines show which point is nearer.', params: [{ id: 'a', label: 'age divisor', min: 1, max: 20, step: 1, init: 10 }], build: v => [['B', 20, 100], ['C', 1, 1000]].map(([name, da, di]) => ({ name: String(name), pts: Array.from({ length: 10 }, (_, i): [number, number] => [1000 * (i + 1), Math.hypot(Number(da) / v.a, Number(di) / (1000 * (i + 1)))]) })) }),
   quiz([{ q: 'Which model is least affected by rescaling a feature?', options: ['Decision tree', 'kNN', 'k-means', 'RBF SVM'], correct: 0, why: 'Splits depend on order.' }, { q: 'Where do mu and sigma come from?', options: ['Training data', 'Test data', 'All data', 'Each row'], correct: 0, why: 'This avoids leakage.' }]),
   exercises([{ level: 'basic', q: 'With training mean 5 and sd 2, scale a test value of 11.', answer: '3.' }, { level: 'intermediate', q: 'Can a min-max scaled test value exceed 1?', answer: 'Yes, if it exceeds the training maximum.' }]),
-  refs(['G. James et al., An Introduction to Statistical Learning, Springer (not verified online).']),
+  refs(['James, G., Witten, D., Hastie, T., Tibshirani, R. and Taylor, J. (2023). An Introduction to Statistical Learning: with Applications in Python. Springer. https://www.statlearning.com/']),
  ] },
 ])

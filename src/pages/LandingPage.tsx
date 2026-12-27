@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import SceneHost from '../components/SceneHost'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
+import SplashScreen from '../components/SplashScreen'
 
 const UniverseScene = lazy(() => import('../three/UniverseScene'))
 const noLandingNavigation = () => {}
@@ -13,6 +14,8 @@ export default function LandingPage() {
   const canRenderScene = hasWebGL() && !failed
 
   return (
+    <>
+    <SplashScreen />
     <main className="landing-hero stage relative isolate h-[100svh] min-h-[100svh] overflow-hidden bg-[#02060d] text-[#f5f2ee]" aria-label="NOESITARA landing page">
       <div className="absolute inset-0 z-0" aria-hidden="true">
         {canRenderScene ? (
@@ -55,5 +58,6 @@ export default function LandingPage() {
         DRAG TO ROTATE · SCROLL TO EXPLORE
       </p>
     </main>
+    </>
   )
 }
