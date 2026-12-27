@@ -8,3 +8,6 @@ Missing: regression-sim, clustering-sim, overfitting-sim, validation-sim, hyperp
 
 ## feature/noesitara-final-completion (from main 108fd94)
 Added (partial): regression-sim, clustering-sim, overfitting-sim, validation-sim. Now 66 guided, 31 missing (this supersedes the list above).
+
+## feature/complete-academic-guides (from main 71a7488)
+Added (partial): hyperparameter-sim, performance-sim, initialization, sensitivity. 70 guided, 27 missing; see FINAL_97_PLANET_AUDIT.md.

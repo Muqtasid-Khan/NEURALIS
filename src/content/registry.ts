@@ -69,6 +69,10 @@ export const GUIDES: Record<string, Versions> = {
   'clustering-sim': { en: () => import('./algorithms/clustering-sim.en') },
   'overfitting-sim': { en: () => import('./algorithms/overfitting-sim.en') },
   'validation-sim': { en: () => import('./algorithms/validation-sim.en') },
+  'hyperparameter-sim': { en: () => import('./algorithms/hyperparameter-sim.en') },
+  'performance-sim': { en: () => import('./algorithms/performance-sim.en') },
+  'initialization': { en: () => import('./algorithms/initialization.en') },
+  'sensitivity': { en: () => import('./algorithms/sensitivity.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -142,4 +146,8 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'clustering-sim': 'partial',
   'overfitting-sim': 'partial',
   'validation-sim': 'partial',
+  'hyperparameter-sim': 'partial',
+  'performance-sim': 'partial',
+  'initialization': 'partial',
+  'sensitivity': 'partial',
 }
