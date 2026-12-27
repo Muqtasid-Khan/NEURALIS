@@ -10,6 +10,8 @@ import PlanetAtmosphere from '../components/planet/PlanetAtmosphere'
 import PlanetExperience from '../components/planet/PlanetExperience'
 
 import PageContents from '../components/planet/PageContents'
+import LearningPath from '../components/planet/LearningPath'
+const Assessment = lazy(() => import('../components/planet/Assessment'))
 
 const Study = lazy(() => import('../components/edu/StudyPlanet'))
 
@@ -41,6 +43,8 @@ export default function PlanetPage() {
       Study={hasStudy ? <Suspense fallback={<p className="px-6 py-12" style={{ color: 'var(--muted)' }}>Loading study guide…</p>}><Study planetId={planet.id} title={planet.title} color={galaxy.color} Lab={Lab} /></Suspense> : undefined}
     />
     </PlanetAtmosphere>
+    <LearningPath id={planet.id} />
+    <Suspense fallback={null}><Assessment key={planet.id} id={planet.id} /></Suspense>
     <PageContents />
   </div>
 }
