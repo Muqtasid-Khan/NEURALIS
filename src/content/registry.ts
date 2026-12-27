@@ -73,6 +73,8 @@ export const GUIDES: Record<string, Versions> = {
   'performance-sim': { en: () => import('./algorithms/performance-sim.en') },
   'initialization': { en: () => import('./algorithms/initialization.en') },
   'sensitivity': { en: () => import('./algorithms/sensitivity.en') },
+  'scaling-experiments': { en: () => import('./algorithms/scaling-experiments.en') },
+  'noise-experiments': { en: () => import('./algorithms/noise-experiments.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -150,4 +152,6 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'performance-sim': 'partial',
   'initialization': 'partial',
   'sensitivity': 'partial',
+  'scaling-experiments': 'partial',
+  'noise-experiments': 'partial',
 }

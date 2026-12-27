@@ -3,7 +3,8 @@ import { p, eq, def, example, quiz, exercises, refs, chart, r, planet } from './
 export default planet({ id: 'initialization', title: 'Initialization Experiments', subtitle: 'How starting weights control signal size and symmetry', intro: 'How starting weights control signal size and symmetry.' }, [
  { id: 'theory', title: 'Theory and mathematics', kind: 'math', blocks: [
   def('Fan-in', r`The number n of inputs to a unit.`),
-  p(r`Let z be the sum of n independent products of independent inputs and zero-mean weights. For ReLU units with symmetric pre-activations, the second moment is half the previous variance, so He initialization uses 2/n.`),
+  p(r`Let $z=\sum_{i=1}^n w_ix_i$. Assume the weights are independent, have mean zero and a common variance, and are independent of the inputs, and every input has the same second moment $E[x^2]$. Cross terms vanish because $E[w_iw_j]=0$, giving the formula below. A linear layer with zero-mean inputs keeps variance when $\mathrm{Var}(w)=1/n$.`),
+  p(r`If the previous pre-activation $u$ is symmetric about zero and $x=\max(0,u)$, then $E[x^2]=\mathrm{Var}(u)/2$, so He initialization uses $\mathrm{Var}(w)=2/n$. Hidden units with identical incoming and outgoing weights receive identical gradients and stay identical under plain gradient descent.`),
   eq('Fan-in', r`\mathrm{Var}(z)=n\,\mathrm{Var}(w)\,E[x^2]`),
  ] },
  { id: 'practice', title: 'Worked example and practice', kind: 'practice', blocks: [
