@@ -8,6 +8,7 @@ import { setReducedMotion, useReducedMotion } from './state/prefs'
 import Planned from './components/Planned'
 import { SECTIONS } from './data/sections'
 import SiteFooter from './components/SiteFooter'
+import { showsFooter } from './components/footerRoutes'
 import AdminPage from './pages/AdminPage'
 
 // Route-level code splitting keeps 3D laboratories, planet readers and assessments out of the first paint.
@@ -68,9 +69,6 @@ export default function App() {
     let ogDescription = document.querySelector<HTMLMetaElement>('meta[property="og:description"]')
     if (ogDescription) ogDescription.content = description
   }, [pathname, c])
-  const immersive = pathname === '/' || pathname === '/universe' || /^\/galaxy\/[^/]+\/?$/.test(pathname)
-  // A planet page ends with PlanetFooter, so the global SiteFooter is skipped there to avoid two credit footers.
-  const hasPlanetFooter = /^\/galaxy\/[^/]+\/[^/]+\/?$/.test(pathname)
   const [theme, setTheme] = useState<'dark'|'light'>('dark')
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   // Render the private admin surface directly, outside the public site shell and router fallback.
@@ -104,7 +102,6 @@ export default function App() {
         {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}
       </Routes>
     </Suspense>
-    {/* Planet pages render their own centred brand footer (PlanetFooter); every other learning page uses SiteFooter. */}
-    {!immersive && !hasPlanetFooter && <SiteFooter />}
+    {showsFooter(pathname) && <SiteFooter />}
   </>
 }
