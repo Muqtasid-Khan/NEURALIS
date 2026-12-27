@@ -92,6 +92,14 @@ export const GUIDES: Record<string, Versions> = {
   'business': { en: () => import('./algorithms/business.en') },
   'image-recognition': { en: () => import('./algorithms/image-recognition.en') },
   'case-studies': { en: () => import('./algorithms/case-studies.en') },
+  'mcq': { en: () => import('./algorithms/mcq.en') },
+  'numerical': { en: () => import('./algorithms/numerical.en') },
+  'algorithm-questions': { en: () => import('./algorithms/algorithm-questions.en') },
+  'math-challenges': { en: () => import('./algorithms/math-challenges.en') },
+  'quizzes': { en: () => import('./algorithms/quizzes.en') },
+  'feedback': { en: () => import('./algorithms/feedback.en') },
+  'viva': { en: () => import('./algorithms/viva.en') },
+  'progress': { en: () => import('./algorithms/progress.en') },
 }
 
 export const languagesFor = (_versions: Versions): ['en'] => ['en']
@@ -188,4 +196,12 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'business': 'partial',
   'image-recognition': 'partial',
   'case-studies': 'partial',
+  'mcq': 'partial',
+  'numerical': 'partial',
+  'algorithm-questions': 'partial',
+  'math-challenges': 'partial',
+  'quizzes': 'partial',
+  'feedback': 'partial',
+  'viva': 'partial',
+  'progress': 'partial',
 }

@@ -1,6 +1,6 @@
 # 97-planet audit (structural coverage)
 
-89/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
+97/97 guides present. These counts do not verify mathematics, references, browser behaviour or mobile layout.
 
 | Planet ID | Name | Galaxy | Guide | Math | Examples/Questions | References | Browser | Remaining |
 |---|---|---|---|---|---|---|---|---|
@@ -93,11 +93,11 @@
 | model-implementation | Model Implementation | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
 | code-examples | Code Examples | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
 | python-lab | Python Lab | Python | implemented | not verified | 0/2 | none | not verified | not run | review |
-| mcq | MCQ Assessment | Assessment | missing | — | guide | — | not run | guide |
-| numerical | Numerical | Assessment | missing | — | guide | — | not run | guide |
-| algorithm-questions | Algorithm Questions | Assessment | missing | — | guide | — | not run | guide |
-| math-challenges | Math Challenges | Assessment | missing | — | guide | — | not run | guide |
-| quizzes | Quizzes | Assessment | missing | — | guide | — | not run | guide |
-| feedback | Feedback | Assessment | missing | — | guide | — | not run | guide |
-| viva | Viva | Assessment | missing | — | guide | — | not run | guide |
-| progress | Progress | Assessment | missing | — | guide | — | not run | guide |
+| mcq | MCQ Assessment | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| numerical | Numerical | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| algorithm-questions | Algorithm Questions | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| math-challenges | Math Challenges | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| quizzes | Quizzes | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| feedback | Feedback | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| viva | Viva | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
+| progress | Progress | Assessment | implemented | not verified | 0/3+ | assessment | not verified | not run | review |
