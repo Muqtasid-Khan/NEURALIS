@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 import { audit } from './audit'
 import { GUIDES } from './registry'
 import { GALAXIES } from '../data/universe'
-it('batch 6 guides pass the content audit', async () => { const all = GALAXIES.flatMap(g => g.planets); for (const id of ['calculus', 'optimization', 'vectors-matrices']) { expect(all.find(p => p.id === id)!.lab).toBeFalsy(); const m = audit((await GUIDES[id].en()).default, false); expect(m.problems).toEqual([]); expect(m.charts).toBe(1) } })
+it('batch 6 guides pass the content audit', async () => { const all = GALAXIES.flatMap(g => g.planets); for (const id of ['calculus', 'optimization', 'vectors-matrices']) { const lab = all.find(p => p.id === id)!.lab; expect(lab).toBe(id === 'optimization' ? 'simplex' : undefined); const m = audit((await GUIDES[id].en()).default, Boolean(lab)); expect(m.problems).toEqual([]); expect(m.charts).toBe(1) } })
 it('worked numbers are consistent', () => {
   const f = (x: number, y: number) => x * x + 3 * x * y, h = 1e-6
   expect((f(1 + 0.6 * h, 2 + 0.8 * h) - f(1 - 0.6 * h, 2 - 0.8 * h)) / (2 * h)).toBeCloseTo(7.2, 6)

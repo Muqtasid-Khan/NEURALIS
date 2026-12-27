@@ -40,7 +40,7 @@ export const GALAXIES: Galaxy[] = [
       P('probability', 'Probability Theory', 'Random variables, distributions and expectation.'),
       P('statistics', 'Statistics', 'Estimation, variance and inference.'),
       P('calculus', 'Differential Calculus', 'Derivatives, gradients and Jacobians.'),
-      P('optimization', 'Optimization', 'Objectives, constraints and convergence.'),
+      P('optimization', 'Optimization', 'Objectives, constraints and convergence.', 'simplex'),
       P('vectors-matrices', 'Vectors and Matrices', 'Operations, norms and geometry.'),
       P('eigen', 'Eigenvalues and Eigenvectors', 'Invariant directions and spectra.', 'eigen'),
       P('distance', 'Distance and Similarity', 'Metrics that define neighborhoods.', 'distance'),
