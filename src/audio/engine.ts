@@ -480,8 +480,12 @@ export class SoundscapeEngine implements EngineLike {
     const now = this.ctx.currentTime
     const out = this.ctx.createGain()
     out.gain.setValueAtTime(0.0001, now)
-    out.gain.linearRampToValueAtTime(kind === 'galaxy' ? 0.105 : 0.068, now + 0.42)
-    out.connect(this.sfxBus); out.connect(this.sfxRevSend)
+    out.gain.linearRampToValueAtTime(kind === 'galaxy' ? 0.135 : 0.095, now + 0.48)
+    out.connect(this.sfxBus)
+    // Give the travel layer a little more spacious tail without raising the constant music bed.
+    const reverbSend = this.ctx.createGain()
+    reverbSend.gain.value = kind === 'galaxy' ? 1.12 : 1.2
+    out.connect(reverbSend); reverbSend.connect(this.sfxRevSend)
     this.transitionGain = out
     const low = this.ctx.createOscillator()
     low.type = 'sine'
@@ -493,9 +497,26 @@ export class SoundscapeEngine implements EngineLike {
     air.type = 'triangle'
     air.frequency.setValueAtTime(kind === 'galaxy' ? 122 : 171, now)
     air.frequency.linearRampToValueAtTime(kind === 'galaxy' ? 292 : 96, now + 1.65)
-    const airGain = this.ctx.createGain(); airGain.gain.value = 0.1
+    const airGain = this.ctx.createGain(); airGain.gain.value = kind === 'galaxy' ? 0.13 : 0.12
     air.connect(airGain); airGain.connect(out)
-    this.transitionNodes = [low, air]
+
+    // A richer, glassy resonant halo: layered partials that make the approach feel vast,
+    // with different harmonic colours for galaxy travel and planetary atmosphere entry.
+    const ringPartials = kind === 'galaxy'
+      ? [{ from: 392, to: 784, level: 0.052 }, { from: 587, to: 988, level: 0.032 }, { from: 784, to: 1175, level: 0.018 }]
+      : [{ from: 523, to: 330, level: 0.046 }, { from: 659, to: 392, level: 0.028 }, { from: 880, to: 494, level: 0.016 }]
+    const ringNodes = ringPartials.map(({ from, to, level }, index) => {
+      const ring = this.ctx.createOscillator()
+      ring.type = 'sine'
+      ring.frequency.setValueAtTime(from, now)
+      ring.frequency.exponentialRampToValueAtTime(to, now + (kind === 'galaxy' ? 2.15 : 1.85))
+      const ringGain = this.ctx.createGain()
+      ringGain.gain.setValueAtTime(0.0001, now)
+      ringGain.gain.linearRampToValueAtTime(level, now + 0.58 + index * 0.08)
+      ring.connect(ringGain); ringGain.connect(out)
+      return ring
+    })
+    this.transitionNodes = [low, air, ...ringNodes]
     for (const node of this.transitionNodes) { try { node.start(now) } catch { /* ignore */ } }
   }
 
