@@ -1,12 +1,17 @@
 import { useContent } from './cms/useContent'
 import { lazy, Suspense, useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import LandingPage from './pages/LandingPage'
 import CustomCursor from './components/CustomCursor'
 import { GALAXIES, galaxyById } from './data/universe'
 import { setReducedMotion, useReducedMotion } from './state/prefs'
-import Planned from './components/Planned'
-import { SECTIONS } from './data/sections'
+// Older section addresses open the planet or galaxy that now holds that material.
+const MOVED: Record<string, string> = {
+  foundations: '/galaxy/mathematics', 'data-lab': '/galaxy/data-science/preprocessing', gallery: '/galaxy/visualization/plot-gallery',
+  animations: '/galaxy/visualization/animation-lab', simulations: '/galaxy/simulation', 'what-if': '/galaxy/what-if/playground',
+  compare: '/galaxy/what-if/model-comparison', python: '/galaxy/python', datasets: '/galaxy/data-science/dataset-repository',
+  artifacts: '/galaxy/artifacts', project: '/galaxy/applications/semester-project', face: '/galaxy/algorithms/face-detection', assessment: '/galaxy/assessment',
+}
 import SiteFooter from './components/SiteFooter'
 import AdminPage from './pages/AdminPage'
 
@@ -101,7 +106,7 @@ export default function App() {
         <Route path="/galaxy/:gid" element={<GalaxyPage />} /><Route path="/galaxy/:gid/:pid" element={<PlanetPage />} />
         <Route path="/readiness" element={<Readiness />} />
         <Route path="/knn" element={<KnnLab />} /><Route path="/naive-bayes" element={<NaiveBayesLab />} /><Route path="/linear-regression" element={<LinRegLab />} /><Route path="/logistic-regression" element={<LogRegLab />} /><Route path="/decision-tree" element={<TreeLab />} /><Route path="/kmeans" element={<KMeansLab />} /><Route path="/random-forest" element={<ForestLab />} /><Route path="/svm" element={<SvmLab />} /><Route path="/pca" element={<PcaLab />} />
-        {SECTIONS.filter(s => s.phase > 0).map(s => <Route key={s.path} path={'/'+s.path} element={<Planned path={s.path} />} />)}
+        {Object.entries(MOVED).map(([from, to]) => <Route key={from} path={'/' + from} element={<Navigate to={to} replace />} />)}
       </Routes>
     </Suspense>
     {/* Planet pages render their own centred brand footer (PlanetFooter); every other learning page uses SiteFooter. */}
