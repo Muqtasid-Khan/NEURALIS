@@ -21,7 +21,10 @@ export default function AudioDirector() {
     audio.setRoute(pathname)
     const parts = pathname.split('/').filter(Boolean)
     const planetId = parts[0] === 'galaxy' ? parts[2] : null
-    audio.setEnvironment(planetId ? (ATMOSPHERES[planetId]?.family ?? null) : null)
+    audio.setEnvironment(
+      planetId ? (ATMOSPHERES[planetId]?.family ?? null) : null,
+      planetId ?? null,
+    )
   }, [pathname])
   return null
 }
