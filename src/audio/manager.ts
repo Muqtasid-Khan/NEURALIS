@@ -334,8 +334,6 @@ export class AudioManager {
     this.route = { galaxyId, planetId, seen: true }
     if (galaxyId && galaxyId !== prev.galaxyId) this.engine?.setGalaxy(galaxyId)
     if (first) return
-    const galaxyChanged = !!galaxyId && galaxyId !== prev.galaxyId
-    const planetChanged = !!planetId && planetId !== prev.planetId
     // Travel cues are driven by the camera transition, never by route changes.
   }
 
