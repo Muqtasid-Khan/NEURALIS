@@ -178,6 +178,7 @@ export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSe
   useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   // Hovering / selecting a world previews its weather layer in the adaptive soundtrack.
   useEffect(() => { audio.setEnvironment(selected ? (ATMOSPHERES[selected]?.family ?? null) : null) }, [selected])
+  useEffect(() => { if (entering && !reduced) audio.startTransition('planet'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
   const targets = useRef(new Map<string, THREE.Object3D>())
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
@@ -197,7 +198,7 @@ export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSe
       <Star color={color} reduced={reduced} onOpenAdmin={onOpenAdmin} />
       {galaxy.planets.map((p, i) => <PlanetBody key={p.id} planet={p} index={i} gIndex={index} orbit={orbitFor(i, n)} galaxyColor={color} sun={sun} selected={selected === p.id} reduced={reduced} lowPower={lowPower} fx={T.planetFx} oct={T.oct} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.15 : 2.4} maxDistance={46} enableDamping dampingFactor={0.055} rotateSpeed={0.55} zoomSpeed={0.68} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.11} />
-      <CameraRig targets={targets} selected={selected} focus={entering ? 1.0 : 3.2} home={14.2} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} fitMax={2.7} />
+      <CameraRig targets={targets} selected={selected} focus={entering ? 1.0 : 3.2} home={14.2} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} fitMax={2.7} onTransitionComplete={() => audio.stopTransition()} />
       <KeyboardFlight minDistance={2.4} maxDistance={46} />
       <Stability /><FrameMonitor scene="galaxy" /><DebugProbe targets={targets} />
       <Prewarm tier={tier} />

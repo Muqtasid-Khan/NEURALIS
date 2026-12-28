@@ -28,7 +28,7 @@ const MASTER_TRIM = 0.55
 const FADE_HALF = 3.5
 const FADE_FULL = 8.5
 /** Effects bus trim, relative to the master. */
-const SFX_TRIM = 0.9
+const SFX_TRIM = 1.2
 
 export type GalaxyTimbre = 'organ' | 'strings' | 'glass' | 'brass'
 
@@ -183,12 +183,16 @@ export class SoundscapeEngine implements EngineLike {
   private subFifth: OscillatorNode | null = null
   private airGain: GainNode | null = null
   private environment: string | null = null
+  private environmentPlanetId: string | null = null
   private weatherFilter: BiquadFilterNode | null = null
   private weatherGain: GainNode | null = null
   private weatherLfo: OscillatorNode | null = null
   private weatherLfoGain: GainNode | null = null
   private weatherToneOsc: OscillatorNode | null = null
   private weatherToneGain: GainNode | null = null
+  private transitionGain: GainNode | null = null
+  private transitionReverbSend: GainNode | null = null
+  private transitionNodes: AudioScheduledSourceNode[] = []
 
   private clusters: { gain: GainNode; sources: AudioScheduledSourceNode[] }[] = []
   private readonly liveMusic = new Set<AudioScheduledSourceNode>()
@@ -361,7 +365,7 @@ export class SoundscapeEngine implements EngineLike {
     if (!this.running || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
     const g = this.musicBus.gain
-    const target = this.musicVolume * 0.9
+    const target = this.musicVolume * 0.32
     try {
       g.cancelScheduledValues(now)
       g.setValueAtTime(Math.max(0, g.value), now)
@@ -408,15 +412,16 @@ export class SoundscapeEngine implements EngineLike {
     this.nextStepAt = Math.min(this.nextStepAt, at + 1.6)
   }
 
-  /** Crossfades the planet layer toward the selected planet's atmosphere family (or open-space quiet). */
-  setEnvironment(family: string | null): void {
-    if (this.environment === family) return
+  /** Crossfades to a planet-specific sonic fingerprint within its atmosphere family. */
+  setEnvironment(family: string | null, planetId: string | null = null): void {
+    if (this.environment === family && this.environmentPlanetId === planetId) return
     this.environment = family
+    this.environmentPlanetId = planetId
     if (this.ctx.state === 'running') this.applyEnvironment(this.ctx.currentTime, false)
   }
 
   private applyEnvironment(at: number, immediate: boolean): void {
-    const tone = weatherTone(this.environment)
+    const tone = this.planetTone(weatherTone(this.environment), this.environmentPlanetId)
     const ramp = (param: AudioParam, value: number, tc: number) => {
       try {
         if (immediate) param.setValueAtTime(value, at)
@@ -438,13 +443,108 @@ export class SoundscapeEngine implements EngineLike {
     if (this.weatherToneGain) ramp(this.weatherToneGain.gain, tone.toneGain, 1.6)
   }
 
+  /**
+   * Give each planet a repeatable sonic fingerprint within its atmosphere family.
+   * The family supplies the broad environmental character; the planet ID selects
+   * its own resonance, filter colour, tonal interval and modulation rate. This is
+   * procedural, so no collection of 97 audio files is downloaded or kept in memory.
+   */
+  private planetTone(base: WeatherTone, planetId: string | null): WeatherTone {
+    if (!planetId) return base
+    let hash = 2166136261
+    for (let i = 0; i < planetId.length; i++) {
+      hash ^= planetId.charCodeAt(i)
+      hash = Math.imul(hash, 16777619)
+    }
+    const unit = (shift: number) => ((hash >>> shift) & 255) / 255
+    const intervals = [-5, -3, -2, 0, 2, 3, 5]
+    const semitones = intervals[(hash >>> 0) % intervals.length]
+    const scale = Math.pow(2, semitones / 12)
+    const frequencyScale = 0.82 + unit(8) * 0.48
+    const brightnessScale = 0.78 + unit(16) * 0.44
+    const pulseScale = 0.78 + unit(24) * 0.48
+    return {
+      ...base,
+      gain: base.gain * (0.88 + unit(4) * 0.24),
+      freq: Math.max(70, Math.min(7000, base.freq * brightnessScale)),
+      lfo: base.lfo * pulseScale,
+      tone: base.tone ? Math.max(38, Math.min(2200, base.tone * scale * frequencyScale)) : 0,
+      toneGain: base.toneGain * (0.86 + unit(12) * 0.28),
+      q: Math.max(0.35, Math.min(4, base.q * (0.88 + unit(20) * 0.24))),
+    }
+  }
+
+  /** Procedural spatial travel layer; its pitch path is smooth, not a repeating siren. */
+  startTransition(kind: 'galaxy' | 'planet'): void {
+    if (this.ctx.state !== 'running' || this.disposed) return
+    this.stopTransition()
+    const now = this.ctx.currentTime
+    const out = this.ctx.createGain()
+    out.gain.setValueAtTime(0.0001, now)
+    out.gain.linearRampToValueAtTime(kind === 'galaxy' ? 0.135 : 0.095, now + 0.48)
+    out.connect(this.sfxBus)
+    // Give the travel layer a little more spacious tail without raising the constant music bed.
+    const reverbSend = this.ctx.createGain()
+    reverbSend.gain.value = kind === 'galaxy' ? 1.12 : 1.2
+    out.connect(reverbSend); reverbSend.connect(this.sfxRevSend)
+    this.transitionReverbSend = reverbSend
+    this.transitionGain = out
+    const low = this.ctx.createOscillator()
+    low.type = 'sine'
+    low.frequency.setValueAtTime(kind === 'galaxy' ? 43 : 61, now)
+    low.frequency.linearRampToValueAtTime(kind === 'galaxy' ? 78 : 38, now + 1.8)
+    const lowGain = this.ctx.createGain(); lowGain.gain.value = kind === 'galaxy' ? 0.42 : 0.3
+    low.connect(lowGain); lowGain.connect(out)
+    const air = this.ctx.createOscillator()
+    air.type = 'triangle'
+    air.frequency.setValueAtTime(kind === 'galaxy' ? 122 : 171, now)
+    air.frequency.linearRampToValueAtTime(kind === 'galaxy' ? 292 : 96, now + 1.65)
+    const airGain = this.ctx.createGain(); airGain.gain.value = kind === 'galaxy' ? 0.13 : 0.12
+    air.connect(airGain); airGain.connect(out)
+
+    // A richer, glassy resonant halo: layered partials that make the approach feel vast,
+    // with different harmonic colours for galaxy travel and planetary atmosphere entry.
+    const ringPartials = kind === 'galaxy'
+      ? [{ from: 392, to: 784, level: 0.052 }, { from: 587, to: 988, level: 0.032 }, { from: 784, to: 1175, level: 0.018 }]
+      : [{ from: 523, to: 330, level: 0.046 }, { from: 659, to: 392, level: 0.028 }, { from: 880, to: 494, level: 0.016 }]
+    const ringNodes = ringPartials.map(({ from, to, level }, index) => {
+      const ring = this.ctx.createOscillator()
+      ring.type = 'sine'
+      ring.frequency.setValueAtTime(from, now)
+      ring.frequency.exponentialRampToValueAtTime(to, now + (kind === 'galaxy' ? 2.15 : 1.85))
+      const ringGain = this.ctx.createGain()
+      ringGain.gain.setValueAtTime(0.0001, now)
+      ringGain.gain.linearRampToValueAtTime(level, now + 0.58 + index * 0.08)
+      ring.connect(ringGain); ringGain.connect(out)
+      return ring
+    })
+    this.transitionNodes = [low, air, ...ringNodes]
+    for (const node of this.transitionNodes) { try { node.start(now) } catch { /* ignore */ } }
+  }
+
+  stopTransition(): void {
+    const gain = this.transitionGain
+    if (!gain) return
+    const now = this.ctx.currentTime
+    try {
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now)
+      gain.gain.linearRampToValueAtTime(0.0001, now + 0.32)
+    } catch { /* ignore */ }
+    const nodes = this.transitionNodes
+    const reverbSend = this.transitionReverbSend
+    for (const node of nodes) { try { node.stop(now + 0.38) } catch { /* ignore */ } }
+    this.transitionNodes = []; this.transitionGain = null; this.transitionReverbSend = null
+    this.later(500, () => { for (const node of nodes) { try { node.disconnect() } catch { /* ignore */ } }; try { gain.disconnect() } catch { /* ignore */ }; try { reverbSend?.disconnect() } catch { /* ignore */ } })
+  }
+
   startMusic(): void {
     if (this.running || this.disposed || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
     this.running = true
     this.stopToken++
     const g = this.musicBus.gain
-    const target = this.musicVolume * 0.9
+    const target = this.musicVolume * 0.32
     try {
       g.cancelScheduledValues(now)
       g.setValueAtTime(Math.max(0, g.value), now)
@@ -490,6 +590,7 @@ export class SoundscapeEngine implements EngineLike {
     this.timers.clear()
     this.stopAllMusic()
     this.stopAllSfx()
+    this.stopTransition()
   }
 
   // ── music internals ────────────────────────────────────────────────────────
@@ -996,6 +1097,11 @@ export class SoundscapeEngine implements EngineLike {
     if (this.ctx.state !== 'running' || this.disposed) return
     const at = this.ctx.currentTime + Math.max(0, delaySeconds)
     const root = this.current.root
+    if (name === 'hover') {
+      this.softTone('sfx', at, 84 + root, 'sine', 0.026, 0.012, 0.17, 0)
+      this.softTone('sfx', at + 0.045, 91 + root, 'sine', 0.013, 0.01, 0.22, 0.12)
+      return
+    }
     if (name === 'galaxy') {
       // Warp jump into a galaxy: a deep sub drop, a rising pressure sweep crossing the stereo field,
       // a harmonic glissando and a burst of high shimmer.

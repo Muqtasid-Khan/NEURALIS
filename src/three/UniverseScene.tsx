@@ -1,9 +1,10 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
 import { useDisposable } from './dispose'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { GALAXIES, Galaxy } from '../data/universe'
+import { audio } from '../audio'
 import { CameraRig, DebugProbe, KeyboardFlight, announce, usePulse } from './shared'
 import { Stability } from './stability'
 import { FrameMonitor } from './FrameMonitor'
@@ -24,8 +25,8 @@ function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHo
     const o = pulse(Math.min(dt, 0.05), selected ? 1.08 : 1); body.current?.scale.setScalar(o.s)
     mat.uniforms.uOpacity.value = Math.min(1, 0.8 + (o.glow - 0.16) * 0.5); coreMat.uniforms.uOpacity.value = 0.55 + (o.glow - 0.16) * 0.9
   })
-  const over = (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHovered(true); onHover(galaxy.id); announce('planet') }
-  const out = () => { setHovered(false); onHover(null); announce('none') }
+  const over = (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHovered(true); audio.hoverGalaxy(galaxy.id); onHover(galaxy.id); announce('planet') }
+  const out = () => { setHovered(false); audio.hoverGalaxy(null); onHover(null); announce('none') }
   const active = hovered || selected
   const register = useCallback((g: THREE.Group | null) => { if (g) targets.current.set(galaxy.id, g); else targets.current.delete(galaxy.id) }, [galaxy.id, targets])
   return (
@@ -52,6 +53,7 @@ const CANVAS = { camera: { position: [0, 12, 43] as [number, number, number], fo
 export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
   const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
+  useEffect(() => { if (entering && !reduced) audio.startTransition('galaxy'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
   useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
   const density = tier === 'high' ? 1 : tier === 'balanced' ? 0.62 : 0.34
@@ -64,7 +66,7 @@ export default function UniverseScene({ selected, onSelect, onHover, onEnter, re
       <CosmicDust count={Math.round(170 * density)} color="#a9c6ff" reduced={reduced} spread={26} seed={31} />
       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} pts={T.points} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}
       <OrbitControls makeDefault enablePan={false} minDistance={entering ? 0.4 : 5} maxDistance={76} enableDamping dampingFactor={0.055} rotateSpeed={0.5} zoomSpeed={0.65} autoRotate={!reduced && !selected && !entering} autoRotateSpeed={0.22} />
-      <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={24} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} />
+      <CameraRig targets={targets} selected={selected} focus={entering ? 1.1 : 6} home={24} intro={!reduced} speed={entering ? 4.2 : 3} warp={entering} onTransitionComplete={() => audio.stopTransition()} />
       <KeyboardFlight minDistance={5} maxDistance={76} />
       <Stability /><FrameMonitor scene="universe" /><DebugProbe targets={targets} />
       <Prewarm tier={tier} />

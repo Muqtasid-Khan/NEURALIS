@@ -30,7 +30,7 @@ function makeCtx(initial: 'suspended' | 'running' = 'suspended') {
 function makeEngine() {
   return {
     startMusic: vi.fn(), stopMusic: vi.fn(), setMusicVolume: vi.fn(), setSfxVolume: vi.fn(),
-    setGalaxy: vi.fn(), sfx: vi.fn(), dispose: vi.fn(),
+    setGalaxy: vi.fn(), sfx: vi.fn(), startTransition: vi.fn(), stopTransition: vi.fn(), dispose: vi.fn(),
   }
 }
 
@@ -195,30 +195,34 @@ describe('AudioManager', () => {
     expect(engine.setMusicVolume).toHaveBeenCalledWith(0.4)
   })
 
-  it('plays galaxy and planet effects only when the route changes after the first visit', async () => {
-    const { manager, engine, tick } = setup()
+  it('keeps route changes silent and drives travel audio through camera transition lifecycle', async () => {
+    const { manager, engine } = setup()
     manager.setRoute('/galaxy/algorithms/knn')
     await manager.enable()
     expect(engine.setGalaxy).toHaveBeenCalledWith('algorithms')
     expect(engine.sfx).not.toHaveBeenCalled()
 
+    // Route changes only update musical context; camera arrival effects must not
+    // be inferred from pathname changes (which can happen before the camera moves).
     manager.setRoute('/galaxy/data-science/dataset-repository')
     expect(engine.setGalaxy).toHaveBeenLastCalledWith('data-science')
-    expect(engine.sfx).toHaveBeenCalledWith('galaxy', 0)
-    expect(engine.sfx).toHaveBeenCalledWith('planet', 0.45)
-
-    engine.sfx.mockClear(); tick(500)
-    manager.setRoute('/galaxy/data-science/preprocessing')
-    expect(engine.sfx).toHaveBeenCalledTimes(1)
-    expect(engine.sfx).toHaveBeenCalledWith('planet', 0)
-
-    engine.sfx.mockClear(); tick(500)
-    manager.setRoute('/universe')
     expect(engine.sfx).not.toHaveBeenCalled()
 
-    tick(500)
+    manager.setRoute('/galaxy/data-science/preprocessing')
+    manager.setRoute('/universe')
     manager.setRoute('/galaxy/algorithms')
-    expect(engine.sfx).toHaveBeenCalledWith('galaxy', 0)
+    expect(engine.sfx).not.toHaveBeenCalled()
+
+    // The scene's camera transition callbacks own the start/stop lifecycle.
+    manager.startTransition('galaxy')
+    expect(engine.startTransition).toHaveBeenCalledWith('galaxy')
+    manager.stopTransition()
+    expect(engine.stopTransition).toHaveBeenCalledTimes(1)
+
+    manager.startTransition('planet')
+    expect(engine.startTransition).toHaveBeenCalledWith('planet')
+    manager.stopTransition()
+    expect(engine.stopTransition).toHaveBeenCalledTimes(2)
   })
 
   it('throttles repeated effects and ignores them while muted', async () => {
