@@ -1,0 +1,437 @@
+{
+ "base": "http://127.0.0.1:5173",
+ "startedAt": "2026-12-28T10:43:55.193Z",
+ "checks": [
+  {
+   "name": "no AudioContext before any user gesture (no autoplay)",
+   "pass": true,
+   "detail": {
+    "contexts": 0,
+    "oscillatorsCreated": 0,
+    "oscillatorsActive": 0,
+    "buffersCreated": 0,
+    "state": null
+   }
+  },
+  {
+   "name": "intro screen offers an explicit Enable sound control",
+   "pass": true,
+   "detail": "ENABLE SOUND"
+  },
+  {
+   "name": "explicit click creates exactly one running AudioContext",
+   "pass": true,
+   "detail": {
+    "contexts": 1,
+    "oscillatorsCreated": 16,
+    "oscillatorsActive": 16,
+    "buffersCreated": 1,
+    "state": "running"
+   }
+  },
+  {
+   "name": "music starts after the gesture (voices active)",
+   "pass": true,
+   "detail": {
+    "active": 16,
+    "created": 16
+   }
+  },
+  {
+   "name": "control reports playing state",
+   "pass": true,
+   "detail": "Mute NOESITARA soundscape"
+  },
+  {
+   "name": "entering the universe reuses the same context (no duplicate track)",
+   "pass": true,
+   "detail": {
+    "contexts": 1,
+    "active": 20,
+    "firstActive": 16
+   }
+  },
+  {
+   "name": "moving into a galaxy triggers the spatial whoosh effect",
+   "pass": true,
+   "detail": {
+    "before": 1,
+    "after": 2
+   }
+  },
+  {
+   "name": "entering a planet plays the arrival bloom",
+   "pass": true,
+   "detail": {
+    "createdBefore": 35,
+    "createdAfter": 46,
+    "contexts": 1
+   }
+  },
+  {
+   "name": "mixer panel fits inside the desktop viewport",
+   "pass": true,
+   "detail": {
+    "x": 913.796875,
+    "y": 55,
+    "width": 312,
+    "height": 309.625
+   }
+  },
+  {
+   "name": "volume sliders persist music and effects levels separately",
+   "pass": true,
+   "detail": {
+    "enabled": true,
+    "muted": false,
+    "music": true,
+    "sfx": true,
+    "musicVolume": 0.35,
+    "sfxVolume": 0.7
+   }
+  },
+  {
+   "name": "effects switch turns sound effects off while music continues",
+   "pass": true,
+   "detail": {
+    "enabled": true,
+    "muted": false,
+    "music": true,
+    "sfx": false,
+    "musicVolume": 0.35,
+    "sfxVolume": 0.7
+   }
+  },
+  {
+   "name": "no effects play while effects are switched off (music chimes are not effects)",
+   "pass": true,
+   "detail": {
+    "beforeBuffers": 3,
+    "afterBuffers": 3,
+    "contexts": 1
+   }
+  },
+  {
+   "name": "Escape closes the mixer panel",
+   "pass": true
+  },
+  {
+   "name": "mute stops the soundtrack and clears the playing state",
+   "pass": true,
+   "detail": {
+    "mutedLabel": "Unmute NOESITARA soundscape",
+    "active": 0,
+    "contexts": 1
+   }
+  },
+  {
+   "name": "unmute restarts music on the same single context",
+   "pass": true,
+   "detail": {
+    "contexts": 1,
+    "active": 16,
+    "state": "running"
+   }
+  },
+  {
+   "name": "no duplicate AudioContext after navigation and mute cycles",
+   "pass": true,
+   "detail": 1
+  },
+  {
+   "name": "reload never autoplays before a gesture",
+   "pass": true,
+   "detail": {
+    "contexts": 0,
+    "oscillatorsCreated": 0,
+    "oscillatorsActive": 0,
+    "buffersCreated": 0,
+    "state": null
+   }
+  },
+  {
+   "name": "persisted-on state is shown on the control after reload",
+   "pass": true,
+   "detail": "Enable NOESITARA soundscape"
+  },
+  {
+   "name": "mixer restores persisted volumes and switches after reload",
+   "pass": true,
+   "detail": {
+    "sliderValues": [
+     "35",
+     "70"
+    ],
+    "switchValues": [
+     "true",
+     "true"
+    ]
+   }
+  },
+  {
+   "name": "first gesture of the new visit resumes music on one context",
+   "pass": true,
+   "detail": {
+    "contexts": 1,
+    "active": 16
+   }
+  },
+  {
+   "name": "missing Web Audio degrades to an \"Audio unavailable\" state without breaking the lesson",
+   "pass": true,
+   "detail": {
+    "label": "AUDIO UNAVAILABLE",
+    "disabled": true,
+    "lesson": 1
+   }
+  },
+  {
+   "name": "mixer explains that audio is unavailable",
+   "pass": true,
+   "detail": "Audio is not available in this browser. Every lesson, laboratory and assessment "
+  },
+  {
+   "name": "[390] intro header control fits beside the skip button",
+   "pass": true,
+   "detail": {
+    "splashBox": {
+     "x": 172.4375,
+     "y": 16,
+     "width": 69,
+     "height": 44
+    },
+    "skipBox": {
+     "x": 251.4375,
+     "y": 16,
+     "width": 122.5625,
+     "height": 44
+    },
+    "overflowSplash": 0
+   }
+  },
+  {
+   "name": "[390] intro mixer panel stays inside the viewport",
+   "pass": true,
+   "detail": {
+    "x": 12,
+    "y": 66,
+    "width": 366,
+    "height": 293.359375
+   }
+  },
+  {
+   "name": "[390] HUD audio control does not overlap the breadcrumb or other HUD buttons",
+   "pass": true,
+   "detail": {
+    "hudAudio": {
+     "x": 138.515625,
+     "y": 14.390625,
+     "width": 65,
+     "height": 28
+    },
+    "motion": {
+     "x": 211.515625,
+     "y": 14.59375,
+     "width": 83.359375,
+     "height": 27.59375
+    },
+    "crumbs": {
+     "x": 16,
+     "y": 50,
+     "width": 157.5,
+     "height": 15
+    },
+    "logo": {
+     "x": 16,
+     "y": 16,
+     "width": 157.5,
+     "height": 24
+    }
+   }
+  },
+  {
+   "name": "[390] HUD mixer panel stays inside the viewport",
+   "pass": true,
+   "detail": {
+    "x": 12,
+    "y": 112,
+    "width": 366,
+    "height": 293.359375
+   }
+  },
+  {
+   "name": "[390] planet navigation shows the audio pill without horizontal overflow",
+   "pass": true,
+   "detail": {
+    "navBox": {
+     "x": 233,
+     "y": 2.5,
+     "width": 65,
+     "height": 34
+    },
+    "navOverflow": 0
+   }
+  },
+  {
+   "name": "[390] planet mixer panel stays inside the viewport",
+   "pass": true,
+   "detail": {
+    "x": 12,
+    "y": 92,
+    "width": 366,
+    "height": 293.359375
+   }
+  },
+  {
+   "name": "[360] intro header control fits beside the skip button",
+   "pass": true,
+   "detail": {
+    "splashBox": {
+     "x": 142.4375,
+     "y": 16,
+     "width": 69,
+     "height": 44
+    },
+    "skipBox": {
+     "x": 221.4375,
+     "y": 16,
+     "width": 122.5625,
+     "height": 44
+    },
+    "overflowSplash": 0
+   }
+  },
+  {
+   "name": "[360] intro mixer panel stays inside the viewport",
+   "pass": true,
+   "detail": {
+    "x": 12,
+    "y": 66,
+    "width": 336,
+    "height": 293.359375
+   }
+  },
+  {
+   "name": "[360] HUD audio control does not overlap the breadcrumb or other HUD buttons",
+   "pass": true,
+   "detail": {
+    "hudAudio": {
+     "x": 108.515625,
+     "y": 14.390625,
+     "width": 65,
+     "height": 28
+    },
+    "motion": {
+     "x": 181.515625,
+     "y": 14.59375,
+     "width": 83.359375,
+     "height": 27.59375
+    },
+    "crumbs": {
+     "x": 16,
+     "y": 50,
+     "width": 157.5,
+     "height": 15
+    },
+    "logo": {
+     "x": 16,
+     "y": 16,
+     "width": 157.5,
+     "height": 24
+    }
+   }
+  },
+  {
+   "name": "[360] HUD mixer panel stays inside the viewport",
+   "pass": true,
+   "detail": {
+    "x": 12,
+    "y": 112,
+    "width": 336,
+    "height": 293.359375
+   }
+  },
+  {
+   "name": "[360] planet navigation shows the audio pill without horizontal overflow",
+   "pass": true,
+   "detail": {
+    "navBox": {
+     "x": 203,
+     "y": 2.5,
+     "width": 65,
+     "height": 34
+    },
+    "navOverflow": 0
+   }
+  },
+  {
+   "name": "[360] planet mixer panel stays inside the viewport",
+   "pass": true,
+   "detail": {
+    "x": 12,
+    "y": 92,
+    "width": 336,
+    "height": 293.359375
+   }
+  },
+  {
+   "name": "[1440] landing header holds the sound pill beside Admin login",
+   "pass": true,
+   "detail": {
+    "x": 1100.203125,
+    "y": 33,
+    "width": 283.796875,
+    "height": 38
+   }
+  },
+  {
+   "name": "light theme mixer opens over the light navigation",
+   "pass": true,
+   "detail": "light"
+  },
+  {
+   "name": "[1920] landing header holds the sound pill beside Admin login",
+   "pass": true,
+   "detail": {
+    "x": 1580.203125,
+    "y": 33,
+    "width": 283.796875,
+    "height": 38
+   }
+  },
+  {
+   "name": "no uncaught page errors",
+   "pass": true,
+   "detail": []
+  },
+  {
+   "name": "no console errors",
+   "pass": true,
+   "detail": []
+  }
+ ],
+ "consoleErrors": [],
+ "pageErrors": [],
+ "screenshots": [
+  ".artifacts/audio/desktop-1440-landing-playing.png",
+  ".artifacts/audio/desktop-1440-universe-hud.png",
+  ".artifacts/audio/desktop-1440-galaxy-hud.png",
+  ".artifacts/audio/desktop-1440-planet-nav-control.png",
+  ".artifacts/audio/desktop-1440-mixer-open.png",
+  ".artifacts/audio/desktop-1440-audio-unavailable.png",
+  ".artifacts/audio/mobile-390-splash.png",
+  ".artifacts/audio/mobile-390-splash-mixer.png",
+  ".artifacts/audio/mobile-390-universe-hud.png",
+  ".artifacts/audio/mobile-390-hud-mixer.png",
+  ".artifacts/audio/mobile-390-planet-nav-mixer.png",
+  ".artifacts/audio/mobile-360-splash.png",
+  ".artifacts/audio/mobile-360-splash-mixer.png",
+  ".artifacts/audio/mobile-360-universe-hud.png",
+  ".artifacts/audio/mobile-360-hud-mixer.png",
+  ".artifacts/audio/mobile-360-planet-nav-mixer.png",
+  ".artifacts/audio/desktop-1440-landing-header.png",
+  ".artifacts/audio/desktop-1440-mixer-light.png",
+  ".artifacts/audio/desktop-1920-landing-header.png"
+ ],
+ "finishedAt": "2026-12-28T10:46:17.105Z"
+}

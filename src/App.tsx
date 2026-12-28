@@ -14,6 +14,8 @@ const MOVED: Record<string, string> = {
 }
 import SiteFooter from './components/SiteFooter'
 import AdminPage from './pages/AdminPage'
+import AudioControl from './audio/AudioControl'
+import AudioDirector from './audio/AudioDirector'
 
 // Route-level code splitting keeps 3D laboratories, planet readers and assessments out of the first paint.
 const PcaLab = lazy(() => import('./components/labs/PcaLab3D'))
@@ -81,6 +83,7 @@ export default function App() {
   // Render the private admin surface directly, outside the public site shell and router fallback.
   if (pathname.startsWith('/admin')) return <AdminPage />
   return <>
+    <AudioDirector />
     <CustomCursor />
     {!immersive && <nav className="ns-nav" aria-label="Primary navigation">
       <div className="ns-nav-inner">
@@ -89,6 +92,7 @@ export default function App() {
           {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/' + g.id} className={({ isActive }) => 'ns-link' + (isActive ? ' is-active' : '')}>{g.short}</NavLink>)}
         </div>
         <div className="ns-tools">
+          <AudioControl variant="nav" />
           <button type="button" className="ns-tool" aria-pressed={reduced} aria-label={reduced ? 'Enable motion' : 'Reduce motion'} onClick={() => setReducedMotion(!reduced)}>
             {reduced ? <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M2 8h2.2l2-5 3.2 10 2-5H14" strokeLinecap="round" strokeLinejoin="round"/></svg> : <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><path d="M2 8h3l2-4 2 8 2-4h3" strokeLinecap="round" strokeLinejoin="round"/></svg>}
             <span>{reduced ? 'Motion off' : 'Motion on'}</span>

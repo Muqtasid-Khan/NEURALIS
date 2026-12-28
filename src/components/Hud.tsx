@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { setReducedMotion } from '../state/prefs'
 import { TIER_LABEL, cycleTier, useQuality } from '../state/quality'
+import AudioControl from '../audio/AudioControl'
 export interface HudItem { id: string; label: string; color?: string; note?: string }
 interface Props { crumbs: ReactNode; indexTitle: string; items: HudItem[]; activeId: string | null; onItem: (id: string) => void; reduced: boolean; hint?: string }
 const blurAfterPointer = (e: React.PointerEvent<HTMLElement>) => { if (e.pointerType !== 'mouse' || e.detail > 0) e.currentTarget.blur() } // after a mouse/touch click, hand Enter back to the scene
@@ -15,7 +16,8 @@ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduc
         <Link to="/" aria-label="NOESITARA home" className="pointer-events-auto inline-flex items-center"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-6 sm:h-7 w-auto" /></Link>
         <nav aria-label="Location" className="mt-1 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto truncate" style={{ color: 'var(--muted)' }}>{crumbs}</nav>
       </div>
-      <div className="absolute right-3 sm:right-4 z-10 flex gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
+      <div className="absolute right-3 sm:right-4 z-10 flex items-center gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
+        <AudioControl variant="hud" />
         <button className="hud-btn hidden sm:inline-block" title={`Graphics quality (${q.renderer}). Click to change.`} onPointerUp={blurAfterPointer} onClick={cycleTier}>Graphics: {TIER_LABEL[q.tier]}</button>
         <button className="hud-btn" aria-pressed={reduced} onPointerUp={blurAfterPointer} onClick={() => setReducedMotion(!reduced)}>{reduced ? 'Motion off' : 'Motion on'}</button>
         <button className="hud-btn" aria-expanded={open} aria-controls="hud-index" onPointerUp={blurAfterPointer} onClick={() => setOpen(o => !o)}>{open ? 'Close' : indexTitle}</button>

@@ -3,6 +3,7 @@ import { Lab, Slider, Stat } from '../ui'
 import { formatNumber } from '../../lib/format'
 import { segment } from '../../ml/apps'
 import { segmentFrames } from '../../ml/segmentFrames'
+import { audio } from '../../audio'
 const C = ['#2dd4bf', '#f59e0b', '#a78bfa', '#f472b6', '#60a5fa']
 const btn = 'px-3 py-2 rounded border disabled:opacity-40'
 const line = { borderColor: 'var(--line)' }
@@ -22,6 +23,13 @@ export default function SegmentStudio() {
     const t = setTimeout(() => setI(i + 1), ms)
     return () => clearTimeout(t)
   }, [playing, i, last, ms])
+  // A run that reaches the last frame has converged: one quiet resolution, once per run.
+  const converged = i >= last
+  const announced = useRef(converged)
+  useEffect(() => {
+    if (converged && !announced.current) { announced.current = true; audio.playSfx('complete') }
+    if (!converged) announced.current = false
+  }, [converged])
   useEffect(() => {
     if (!box.current || typeof IntersectionObserver === 'undefined') return
     const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setPlaying(false) })
