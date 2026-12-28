@@ -72,9 +72,13 @@ for (const match of universe.matchAll(galaxyPattern)) {
   }
 }
 
+// The text stays in the HTML for crawlers but is not painted while the app loads, so it cannot flash before the intro.
+// It reappears after 10 s if the app never starts, and is always visible when scripting is off.
+const hideWhileLoading = '<style>@media (scripting: enabled){.ns-prerender{visibility:hidden;animation:ns-prerender-show 0s 10s forwards}}@keyframes ns-prerender-show{to{visibility:visible}}</style>'
+
 function render(page) {
   const canonical = base + (page.path === '/' ? '/' : page.path)
-  const summary = '<main><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.body) + '</p>' +
+  const summary = '<main class="ns-prerender"><h1>' + escapeHtml(page.heading) + '</h1><p>' + escapeHtml(page.body) + '</p>' +
     (page.links.length ? '<nav aria-label="Related learning topics"><ul>' +
       page.links.map(link => '<li><a href="' + escapeHtml(link.path) + '">' + escapeHtml(link.label) + '</a></li>').join('') +
       '</ul></nav>' : '') + '</main>'
@@ -86,6 +90,7 @@ function render(page) {
     .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, '<meta property="og:description" content="' + escapeHtml(page.description) + '"/>')
     .replace(/<link rel="canonical" href="[^"]*"\s*\/>/, '<link rel="canonical" href="' + canonical + '"/>')
     .replace('<div id="root"></div>', '<div id="root">' + summary + '</div>')
+    .replace('</head>', hideWhileLoading + '</head>')
 }
 
 for (const page of pages) {
