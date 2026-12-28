@@ -364,7 +364,7 @@ export class SoundscapeEngine implements EngineLike {
     if (!this.running || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
     const g = this.musicBus.gain
-    const target = this.musicVolume * 0.58
+    const target = this.musicVolume * 0.32
     try {
       g.cancelScheduledValues(now)
       g.setValueAtTime(Math.max(0, g.value), now)
@@ -520,7 +520,7 @@ export class SoundscapeEngine implements EngineLike {
     this.running = true
     this.stopToken++
     const g = this.musicBus.gain
-    const target = this.musicVolume * 0.58
+    const target = this.musicVolume * 0.32
     try {
       g.cancelScheduledValues(now)
       g.setValueAtTime(Math.max(0, g.value), now)
