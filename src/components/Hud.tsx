@@ -5,18 +5,24 @@ import { setReducedMotion } from '../state/prefs'
 import { TIER_LABEL, cycleTier, useQuality } from '../state/quality'
 import AudioControl from '../audio/AudioControl'
 export interface HudItem { id: string; label: string; color?: string; note?: string }
-interface Props { crumbs: ReactNode; indexTitle: string; items: HudItem[]; activeId: string | null; onItem: (id: string) => void; reduced: boolean; hint?: string }
+interface Props { crumbs: ReactNode; indexTitle: string; items: HudItem[]; activeId: string | null; onItem: (id: string) => void; reduced: boolean; hint?: string; back?: { label: string; onClick: () => void } }
 const blurAfterPointer = (e: React.PointerEvent<HTMLElement>) => { if (e.pointerType !== 'mouse' || e.detail > 0) e.currentTarget.blur() } // after a mouse/touch click, hand Enter back to the scene
 // Minimal contextual chrome over the full-screen scene: where you are, an index of destinations, motion toggle, interaction hint.
-export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduced, hint }: Props) {
+export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduced, hint, back }: Props) {
   const [open, setOpen] = useState(false), q = useQuality()
   return (
     <>
-      <div className="absolute left-4 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-12.5rem)] sm:max-w-[calc(100vw-30rem)]" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
-        <Link to="/" aria-label="NOESITARA home" className="pointer-events-auto inline-flex items-center"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-6 sm:h-7 w-auto" /></Link>
-        <nav aria-label="Location" className="mt-1 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto truncate" style={{ color: 'var(--muted)' }}>{crumbs}</nav>
+      <div className="absolute left-3 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-11.5rem)] sm:max-w-[calc(100vw-30rem)]" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link to="/" aria-label="NOESITARA home" className="pointer-events-auto inline-flex items-center"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-5 sm:h-7 w-auto" /></Link>
+          {back && <button type="button" className="hud-back hud-back-top pointer-events-auto" onPointerUp={blurAfterPointer} onClick={back.onClick} aria-label={`Return to ${back.label}`}><span aria-hidden="true">←</span><span>{back.label}</span></button>}
+        </div>
+        <nav aria-label="Location" className="mt-1 flex items-center gap-2 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto min-w-0" style={{ color: 'var(--muted)' }}>
+          {back && <button type="button" className="hud-back hud-back-row pointer-events-auto shrink-0" onPointerUp={blurAfterPointer} onClick={back.onClick} aria-label={`Return to ${back.label}`}><span aria-hidden="true">←</span><span>{back.label}</span></button>}
+          <span className="truncate">{crumbs}</span>
+        </nav>
       </div>
-      <div className="absolute right-3 sm:right-4 z-10 flex items-center gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
+      <div className="absolute right-2 sm:right-4 z-10 flex items-center gap-1.5 sm:gap-2 text-xs hud-text" style={{ top: 'max(0.9rem, env(safe-area-inset-top))' }}>
         <AudioControl variant="hud" />
         <button className="hud-btn hidden sm:inline-block" title={`Graphics quality (${q.renderer}). Click to change.`} onPointerUp={blurAfterPointer} onClick={cycleTier}>Graphics: {TIER_LABEL[q.tier]}</button>
         <button className="hud-btn" aria-pressed={reduced} onPointerUp={blurAfterPointer} onClick={() => setReducedMotion(!reduced)}>{reduced ? 'Motion off' : 'Motion on'}</button>

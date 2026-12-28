@@ -33,6 +33,8 @@ export interface EngineLike {
   setMusicVolume(volume: number): void
   setSfxVolume(volume: number): void
   setGalaxy(galaxyId: string): void
+  /** Selects the planetary weather layer (atmosphere family) or null for open space. */
+  setEnvironment?(family: string | null): void
   sfx(name: SfxName, delaySeconds?: number): void
   dispose(): void
 }

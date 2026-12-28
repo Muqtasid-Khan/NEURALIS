@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { audio } from './index'
+import { ATMOSPHERES } from '../data/planetAtmospheres'
 
 /**
  * Route-aware audio director. Renders nothing: it feeds the current route to the audio
@@ -15,6 +16,9 @@ export default function AudioDirector() {
   }, [])
   useEffect(() => {
     audio.setRoute(pathname)
+    const parts = pathname.split('/').filter(Boolean)
+    const planetId = parts[0] === 'galaxy' ? parts[2] : null
+    audio.setEnvironment(planetId ? (ATMOSPHERES[planetId]?.family ?? null) : null)
   }, [pathname])
   return null
 }

@@ -47,6 +47,35 @@ export function galaxyTone(id: string | null | undefined): GalaxyTone {
   return (id && GALAXY_TONES[id]) || DEFAULT_TONE
 }
 
+/** Weather layers that ride above the score: one filtered-noise voice whose colour follows the planet's atmosphere. */
+export interface WeatherTone {
+  /** Level relative to the music bus, 0..1. */
+  gain: number
+  /** Centre / cutoff frequency of the weather voice in Hz. */
+  freq: number
+  q: number
+  /** Speed of the slow gain/filter breathing in Hz. */
+  lfo: number
+  type: BiquadFilterType
+}
+
+export const WEATHER_TONES: Record<string, WeatherTone> = {
+  s: { gain: 0.016, freq: 2400, q: 0.7, lfo: 0.1, type: 'bandpass' },   // snow: fine, cold hush
+  r: { gain: 0.065, freq: 480, q: 0.45, lfo: 0.32, type: 'bandpass' },  // rain / storm: low wind and rain
+  a: { gain: 0.03, freq: 1500, q: 1.1, lfo: 0.16, type: 'bandpass' },   // aurora: high shimmering air
+  m: { gain: 0.03, freq: 300, q: 0.5, lfo: 0.07, type: 'lowpass' },     // mist: soft low veil
+  d: { gain: 0.04, freq: 240, q: 0.4, lfo: 0.14, type: 'lowpass' },     // dust: dry low wind
+  l: { gain: 0.024, freq: 1150, q: 0.6, lfo: 0.18, type: 'bandpass' },  // flora: warm drifting pollen
+  o: { gain: 0.02, freq: 760, q: 1.3, lfo: 0.22, type: 'bandpass' },    // orbit: resonant ring
+  w: { gain: 0.045, freq: 360, q: 0.38, lfo: 0.26, type: 'bandpass' },  // waves: rolling swell
+  b: { gain: 0.026, freq: 1900, q: 0.9, lfo: 0.55, type: 'bandpass' },  // beam: scanning sweep
+  p: { gain: 0.028, freq: 2300, q: 1.0, lfo: 0.85, type: 'bandpass' },  // sparks: bright crackle
+}
+export const QUIET_WEATHER: WeatherTone = { gain: 0.008, freq: 520, q: 0.5, lfo: 0.06, type: 'lowpass' }
+export function weatherTone(family: string | null | undefined): WeatherTone {
+  return (family && WEATHER_TONES[family]) || QUIET_WEATHER
+}
+
 /**
  * Six lush chords in semitone offsets from the key root:
  * Imaj9 → vi11 → IVmaj7(#11) → V6/9 → iii11 → ii9. One full turn lasts 84 seconds.
@@ -92,6 +121,11 @@ export class SoundscapeEngine implements EngineLike {
   private sub: OscillatorNode | null = null
   private airFilter: BiquadFilterNode | null = null
   private airGain: GainNode | null = null
+  private environment: string | null = null
+  private weatherFilter: BiquadFilterNode | null = null
+  private weatherGain: GainNode | null = null
+  private weatherLfo: OscillatorNode | null = null
+  private weatherLfoGain: GainNode | null = null
 
   private clusters: { gain: GainNode; sources: AudioScheduledSourceNode[] }[] = []
   private readonly liveMusic = new Set<AudioScheduledSourceNode>()
@@ -265,6 +299,29 @@ export class SoundscapeEngine implements EngineLike {
     this.nextChimeAt = Math.min(this.nextChimeAt, at + 2.5 + Math.random() * 2.5)
   }
 
+  /** Crossfades the weather voice toward the selected planet's atmosphere family (or open-space quiet). */
+  setEnvironment(family: string | null): void {
+    if (this.environment === family) return
+    this.environment = family
+    if (this.ctx.state === 'running') this.applyEnvironment(this.ctx.currentTime, false)
+  }
+
+  private applyEnvironment(at: number, immediate: boolean): void {
+    const tone = weatherTone(this.environment)
+    if (this.weatherGain) {
+      const g = this.weatherGain.gain
+      if (immediate) g.setValueAtTime(tone.gain, at)
+      else { try { g.cancelScheduledValues(at); g.setTargetAtTime(tone.gain, at, 1.6) } catch { /* ignore */ } }
+    }
+    if (this.weatherFilter) {
+      this.weatherFilter.type = tone.type
+      this.weatherFilter.frequency.setTargetAtTime(tone.freq, at, 1.4)
+      this.weatherFilter.Q.setTargetAtTime(tone.q, at, 1.4)
+    }
+    if (this.weatherLfo) this.weatherLfo.frequency.setTargetAtTime(tone.lfo, at, 1.2)
+    if (this.weatherLfoGain) this.weatherLfoGain.gain.setTargetAtTime(tone.gain * 0.35, at, 1.4)
+  }
+
   startMusic(): void {
     if (this.running || this.disposed || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
@@ -344,6 +401,33 @@ export class SoundscapeEngine implements EngineLike {
     this.keep('music', lfo, at, at + 86400)
     this.airFilter = bp
     this.airGain = airGain
+
+    // Weather voice: filtered noise whose level, colour and slow breathing follow the planet's atmosphere.
+    const wsrc = ctx.createBufferSource()
+    wsrc.buffer = this.noise
+    wsrc.loop = true
+    const wf = ctx.createBiquadFilter()
+    wf.type = 'bandpass'
+    wf.Q.value = 0.5
+    wf.frequency.value = weatherTone(this.environment).freq
+    const wg = ctx.createGain()
+    wg.gain.value = weatherTone(this.environment).gain
+    wsrc.connect(wf)
+    wf.connect(wg)
+    wg.connect(this.musicBus)
+    const wl = ctx.createOscillator()
+    wl.frequency.value = weatherTone(this.environment).lfo
+    const wlg = ctx.createGain()
+    wlg.gain.value = weatherTone(this.environment).gain * 0.35
+    wl.connect(wlg)
+    wlg.connect(wg.gain)
+    this.keep('music', wsrc, at, at + 86400)
+    this.keep('music', wl, at, at + 86400)
+    this.weatherFilter = wf
+    this.weatherGain = wg
+    this.weatherLfo = wl
+    this.weatherLfoGain = wlg
+    this.applyEnvironment(at, true)
   }
 
   private tick(): void {
@@ -471,6 +555,10 @@ export class SoundscapeEngine implements EngineLike {
     this.sub = null
     this.airFilter = null
     this.airGain = null
+    this.weatherFilter = null
+    this.weatherGain = null
+    this.weatherLfo = null
+    this.weatherLfoGain = null
   }
 
   private stopAllSfx(): void {

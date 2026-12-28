@@ -52,6 +52,7 @@ export class AudioManager {
   private readonly subs = new Set<() => void>()
   private snapshot: AudioSnapshot
   private route: { galaxyId: string | null; planetId: string | null; seen: boolean } = { galaxyId: null, planetId: null, seen: false }
+  private environment: string | null = null
   private attached = false
   private hidden = false
   private readonly lastSfx = new Map<SfxName, number>()
@@ -164,6 +165,7 @@ export class AudioManager {
       engine.setMusicVolume(this.prefs.musicVolume)
       engine.setSfxVolume(this.prefs.sfxVolume)
       if (this.route.galaxyId) engine.setGalaxy(this.route.galaxyId)
+      engine.setEnvironment?.(this.environment)
     } catch {
       this.ctx = null
       this.engine = null
@@ -265,6 +267,13 @@ export class AudioManager {
     this.lastSfx.set(name, now)
     this.engine.sfx(name, delaySeconds)
     return true
+  }
+
+  /** Selects the weather layer (atmosphere family) for the soundtrack; null returns to open space. */
+  setEnvironment(family: string | null): void {
+    if (this.environment === family) return
+    this.environment = family
+    this.engine?.setEnvironment?.(family)
   }
 
   /**
