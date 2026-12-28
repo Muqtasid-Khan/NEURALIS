@@ -1,0 +1,140 @@
+/* NOESITARA — Soundscape control.
+   One compact pill (speaker toggle + mixer button) and a glass panel with music / effects
+   switches and volume sliders. Matches the Observatory design system and both themes. */
+
+.ns-audio {
+  position: relative; display: inline-flex; align-items: center; flex: none;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 10px; letter-spacing: .08em;
+  text-transform: uppercase; line-height: 1;
+}
+.ns-audio button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+.ns-audio-main, .ns-audio-more {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 0 9px; border: 0; border-radius: 999px; background: transparent;
+  cursor: pointer; transition: color .2s, background .2s;
+}
+.ns-audio-main { padding-left: 11px; padding-right: 7px; }
+.ns-audio-main:hover, .ns-audio-more:hover { color: var(--sand-strong, #f6ead4); }
+.ns-audio-main:focus-visible, .ns-audio-more:focus-visible { outline: 2px solid var(--accent, #c9a66b); outline-offset: -2px; }
+.ns-audio-main:disabled { cursor: not-allowed; opacity: .55; }
+.ns-audio svg { width: 13px; height: 13px; flex: none; }
+.ns-audio-label { white-space: nowrap; }
+.ns-audio-sep { width: 1px; align-self: stretch; margin: 7px 0; background: var(--line, rgba(231, 216, 190, .14)); }
+
+/* ── navigation pill (matches .ns-tool) ─────────────────────────────── */
+.ns-audio--nav {
+  min-height: 34px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted);
+  transition: color .2s, border-color .2s, background .2s;
+}
+.ns-audio--nav:hover, .ns-audio--nav.is-open {
+  color: var(--text); border-color: var(--line-strong); background: color-mix(in srgb, var(--sand) 6%, transparent);
+}
+.ns-audio--nav.is-playing { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.ns-audio--nav.is-playing .ns-audio-main { color: var(--accent); }
+.ns-audio--nav:hover .ns-audio-main, .ns-audio--nav.is-open .ns-audio-main { color: var(--text); }
+.ns-audio--nav .ns-audio-main, .ns-audio--nav .ns-audio-more { min-height: 32px; }
+
+/* ── landing header & intro screen pills ────────────────────────────── */
+/* No backdrop-filter on the pill itself: it would become the containing block of the
+   fixed mobile mixer panel. The translucent fill keeps the glass look over the scenes. */
+.ns-audio--landing, .ns-audio--splash {
+  min-height: 38px; border: 1px solid rgba(231, 216, 190, .26); border-radius: 999px;
+  background: rgba(4, 12, 19, .62); color: #e9dfcf;
+  transition: border-color .2s, background .2s, color .2s;
+}
+.ns-audio--landing:hover, .ns-audio--splash:hover, .ns-audio--landing.is-open, .ns-audio--splash.is-open {
+  border-color: rgba(231, 216, 190, .6); background: rgba(231, 216, 190, .1); color: #fff7e9;
+}
+.ns-audio--landing .ns-audio-main, .ns-audio--landing .ns-audio-more { min-height: 36px; }
+.ns-audio--landing .ns-audio-sep, .ns-audio--splash .ns-audio-sep { background: rgba(231, 216, 190, .22); }
+.ns-audio--landing.is-playing .ns-audio-main, .ns-audio--splash.is-playing .ns-audio-main { color: #f6ead4; }
+.ns-audio--splash { min-height: 44px; }
+.ns-audio--splash .ns-audio-main, .ns-audio--splash .ns-audio-more { min-height: 42px; padding-left: 13px; padding-right: 11px; }
+.ns-audio--splash .ns-audio-more { padding-left: 9px; padding-right: 9px; }
+
+/* ── universe / galaxy HUD pill (matches .hud-btn) ──────────────────── */
+.ns-audio--hud {
+  min-height: 28px; border: 1px solid rgba(231, 216, 190, .22); border-radius: 6px;
+  background: rgba(3, 8, 15, .62); color: var(--text);
+  font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif); font-size: 12px;
+  letter-spacing: .02em; text-transform: none;
+}
+.ns-audio--hud:hover, .ns-audio--hud.is-open { background: rgba(255, 255, 255, .1); border-color: rgba(231, 216, 190, .42); }
+.ns-audio--hud .ns-audio-main, .ns-audio--hud .ns-audio-more { min-height: 26px; padding: 0 8px; }
+.ns-audio--hud .ns-audio-main { padding-left: 9px; padding-right: 6px; }
+.ns-audio--hud .ns-audio-sep { background: rgba(231, 216, 190, .2); margin: 5px 0; }
+.ns-audio--hud svg { width: 14px; height: 14px; }
+.ns-audio--hud.is-playing .ns-audio-main { color: #f6ead4; }
+
+/* ── the mixer panel ────────────────────────────────────────────────── */
+.ns-audio-panel {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 95;
+  width: min(19.5rem, calc(100vw - 1.5rem)); padding: 16px 16px 13px;
+  border: 1px solid var(--line-strong, rgba(231, 216, 190, .28)); border-radius: 14px;
+  background: color-mix(in srgb, var(--panel, #0e1c28) 95%, transparent);
+  backdrop-filter: blur(20px) saturate(130%); -webkit-backdrop-filter: blur(20px) saturate(130%);
+  box-shadow: var(--shadow, 0 28px 80px rgba(0, 0, 0, .38));
+  color: var(--text, #f4efe4); font-family: var(--font-sans, 'IBM Plex Sans', system-ui, sans-serif);
+  font-size: 13px; letter-spacing: 0; text-transform: none; text-align: left; line-height: 1.4; cursor: default;
+}
+/* Panels that open over dark immersive scenes keep the observatory-night palette in both themes. */
+.ns-audio--hud .ns-audio-panel, .ns-audio--landing .ns-audio-panel, .ns-audio--splash .ns-audio-panel {
+  --panel: #0e1c28; --text: #f4efe4; --muted: #a3b0b8; --subtle: #788994; --sand: #e7d8be; --sand-strong: #f6ead4;
+  --line: rgba(231, 216, 190, .14); --line-strong: rgba(231, 216, 190, .28); --accent: #c9a66b;
+  --shadow: 0 28px 80px rgba(0, 0, 0, .5);
+}
+.ns-audio-panel-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
+.ns-audio-panel-title { font-family: var(--font-display, 'Fraunces Variable', Georgia, serif); font-size: 1.15rem; font-weight: 500; letter-spacing: -.01em; line-height: 1.1; color: var(--text); }
+.ns-audio-panel-sub { font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.ns-audio-row { padding: 10px 0 8px; border-top: 1px solid var(--line); }
+.ns-audio-row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ns-audio-row-label { font-size: 12.5px; font-weight: 500; color: var(--text); }
+.ns-audio-slider { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.ns-audio-slider input[type='range'] { flex: 1 1 auto; min-width: 0; height: 18px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.ns-audio-pct { flex: none; width: 3.4ch; text-align: right; font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ns-audio-switch {
+  position: relative; flex: none; width: 34px; height: 19px; padding: 0; border: 1px solid var(--line-strong);
+  border-radius: 999px; background: color-mix(in srgb, var(--sand) 8%, transparent); cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.ns-audio-switch span { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--muted); transition: transform .2s ease, background .2s; }
+.ns-audio-switch[aria-checked='true'] { background: color-mix(in srgb, var(--accent) 42%, transparent); border-color: color-mix(in srgb, var(--accent) 74%, transparent); }
+.ns-audio-switch[aria-checked='true'] span { transform: translateX(15px); background: var(--sand-strong); }
+.ns-audio-switch:focus-visible, .ns-audio-mute:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ns-audio-hint { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 10.5px; line-height: 1.55; color: var(--muted); }
+.ns-audio-panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; }
+.ns-audio-mute {
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 11px; border: 1px solid var(--line-strong);
+  border-radius: 999px; background: transparent; color: var(--text);
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase;
+  cursor: pointer; transition: border-color .2s, background .2s;
+}
+.ns-audio-mute:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.ns-audio-saved { font-family: var(--font-mono, 'IBM Plex Mono', monospace); font-size: 9px; letter-spacing: .08em; color: var(--muted); opacity: .82; }
+.ns-audio-note { margin: 4px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.6; color: var(--muted); }
+
+/* ── host containers ────────────────────────────────────────────────── */
+.ns-splash-actions { display: flex; align-items: center; gap: 10px; }
+.landing-actions { display: flex; align-items: center; gap: 10px; pointer-events: auto; }
+
+/* ── responsive behaviour ───────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .ns-audio--hud .ns-audio-label, .ns-audio--landing .ns-audio-label { display: none; }
+  .ns-audio--hud .ns-audio-main, .ns-audio--landing .ns-audio-main { padding: 0 9px; }
+  .ns-audio--hud .ns-audio-main, .ns-audio--hud .ns-audio-more { min-width: 30px; }
+  .ns-audio--hud .ns-audio-panel, .ns-audio--splash .ns-audio-panel, .ns-audio--landing .ns-audio-panel {
+    position: fixed; top: 66px; left: 12px; right: 12px; width: auto;
+  }
+  /* Clear the transient interaction hint that sits at the top of the stage on phones. */
+  .ns-audio--hud .ns-audio-panel { top: 112px; }
+}
+@media (max-width: 520px) {
+  .ns-audio--nav .ns-audio-label { display: none; }
+  .ns-audio--nav .ns-audio-main { padding: 0 9px; }
+  /* The sticky nav is the containing block; pin the mixer below it, inset from both edges. */
+  .ns-audio--nav .ns-audio-panel { position: fixed; top: 92px; left: 12px; right: 12px; width: auto; }
+}
+@media (max-width: 420px) {
+  .ns-audio--splash .ns-audio-label { display: none; }
+  .ns-audio--splash .ns-audio-main { padding: 0 11px; }
+}

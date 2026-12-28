@@ -36,8 +36,11 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`
-/** Nebula sky, baked ONCE on the CPU into a small equirectangular texture (no per-frame noise on the GPU), then drifted by rotation. */
-function bakeNebula(a: THREE.Color, b: THREE.Color, seed: number, amount: number, W = 384, H = 192) {
+/** Shared tilt of the galactic band in the baked sky and in the starfield. */
+const BAND_TILT = new THREE.Euler(0.46, 0.22, -0.34)
+
+/** Nebula sky, baked ONCE on the CPU into an equirectangular texture (no per-frame noise on the GPU), then drifted by rotation. */
+function bakeNebula(a: THREE.Color, b: THREE.Color, seed: number, amount: number, W = 768, H = 384) {
   const hash = (x: number, y: number, z: number) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v) }
   const vn = (x: number, y: number, z: number) => {
     const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); let fx = x - ix, fy = y - iy, fz = z - iz
@@ -45,30 +48,51 @@ function bakeNebula(a: THREE.Color, b: THREE.Color, seed: number, amount: number
     const l = (a0: number, b0: number, t: number) => a0 + (b0 - a0) * t
     return l(l(l(hash(ix, iy, iz), hash(ix + 1, iy, iz), fx), l(hash(ix, iy + 1, iz), hash(ix + 1, iy + 1, iz), fx), fy), l(l(hash(ix, iy, iz + 1), hash(ix + 1, iy, iz + 1), fx), l(hash(ix, iy + 1, iz + 1), hash(ix + 1, iy + 1, iz + 1), fx), fy), fz)
   }
-  const fbm = (x: number, y: number, z: number) => { let amp = 0.5, sum = 0; for (let i = 0; i < 4; i++) { sum += amp * vn(x, y, z); x = x * 2.03 + 1.7; y = y * 2.03 + 9.2; z = z * 2.03 + 3.1; amp *= 0.5 } return sum }
+  const fbm = (x: number, y: number, z: number, oct = 4) => { let amp = 0.5, sum = 0; for (let i = 0; i < oct; i++) { sum += amp * vn(x, y, z); x = x * 2.03 + 1.7; y = y * 2.03 + 9.2; z = z * 2.03 + 3.1; amp *= 0.5 } return sum }
   const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t) }
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d')!, img = ctx.createImageData(W, H)
   const enc = (v: number) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)))
+  // Rotated band coordinates shared by every pixel (galactic plane = tilted great circle).
+  const rot = new THREE.Matrix4().makeRotationFromEuler(BAND_TILT), dir = new THREE.Vector3()
+  const bandWarm = new THREE.Color('#b9b2a8'), bandCool = new THREE.Color('#7f9ed6')
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const lon = (i / W) * Math.PI * 2, lat = (0.5 - j / H) * Math.PI, dx = Math.cos(lat) * Math.cos(lon), dy = Math.sin(lat), dz = Math.cos(lat) * Math.sin(lon)
+    dir.set(dx, dy, dz).applyMatrix4(rot)
+    const bx = dir.x, by = dir.y, bz = dir.z
     const px = dx * 2.2 + seed, py = dy * 2.2 + seed * 0.37, pz = dz * 2.2 + seed * 0.71
     const d = fbm(px, py, pz), d2 = fbm(px * 1.7 + 5, py * 1.7 + 5, pz * 1.7 + 5)
-    const cloud = ss(0.42, 0.86, d) * ss(0.3, 0.8, d2), band = Math.exp(-Math.pow(dy * 2.2 + 0.15 * Math.sin(dx * 3), 2)), k2 = Math.pow(ss(0.5, 0.9, d2), 2) * amount * 0.6, k1 = cloud * amount * (0.55 + 0.9 * band)
+    // Galactic band: luminous star clouds, a warm core lane and dark absorption lanes.
+    const bandShape = Math.exp(-Math.pow(by / 0.21, 2)) * (0.72 + 0.28 * Math.sin(lon * 2.0 + seed))
+    const cloudA = fbm(bx * 3.1 + seed * 0.3, by * 3.1 + 4.0, bz * 3.1 + 1.7)
+    const cloudB = fbm(bx * 6.4 + 11.0, by * 6.4 + 2.0, bz * 6.4 + seed * 0.5)
+    const dust = ss(0.48, 0.72, fbm(bx * 5.2 + 8.0, by * 5.2 + 1.0, bz * 5.2 + 4.0)) * bandShape
+    const milky = bandShape * (0.22 + 0.78 * ss(0.32, 0.72, cloudA) * (0.55 + 0.45 * cloudB)) * (1.0 - 0.72 * dust)
+    const warmMix = ss(0.35, 0.75, cloudB) * 0.35
+    const bandR = bandWarm.r * (0.45 + 0.55 * warmMix) + bandCool.r * (0.55 - 0.55 * warmMix)
+    const bandG = bandWarm.g * (0.45 + 0.55 * warmMix) + bandCool.g * (0.55 - 0.55 * warmMix)
+    const bandB = bandWarm.b * (0.45 + 0.55 * warmMix) + bandCool.b * (0.55 - 0.55 * warmMix)
+    const cloud = ss(0.44, 0.84, d) * ss(0.3, 0.8, d2)
+    const k1 = cloud * amount * (0.55 + 0.55 * bandShape), k2 = Math.pow(ss(0.5, 0.9, d2), 2) * amount * 0.55
+    const grain = (hash(dx * 71.3 + 1.0, dy * 53.1, dz * 47.7) - 0.5) * 0.0035
+    const r = 0.0010 + bandR * milky * 0.12 + a.r * k1 + b.r * k2 + grain
+    const g = 0.0022 + bandG * milky * 0.12 + a.g * k1 + b.g * k2 + grain
+    const bl = 0.0055 + bandB * milky * 0.12 + a.b * k1 + b.b * k2 + grain
     const o = (j * W + i) * 4
-    img.data[o] = enc(0.001 + a.r * k1 + b.r * k2); img.data[o + 1] = enc(0.003 + a.g * k1 + b.g * k2); img.data[o + 2] = enc(0.007 + a.b * k1 + b.b * k2); img.data[o + 3] = 255
+    img.data[o] = enc(r); img.data[o + 1] = enc(g); img.data[o + 2] = enc(bl); img.data[o + 3] = 255
   }
-  ctx.putImageData(img, 0, 0); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; return tex
+  ctx.putImageData(img, 0, 0); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; return tex
 }
-export function Nebula({ a, b, seed, amount = 0.2, reduced }: { a: string; b: string; seed: number; amount?: number; reduced: boolean }) {
+export function Nebula({ a, b, seed, amount = 0.2, reduced, tier = 'high' }: { a: string; b: string; seed: number; amount?: number; reduced: boolean; tier?: string }) {
   const mesh = useRef<THREE.Mesh>(null)
-  const tex = useDisposable(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount), [a, b, seed, amount])
+  const W = tier === 'high' ? 768 : tier === 'balanced' ? 512 : 384
+  const tex = useDisposable(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount, W, W / 2), [a, b, seed, amount, W])
   useFrame(({ camera }, dt) => { const m = mesh.current; if (!m) return; m.position.copy(camera.position); if (!reduced) m.rotation.y += dt * 0.003 })
   return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 48, 24]} /><meshBasicMaterial map={tex} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
 }
 
-/* ---------- Soft round additive sprites with per-point differential rotation, twinkle and depth-of-field ---------- */
+/* ---------- Soft round additive sprites with per-point differential rotation, twinkle, diffraction and depth-of-field ---------- */
 const PT_V = `attribute vec3 aColor; attribute float aSize; attribute float aOmega;
-uniform float uPx, uTime, uFocus, uDof, uCap, uNear; varying vec3 vC; varying float vBlur;
+uniform float uPx, uTime, uFocus, uDof, uCap, uNear; varying vec3 vC; varying float vBlur; varying float vSpike;
 void main(){
   float a = uTime * aOmega, c = cos(a), s = sin(a);
   vec3 p = vec3(position.x * c - position.z * s, position.y, position.x * s + position.z * c);
@@ -76,11 +100,17 @@ void main(){
   float blur = uDof * clamp(abs(dist - uFocus) / max(uFocus, 0.5), 0.0, 2.5) * 0.5;
   float tw = 1.0 + 0.16 * sin(uTime * 2.3 + position.x * 91.7 + position.y * 57.3 + position.z * 33.1);
   gl_PointSize = clamp(aSize * tw * (1.0 + blur) * uPx / max(dist, uNear), 1.0, uCap);
-  vBlur = blur; vC = aColor; gl_Position = projectionMatrix * mv;
+  vBlur = blur; vC = aColor; vSpike = smoothstep(1.5, 3.2, aSize) * (1.0 - smoothstep(0.4, 0.9, blur)) * step(0.0, aOmega);
+  gl_Position = projectionMatrix * mv;
 }`
-const PT_F = `varying vec3 vC; varying float vBlur; uniform float uOpacity;
-void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; if (d > 1.0) discard; float a = pow(1.0 - d, 2.2);
-  gl_FragColor = vec4(vC * 1.7, a * uOpacity / (1.0 + vBlur * vBlur * 0.7));
+const PT_F = `varying vec3 vC; varying float vBlur; varying float vSpike; uniform float uOpacity;
+void main(){
+  vec2 p = gl_PointCoord - 0.5; float d = length(p) * 2.0; if (d > 1.0) discard;
+  float core = pow(max(0.0, 1.0 - d), 3.4); float halo = pow(max(0.0, 1.0 - d), 1.3) * 0.36;
+  float sx = max(0.0, 1.0 - abs(p.y) * 26.0) * max(0.0, 1.0 - abs(p.x) * 2.1);
+  float sy = max(0.0, 1.0 - abs(p.x) * 26.0) * max(0.0, 1.0 - abs(p.y) * 2.1);
+  float a = (core + halo + (sx + sy) * vSpike * 0.55) * uOpacity / (1.0 + vBlur * vBlur * 0.7);
+  gl_FragColor = vec4(vC * 1.55, a);
   #include <colorspace_fragment>
 }`
 export function useSpriteMaterial(opacity = 0.9, reduced = false) {
@@ -109,14 +139,29 @@ interface SpiralOpts { count: number; radius: number; arms: number; twist: numbe
 /** Logarithmic spiral disc with bulge; reused (with different parameters and transforms) by several galaxy kinds. */
 function spiral(b: Buf, r: () => number, o: SpiralOpts) {
   const c = new THREE.Color(), e = new THREE.Euler(o.rx ?? 0, 0, o.rz ?? 0), v = new THREE.Vector3(), [cx, cy, cz] = o.center ?? [0, 0, 0]
+  const hii = new THREE.Color('#ff9aa8')
   for (let i = 0; i < o.count; i++) {
     const inBulge = r() < o.bulge; let rad: number, ang: number, y: number
     if (inBulge) { rad = Math.abs(gauss(r)) * 0.26 * o.radius; ang = r() * TAU; y = gauss(r) * 0.16 * o.radius * Math.max(0.2, 1 - rad / o.radius) }
-    else { rad = (0.08 + Math.pow(r(), 0.65) * 0.92) * o.radius; const t = rad / o.radius; ang = (o.arms > 0 ? (i % o.arms) * (TAU / o.arms) + t * o.twist * Math.PI : r() * TAU) + gauss(r) * (0.26 - 0.16 * t); y = gauss(r) * o.thick * o.radius * (1 - 0.7 * t) }
+    else {
+      rad = (0.08 + Math.pow(r(), 0.65) * 0.92) * o.radius; const t = rad / o.radius
+      // Coherent logarithmic arms with feathering: most stars follow an arm, a minority fill the inter-arm disc.
+      const onArm = r() < 0.86
+      ang = (o.arms > 0 ? (i % o.arms) * (TAU / o.arms) + t * o.twist * Math.PI : r() * TAU) + gauss(r) * (onArm ? 0.19 - 0.11 * t : 0.55) + (onArm ? 0 : r() * TAU)
+      y = gauss(r) * o.thick * o.radius * (1 - 0.7 * t) * (onArm ? 1 : 1.5)
+    }
     const t = Math.min(1, rad / o.radius); c.copy(o.warm).lerp(o.base, Math.min(1, t * 1.5)).multiplyScalar(0.55 + 0.45 * (1 - t * 0.6))
-    const knot = !inBulge && r() < (o.knots ?? 0.05); if (knot) c.lerp(o.knot, 0.65)
+    const knot = !inBulge && r() < (o.knots ?? 0.05)
+    if (knot) c.lerp(r() < 0.45 ? hii : o.knot, 0.62)
     v.set(Math.cos(ang) * rad, y, Math.sin(ang) * rad).applyEuler(e)
-    push(b, v.x + cx, v.y + cy, v.z + cz, c, inBulge ? 0.5 + r() * 0.7 : knot ? 1.6 + r() * 1.4 : 0.45 + r() * r() * 1.9, o.omega ? o.omega(rad) : 0)
+    push(b, v.x + cx, v.y + cy, v.z + cz, c, inBulge ? 0.5 + r() * 0.7 : knot ? 1.5 + r() * 1.4 : 0.42 + r() * r() * 1.9, o.omega ? o.omega(rad) : 0)
+  }
+  // Faint stellar halo: old stars in a flattened spheroid that gives the disc genuine depth.
+  const haloN = Math.round(o.count * 0.07)
+  for (let i = 0; i < haloN; i++) {
+    const rad = o.radius * (0.35 + Math.pow(r(), 1.6) * 0.95); unit(r, v).multiplyScalar(rad); v.y *= 0.55
+    c.copy(o.warm).lerp(o.base, 0.35).multiplyScalar(0.28 + 0.22 * (1 - Math.min(1, rad / o.radius)))
+    push(b, v.x + cx, v.y + cy, v.z + cz, c, 0.35 + r() * 0.8, (o.omega ? o.omega(rad) : 0) * 0.6)
   }
 }
 
@@ -125,7 +170,10 @@ export function galaxyGeometry(kind: GalaxyKind, color: string, seed: number, co
   const r = rng(seed * 31 + 7), b = newBuf(), base = new THREE.Color(color), warm = new THREE.Color('#ffd9a8'), cool = shift(base, 0.08), alt = shift(base, 0.5, 0.5, 0.65), knot = new THREE.Color('#bfe0ff'), c = new THREE.Color(), v = new THREE.Vector3()
   const diff = (rad: number) => 0.16 / (0.2 + rad / R)                      // differential rotation: inner stars orbit faster
   switch (kind) {
-    case 'grand-spiral': spiral(b, r, { count, radius: R, arms: 2, twist: 1.9, bulge: 0.2, thick: 0.06, base, warm, knot, omega: diff }); break
+    case 'grand-spiral':
+      spiral(b, r, { count: Math.round(count * 0.8), radius: R, arms: 2, twist: 1.95, bulge: 0.18, thick: 0.045, knots: 0.065, base, warm, knot, omega: diff })
+      spiral(b, r, { count: Math.round(count * 0.2), radius: R * 1.08, arms: 2, twist: 2.2, bulge: 0, thick: 0.07, knots: 0.02, base: cool, warm, knot, omega: diff })
+      break
     case 'barred': {
       const ang0 = 0.35, ca = Math.cos(ang0), sa = Math.sin(ang0), pat = 0.09                              // bar + arms rotate as a rigid pattern
       for (let i = 0; i < count; i++) {
@@ -208,15 +256,146 @@ export function glowGeometry(color: string, size: number) {
   const b = newBuf(), c = new THREE.Color(color).lerp(new THREE.Color('#fff2d8'), 0.55); push(b, 0, 0, 0, c, size, 0); return toGeometry(b)
 }
 export const coreFor = (kind: GalaxyKind, color: string) => glowGeometry(color, CORE_SIZE[kind] || 0.01)
-/** Faint far-away smudges: depth beyond the ten explorable galaxies. */
-export function DeepField({ colors, reduced }: { colors: string[]; reduced: boolean }) {
+/* ---------- Deep sky: spectral starfield, distant galaxies, cosmic dust and soft galactic envelopes ---------- */
+
+/** Realistic spectral sequence: blue-white O/B stars, white A/F, yellow G, orange K and red M dwarfs. */
+const SPECTRAL: [number, number, number][] = [
+  [0.62, 0.74, 1.0], [0.78, 0.86, 1.0], [0.92, 0.95, 1.0], [1.0, 0.95, 0.86],
+  [1.0, 0.86, 0.66], [1.0, 0.72, 0.52], [1.0, 0.58, 0.44],
+]
+function spectralColor(u: number, out: THREE.Color) {
+  const x = Math.min(0.999, Math.max(0, u)) * (SPECTRAL.length - 1), i = Math.floor(x), f = x - i
+  const a = SPECTRAL[i], b = SPECTRAL[Math.min(SPECTRAL.length - 1, i + 1)]
+  return out.setRGB(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f)
+}
+const STAR_V = `attribute vec3 aColor; attribute float aSize; attribute float aPhase; uniform float uPx, uTime, uTwinkle; varying vec3 vC; varying float vS;
+void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float dist = max(-mv.z, 1.0); float tw = 1.0 + uTwinkle * 0.24 * sin(uTime * 1.35 + aPhase);
+  gl_PointSize = clamp(aSize * tw * uPx / dist, 0.8, 12.0); vC = aColor; vS = smoothstep(3.5, 9.0, aSize); gl_Position = projectionMatrix * mv; }`
+const STAR_F = `varying vec3 vC; varying float vS; uniform float uOpacity;
+void main(){ vec2 p = gl_PointCoord - 0.5; float d = length(p) * 2.0; if (d > 1.0) discard;
+  float core = pow(max(0.0, 1.0 - d), 3.2); float halo = pow(max(0.0, 1.0 - d), 1.25) * 0.3;
+  float sx = max(0.0, 1.0 - abs(p.y) * 30.0) * max(0.0, 1.0 - abs(p.x) * 2.0);
+  float sy = max(0.0, 1.0 - abs(p.x) * 30.0) * max(0.0, 1.0 - abs(p.y) * 2.0);
+  float a = (core + halo + (sx + sy) * vS * 0.42) * uOpacity;
+  gl_FragColor = vec4(vC * 1.35, a);
+  #include <colorspace_fragment>
+}`
+/** A magnitude-weighted, spectrally coloured starfield with a dense galactic band and a sparse halo. */
+export function Starfield({ count = 6500, reduced, density = 1, seed = 17 }: { count?: number; reduced: boolean; density?: number; seed?: number }) {
+  const n = Math.max(600, Math.round(count * density))
   const geo = useDisposable(() => {
-    const r = rng(4242), b = newBuf(), c = new THREE.Color()
-    for (let i = 0; i < 90; i++) { const u = r() * 2 - 1, a = r() * TAU, rho = Math.sqrt(1 - u * u), dist = 70 + r() * 70
-      c.set(colors[i % colors.length]).lerp(new THREE.Color('#ffffff'), 0.35).multiplyScalar(0.28 + r() * 0.3); push(b, Math.cos(a) * rho * dist, u * dist * 0.6, Math.sin(a) * rho * dist, c, 4 + r() * r() * 26, 0) }
+    const r = rng(seed), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), size = new Float32Array(n), phase = new Float32Array(n)
+    const v = new THREE.Vector3(), c = new THREE.Color()
+    for (let i = 0; i < n; i++) {
+      let radius = 175 + r() * 75
+      if (r() < 0.58) {                                    // galactic band
+        const lat = gauss(r) * 0.14, lon = r() * TAU
+        v.set(Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)).applyEuler(BAND_TILT)
+      } else unit(r, v)                                      // uniform halo
+      const mag = r()
+      const s = 2.0 + Math.pow(mag, 3.6) * 16.0
+      spectralColor(r(), c).multiplyScalar(0.5 + 0.5 * Math.min(1, s / 9))
+      pos[i * 3] = v.x * radius; pos[i * 3 + 1] = v.y * radius; pos[i * 3 + 2] = v.z * radius
+      col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b
+      size[i] = s; phase[i] = r() * TAU
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aColor', new THREE.BufferAttribute(col, 3))
+    g.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1))
+    g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 320); return g
+  }, [n, seed])
+  const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: STAR_V, fragmentShader: STAR_F,
+    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uTwinkle: { value: reduced ? 0 : 1 }, uOpacity: { value: 0.95 } } }), [reduced])
+  const h = useThree(s => s.size.height), dpr = useThree(s => s.viewport.dpr)
+  mat.uniforms.uPx.value = h * dpr * 0.115
+  useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
+  return <points geometry={geo} material={mat} frustumCulled={false} renderOrder={-2} />
+}
+
+/** Faint far-away galaxies: real point-cloud discs, ellipticals and irregulars at true depth beyond the explorable ten. */
+export function DeepField({ colors, reduced, density = 1 }: { colors: string[]; reduced: boolean; density?: number }) {
+  const geo = useDisposable(() => {
+    const r = rng(4242), b = newBuf(), c = new THREE.Color(), v = new THREE.Vector3(), p = new THREE.Vector3()
+    const warm = new THREE.Color('#ffe1ba'), cool = new THREE.Color('#d8ecff')
+    for (let g = 0; g < 15; g++) {
+      const u = r() * 2 - 1, a = r() * TAU, rho = Math.sqrt(1 - u * u), dist = 88 + r() * 88
+      const cx = Math.cos(a) * rho * dist, cy = u * dist * 0.66, cz = Math.sin(a) * rho * dist
+      const base = new THREE.Color(colors[g % Math.max(1, colors.length)]).lerp(g % 3 === 0 ? warm : cool, 0.42)
+      const kind = r(), radius = 2.4 + r() * 5.4, e = new THREE.Euler(r() * Math.PI, r() * TAU, r() * TAU)
+      const arms = 2 + (r() < 0.3 ? 1 : 0), stars = Math.round((120 + r() * 120) * Math.max(0.35, density))
+      for (let i = 0; i < stars; i++) {
+        let lx: number, ly: number, lz: number
+        if (kind < 0.64) {                                   // spiral disc
+          const t = Math.pow(r(), 0.65), rad = radius * (0.12 + 0.88 * t)
+          const arm = (i % arms) * (TAU / arms) + t * (1.8 + r() * 0.6) * Math.PI + gauss(r) * 0.22
+          lx = Math.cos(arm) * rad; lz = Math.sin(arm) * rad; ly = gauss(r) * 0.12 * radius * (1 - 0.5 * t)
+          c.copy(base).lerp(warm, Math.max(0, 1 - t * 1.6) * 0.55).multiplyScalar(0.45 + 0.5 * (1 - t * 0.4))
+        } else if (kind < 0.86) {                            // elliptical
+          unit(r, v).multiply(new THREE.Vector3(radius, radius * 0.62, radius * 0.82)); lx = v.x; ly = v.y; lz = v.z
+          c.copy(base).lerp(warm, 0.35).multiplyScalar(0.5 + 0.4 * (1 - Math.min(1, v.length() / radius)))
+        } else {                                             // irregular clumps
+          const ca = Math.floor(r() * 4) * (TAU / 4) + r() * 0.7, rad = radius * (0.15 + 0.5 * r())
+          lx = Math.cos(ca) * rad + gauss(r) * 0.18 * radius; ly = gauss(r) * 0.18 * radius; lz = Math.sin(ca) * rad + gauss(r) * 0.18 * radius
+          c.copy(base).lerp(cool, 0.4).multiplyScalar(0.55)
+        }
+        p.set(lx, ly, lz).applyEuler(e)
+        push(b, cx + p.x, cy + p.y, cz + p.z, c, 1.1 + r() * 2.0, 0)
+      }
+    }
+    const smudges = Math.round(120 * Math.max(0.4, density))
+    for (let i = 0; i < smudges; i++) {
+      const u = r() * 2 - 1, a = r() * TAU, rho = Math.sqrt(1 - u * u), dist = 120 + r() * 70
+      c.set(colors[i % Math.max(1, colors.length)]).lerp(new THREE.Color('#ffffff'), 0.4).multiplyScalar(0.16 + r() * 0.2)
+      push(b, Math.cos(a) * rho * dist, u * dist * 0.62, Math.sin(a) * rho * dist, c, 3 + r() * r() * 16, -1)
+    }
     return toGeometry(b)
-  }, [colors]), mat = useSpriteMaterial(0.55, reduced)
-  return <points geometry={geo} material={mat} frustumCulled={false} />
+  }, [colors, density]), mat = useSpriteMaterial(0.6, reduced)
+  return <points geometry={geo} material={mat} frustumCulled={false} renderOrder={-3} />
+}
+
+/** Near-field cosmic dust: slow parallax motes that make camera motion read as real depth. */
+export function CosmicDust({ count = 150, color = '#a9c6ff', reduced, seed = 29, spread = 19 }: { count?: number; color?: string; reduced: boolean; seed?: number; spread?: number }) {
+  const geo = useDisposable(() => {
+    const r = rng(seed), b = newBuf(), c = new THREE.Color(color), white = new THREE.Color('#ffffff')
+    for (let i = 0; i < count; i++) {
+      const radius = spread * (0.18 + 0.82 * Math.cbrt(r())), dir = unit(r, new THREE.Vector3())
+      c.copy(new THREE.Color(color)).lerp(white, 0.35 + r() * 0.35).multiplyScalar(0.28 + r() * 0.45)
+      push(b, dir.x * radius, dir.y * radius * 0.72, dir.z * radius, c, 0.45 + r() * 1.25, 0)
+    }
+    return toGeometry(b)
+  }, [count, color, seed, spread]), mat = useSpriteMaterial(0.34, reduced), group = useRef<THREE.Group>(null)
+  useFrame((_, dt) => { if (group.current && !reduced) { group.current.rotation.y += dt * 0.009; group.current.rotation.x += dt * 0.0025 } })
+  return <group ref={group}><points geometry={geo} material={mat} frustumCulled={false} /></group>
+}
+
+/** Large soft luminous envelope around a galaxy: one additive billboard, no sprite-size cap. */
+export function GalaxyHalo({ color, size = 7.5, opacity = 0.5 }: { color: string; size?: number; opacity?: number }) {
+  const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uO: { value: opacity } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; uniform vec3 uColor; uniform float uO;
+      void main(){ float r = length(vUv - 0.5) * 2.0; float a = (exp(-r * r * 3.4) * 0.5 + exp(-r * r * 11.0) * 0.5) * uO;
+        gl_FragColor = vec4(uColor * a * 1.15, a);
+        #include <colorspace_fragment>
+      }` }), [color, opacity])
+  return <Billboard><mesh renderOrder={-1} scale={[size, size, 1]}><planeGeometry args={[1, 1]} /><primitive object={mat} attach="material" /></mesh></Billboard>
+}
+
+/** Wide cinematic corona around a star: layered radial glow with very subtle angular rays. */
+export function StarCorona({ color, size = 10, opacity = 0.6, reduced = false }: { color: string; size?: number; opacity?: number; reduced?: boolean }) {
+  const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uColor: { value: new THREE.Color(color) }, uO: { value: opacity }, uTime: { value: 0 } },
+    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; uniform vec3 uColor; uniform float uO, uTime;
+      void main(){ vec2 p = vUv - 0.5; float r = length(p) * 2.0; float ang = atan(p.y, p.x);
+        float ray = 0.78 + 0.22 * sin(ang * 11.0 + uTime * 0.06) * sin(ang * 5.0 - uTime * 0.04);
+        float core = exp(-r * 6.5) * 0.85; float halo = exp(-r * 2.6) * 0.34 * ray; float a = (core + halo) * uO * smoothstep(1.0, 0.72, r);
+        vec3 col = mix(uColor, vec3(1.0, 0.96, 0.88), exp(-r * 7.0) * 0.8) * a;
+        gl_FragColor = vec4(col, a);
+        #include <colorspace_fragment>
+      }` }), [color, opacity])
+  useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
+  return <Billboard><mesh renderOrder={-1} scale={[size, size, 1]}><planeGeometry args={[1, 1]} /><primitive object={mat} attach="material" /></mesh></Billboard>
 }
 
 /* ---------- Selection reticle: a refined segmented ring that always faces the camera ---------- */

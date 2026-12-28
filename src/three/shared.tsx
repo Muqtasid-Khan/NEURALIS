@@ -22,11 +22,13 @@ export function usePulse(hovered: boolean, reduced: boolean) {
  * Cinematic camera. Eases toward a selected object (or home), pulls back automatically on portrait screens,
  * drives the depth-of-field focus (everything away from the selected body softens) and widens the lens during a dive.
  */
-export function CameraRig({ targets, selected, focus, home, intro = false, speed = 3, warp = false }: { targets: MutableRefObject<Map<string, THREE.Object3D>>; selected: string | null; focus: number; home: number; intro?: boolean; speed?: number; warp?: boolean }) {
+export function CameraRig({ targets, selected, focus, home, intro = false, speed = 3, warp = false, fitMax = 1.9, onTransitionComplete }: { targets: MutableRefObject<Map<string, THREE.Object3D>>; selected: string | null; focus: number; home: number; intro?: boolean; speed?: number; warp?: boolean; fitMax?: number; onTransitionComplete?: () => void }) {
   const controls = useThree(s => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null
   const camera = useThree(s => s.camera) as THREE.PerspectiveCamera, aspect = useThree(s => s.size.width / s.size.height)
-  const fit = aspect < 1.2 ? Math.min(1.9, 1.2 / aspect) : 1          // portrait / narrow: move back so scenes still fit
-  const back = useRef(intro ? 3.6 : 0)
+  const fit = aspect < 1.2 ? Math.min(fitMax, 1.2 / aspect) : 1          // portrait / narrow: move back so scenes still fit
+  const back = useRef(intro ? 3.6 : 0), completed = useRef(false)
+  const onComplete = useRef(onTransitionComplete); onComplete.current = onTransitionComplete
+  useEffect(() => { completed.current = false }, [warp, selected])
   const v = useMemo(() => new THREE.Vector3(), []), d = useMemo(() => new THREE.Vector3(), []), zero = useMemo(() => new THREE.Vector3(), [])
   useEffect(() => { if (!selected) back.current = 1.8 }, [selected])
   useEffect(() => { dof.amount.value = 0; dof.focus.value = 10; return () => { dof.amount.value = 0; dof.focus.value = 10 } }, [])
@@ -40,9 +42,42 @@ export function CameraRig({ targets, selected, focus, home, intro = false, speed
     let dofGoal = 0
     if (selected) { const o = targets.current.get(selected); if (o) { o.getWorldPosition(v); move(v, focus * (warp ? 1 : 1 + (fit - 1) * 0.7)); dof.focus.value = Math.max(0.3, camera.position.distanceTo(controls.target)); dofGoal = warp ? 1 : 0.8 } }
     else if (back.current > 0) { back.current -= dt; move(zero, home * fit) }
+    if (warp && selected && !completed.current && camera.position.distanceTo(controls.target) <= focus * 1.12) { completed.current = true; onComplete.current?.() }
     dof.amount.value += (dofGoal * dof.max.value - dof.amount.value) * (1 - Math.exp(-dt * 4))
     const fov = warp ? 76 : 50; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-dt * 2.5)); camera.updateProjectionMatrix() }
   })
+  return null
+}
+
+/**
+ * Keyboard exploration: arrow keys orbit, +/- zoom, matching the mouse / touch gestures.
+ * Runs alongside OrbitControls and ignores keys typed into form fields or focused controls.
+ */
+export function KeyboardFlight({ minDistance = 4, maxDistance = 70, step = 0.14, zoom = 1.12 }: { minDistance?: number; maxDistance?: number; step?: number; zoom?: number }) {
+  const camera = useThree(s => s.camera) as THREE.PerspectiveCamera
+  const controls = useThree(s => s.controls) as unknown as { target: THREE.Vector3; update: () => void } | null
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!controls || e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t?.closest('input,textarea,select,[contenteditable="true"],button,a,[role="button"]')) return
+      const key = e.key
+      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '_'].includes(key)) return
+      e.preventDefault()
+      const offset = camera.position.clone().sub(controls.target), sph = new THREE.Spherical().setFromVector3(offset)
+      if (key === 'ArrowLeft') sph.theta -= step
+      else if (key === 'ArrowRight') sph.theta += step
+      else if (key === 'ArrowUp') sph.phi = Math.max(0.16, sph.phi - step * 0.65)
+      else if (key === 'ArrowDown') sph.phi = Math.min(Math.PI - 0.16, sph.phi + step * 0.65)
+      else if (key === '+' || key === '=') sph.radius = Math.max(minDistance, sph.radius / zoom)
+      else sph.radius = Math.min(maxDistance, sph.radius * zoom)
+      offset.setFromSpherical(sph)
+      camera.position.copy(controls.target).add(offset)
+      controls.update()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [camera, controls, minDistance, maxDistance, step, zoom])
   return null
 }
 

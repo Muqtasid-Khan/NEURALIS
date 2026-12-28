@@ -19,8 +19,8 @@ export default function UniverseHome() {
   return (
     <main className="stage" aria-label="NOESITARA universe">
       <SceneHost><UniverseScene selected={ex.selected} onSelect={ex.select} onHover={ex.hover} onEnter={ex.enter} reduced={reduced} entering={ex.entering} tier={tier} /></SceneHost>
-      <Hud crumbs={<>Universe{shown ? <> › {shown.short}</> : null}</>} indexTitle="Galaxies" activeId={ex.selected} onItem={id => ex.select(id)} reduced={reduced}
-        items={GALAXIES.map(g => ({ id: g.id, label: `${g.n}. ${g.short}`, color: g.color, note: `${g.planets.length}` }))} hint="Drag to look · pinch or scroll to travel · tap a galaxy" />
+      <Hud crumbs={<>Universe{shown ? <> › {shown.short}</> : null}</>} indexTitle="Galaxies" activeId={ex.selected} onItem={id => ex.select(id)} reduced={reduced} back={{ label: 'Home', onClick: () => nav('/') }}
+        items={GALAXIES.map(g => ({ id: g.id, label: `${g.n}. ${g.short}`, color: g.color, note: `${g.planets.length}` }))} hint="Drag or arrows to look · scroll or pinch to travel · tap a galaxy" />
       <AnimatePresence mode="wait">{shown && !ex.entering && (
         <InfoPanel id={shown.id} reduced={reduced} color={shown.color} title={shown.title} text={shown.purpose} chosen={chosen} action="Enter galaxy →" onAction={() => ex.enter(shown.id)} idle="Select to travel toward it"
           eyebrow={<>Galaxy {String(shown.n).padStart(2, '0')} · {shown.planets.length} planets · {shown.planets.filter(p => p.lab).length} labs live</>} />)}</AnimatePresence>

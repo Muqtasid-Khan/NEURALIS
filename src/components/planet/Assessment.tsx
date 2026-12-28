@@ -3,6 +3,7 @@ import { isRight, loadResults, saveResult, clearResults, parseNumeric } from '..
 import { GUIDES } from '../../content/registry'
 import { questionsOf, sheet, type Question } from '../../content/questions'
 import Rich from '../edu/Rich'
+import { audio } from '../../audio'
 
 const LEVEL_ORDER = ['concept', 'basic', 'intermediate', 'challenge'] as const
 const LEVEL_LABEL: Record<string, string> = {
@@ -133,7 +134,7 @@ export default function Assessment({ id }: { id: string }) {
             {q.options.map((o, k) => {
               const state = !reveal ? undefined : k === q.correct ? 'ok' : k === selected ? 'bad' : 'dim'
               return <label key={k} className="ns-option" data-state={state}>
-                <input type="radio" name={`${id}-${q.id}`} checked={selected === k} disabled={done} onChange={() => setPick(p => ({ ...p, [q.id]: k }))} />
+                <input type="radio" name={`${id}-${q.id}`} checked={selected === k} disabled={done} onChange={() => { setPick(p => ({ ...p, [q.id]: k })); if (!exam && k === q.correct) audio.playSfx('correct') }} />
                 <span className="ns-option-key" aria-hidden="true">{String.fromCharCode(65 + k)}</span>
                 <span className="ns-option-text"><Rich text={o} /></span>
                 <span className="ns-option-mark" aria-hidden="true" />
@@ -148,7 +149,7 @@ export default function Assessment({ id }: { id: string }) {
                 placeholder="e.g. 0.154 or 1.54e-1" value={typedValue} disabled={done}
                 aria-invalid={typedValue.trim() !== '' && parseNumeric(typedValue) === null}
                 onChange={e => { setTyped(t => ({ ...t, [q.id]: e.target.value })); setShown(s => ({ ...s, [q.id]: false })) }} />
-              {!exam && <button type="button" className="ns-btn ns-btn-quiet" onClick={() => setShown(s => ({ ...s, [q.id]: !s[q.id] }))}>{shown[q.id] ? 'Hide check' : 'Check answer'}</button>}
+              {!exam && <button type="button" className="ns-btn ns-btn-quiet" onClick={() => { if (!shown[q.id] && numericCorrect) audio.playSfx('correct'); setShown(s => ({ ...s, [q.id]: !s[q.id] })) }}>{shown[q.id] ? 'Hide check' : 'Check answer'}</button>}
             </div>
             <p className="ns-hint">{typedValue.trim() !== '' && parseNumeric(typedValue) === null ? 'Enter a finite decimal or scientific-notation number.' : 'Decimals, negative signs and scientific notation are accepted. Rounding within the stated tolerance earns credit.'}</p>
           </div>}
@@ -165,7 +166,7 @@ export default function Assessment({ id }: { id: string }) {
     </ol>
 
     <div className="ns-assess-foot">
-      {exam && !done && <button type="button" className="ns-btn ns-btn-primary" onClick={() => setDone(true)}>Submit examination</button>}
+      {exam && !done && <button type="button" className="ns-btn ns-btn-primary" onClick={() => { setDone(true); audio.playSfx('complete') }}>Submit examination</button>}
       <button type="button" className="ns-btn" onClick={restart}>{done ? 'Start again' : 'Reset answers'}</button>
       <span className="ns-foot-spacer" />
       <a className="ns-btn ns-btn-quiet" download={`${id}-questions.txt`} href={file(false)}>Question sheet</a>

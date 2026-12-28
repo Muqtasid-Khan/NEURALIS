@@ -4,3 +4,6 @@ dist
 # Local audit artifacts (not part of the app)
 .artifacts/
 dist-audit/
+
+# local verification build output
+dist-verify/

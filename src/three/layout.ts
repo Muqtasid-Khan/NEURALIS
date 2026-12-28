@@ -14,4 +14,4 @@ export const GALAXY_KINDS: GalaxyKind[] = ['barred', 'elliptical', 'grand-spiral
 export const galaxyKind = (i: number): GalaxyKind => GALAXY_KINDS[i % GALAXY_KINDS.length]
 /** Size (in sprite units) of the luminous core glow per kind; 0 = none. */
 export const CORE_SIZE: Record<GalaxyKind, number> = { 'grand-spiral': 9, barred: 8, elliptical: 15, ring: 5, nebula: 0, lorenz: 3, collision: 6, globular: 13, lattice: 9, 'polar-ring': 7 }
-export const GALAXY_POINTS = { full: 5200, low: 3000 }
+export const GALAXY_POINTS = { full: 6800, low: 3600 }

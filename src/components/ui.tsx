@@ -14,7 +14,7 @@ export const Stat = ({ k, v }: { k: string; v: string | number }) => (
       style={{ color: 'var(--text)', fontVariantNumeric: 'tabular-nums lining-nums', whiteSpace: 'nowrap', scrollbarWidth: 'thin' }}>{typeof v === 'number' ? formatNumber(v) : v}</div>
   </div>)
 export const Lab = ({ title, intro, math, controls, children, note }: { title: string; intro: string; math: ReactNode; controls: ReactNode; children: ReactNode; note: string }) => (
-  <section className="min-w-0 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+  <section className="min-w-0 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10" data-lab="interactive">
     <h1 className="font-display text-4xl mb-2">{title}</h1><p className="max-w-2xl mb-4" style={{ color: 'var(--muted)' }}>{intro}</p>
     <div className="min-w-0 max-w-full overflow-x-auto font-mono text-sm border-l-2 pl-4 mb-8 border-teal space-y-1">{math}</div>
     <div className="grid min-w-0 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] gap-6 lg:gap-8"><div className="min-w-0">{controls}</div><div className="min-w-0 max-w-full overflow-hidden">{children}</div></div>

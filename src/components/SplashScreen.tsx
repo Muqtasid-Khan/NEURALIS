@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SceneBoundary } from '../three/light'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
+import AudioControl from '../audio/AudioControl'
 
 const SplashScene = lazy(() => import('../three/SplashScene'))
 export default function SplashScreen() {
@@ -61,7 +62,10 @@ export default function SplashScreen() {
 
     <header className="ns-splash-top">
       <img className="ns-splash-brand" src="/noesitara-logo.svg?v=3" alt="NOESITARA" />
-      <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>{c['intro.skip']} <span aria-hidden="true">→</span></button>
+      <div className="ns-splash-actions">
+        <AudioControl variant="splash" />
+        <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>{c['intro.skip']} <span aria-hidden="true">→</span></button>
+      </div>
     </header>
 
     <div className="ns-splash-copy" style={{ opacity: 0 }}>

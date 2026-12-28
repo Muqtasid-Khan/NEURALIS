@@ -20,7 +20,7 @@ export function Range({ label, v, set, min, max, step }: { label: string; v: num
 }
 
 export function LabShell({ title, lead, math, controls, children, note }: { title: string; lead: string; math?: React.ReactNode; controls: React.ReactNode; children: React.ReactNode; note?: string }) {
-  return <section className="edu-lab-inner" aria-label={title}>
+  return <section className="edu-lab-inner" data-lab="interactive" aria-label={title}>
     <div className="edu-lab-head">
       <h3>{title}</h3>
       <p>{lead}</p>

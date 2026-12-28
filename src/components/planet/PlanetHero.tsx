@@ -20,14 +20,15 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color])
   const sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color])
   const light = useMemo(() => new THREE.Vector3(3.2, 2.4, 4.5), [])
-  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, color, profile.seed, sun, 4, true, light), [profile, color, sun, light])
+  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, color, profile.seed, sun, 4, true, light, profile.weatherIndex), [profile, color, sun, light])
   const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.28, light), [profile, light])
-  const cloud = useMemo(() => profile.kind === 'terran' ? makeCloudMaterial(profile.seed, sun, 4, light) : null, [profile, sun, light])
+  const cloud = useMemo(() => (profile.kind === 'terran' || profile.kind === 'storm') ? makeCloudMaterial(profile.seed, sun, 4, light, profile.kind === 'storm' ? 1 : 0) : null, [profile, sun, light])
   const ring = useMemo(() => {
     if (!profile.ringed) return null
     const [inner, outer] = ringBounds(1)
     return makeRingMaterial(new THREE.Color(styleFor(profile.kind, profile.variant).c3).lerp(color, 0.15), profile.seed, inner, outer, 1, light)
   }, [profile, color, light])
+  const [ringInner, ringOuter] = ringBounds(1)
   const hue = orbitFor(planetIndex, galaxy.planets.length).hue
   const spinner = useRef<THREE.Mesh>(null)
   const clouds = useRef<THREE.Mesh>(null)
@@ -57,7 +58,7 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
       <group rotation={[profile.tilt, hue * 0.55, profile.tilt * 0.4]}>
         <mesh ref={spinner} geometry={surface} material={material} />
         {cloud && <mesh ref={clouds} scale={1.014} geometry={surface} material={cloud} />}
-        {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[1.48, 2.48, 128]} /></mesh>}
+        {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, 128]} /></mesh>}
       </group>
       <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
     </group>

@@ -4,6 +4,7 @@ import SceneHost from '../components/SceneHost'
 import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
 import SplashScreen from '../components/SplashScreen'
+import AudioControl from '../audio/AudioControl'
 
 const UniverseScene = lazy(() => import('../three/UniverseScene'))
 const noLandingNavigation = () => {}
@@ -33,7 +34,10 @@ export default function LandingPage() {
 
       <header className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 pt-6 sm:px-10 sm:pt-8 lg:px-14">
         <img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-9 w-auto sm:h-10" />
-        <Link to="/admin" className="pointer-events-auto rounded-full border border-[#c6a875]/45 bg-[#0b1420]/65 px-4 py-2 text-[11px] font-semibold tracking-[.12em] text-[#e8d5b2] backdrop-blur-md transition hover:border-[#c6a875] hover:bg-[#172536]">ADMIN LOGIN</Link>
+        <div className="landing-actions">
+          <AudioControl variant="landing" />
+          <Link to="/admin" className="pointer-events-auto rounded-full border border-[#c6a875]/45 bg-[#0b1420]/65 px-4 py-2 text-[11px] font-semibold tracking-[.12em] text-[#e8d5b2] backdrop-blur-md transition hover:border-[#c6a875] hover:bg-[#172536]">ADMIN LOGIN</Link>
+        </div>
       </header>
 
       <section className="pointer-events-none absolute inset-x-0 bottom-0 top-24 z-10 flex items-center px-6 pb-8 sm:top-28 sm:px-10 sm:pb-10 lg:px-14">
