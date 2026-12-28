@@ -28,7 +28,7 @@ const MASTER_TRIM = 0.55
 const FADE_HALF = 3.5
 const FADE_FULL = 8.5
 /** Effects bus trim, relative to the master. */
-const SFX_TRIM = 0.9
+const SFX_TRIM = 1.2
 
 export type GalaxyTimbre = 'organ' | 'strings' | 'glass' | 'brass'
 
@@ -362,7 +362,7 @@ export class SoundscapeEngine implements EngineLike {
     if (!this.running || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
     const g = this.musicBus.gain
-    const target = this.musicVolume * 0.9
+    const target = this.musicVolume * 0.58
     try {
       g.cancelScheduledValues(now)
       g.setValueAtTime(Math.max(0, g.value), now)
@@ -477,7 +477,7 @@ export class SoundscapeEngine implements EngineLike {
     this.running = true
     this.stopToken++
     const g = this.musicBus.gain
-    const target = this.musicVolume * 0.9
+    const target = this.musicVolume * 0.58
     try {
       g.cancelScheduledValues(now)
       g.setValueAtTime(Math.max(0, g.value), now)
