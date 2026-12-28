@@ -137,7 +137,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
   return <>
     {children}
     {active && <canvas ref={canvas} className="planet-atmosphere" aria-hidden="true" />}
-    {active && <SettledWeather key={planetId} family={weather} />}
+    {active && weather && <SettledWeather key={planetId} family={weather} />}
     <button type="button" className="planet-atmosphere-toggle" aria-pressed={active}
       disabled={reduced} title={reduced ? 'Enable motion to use atmospheres' : 'Toggle planetary atmosphere'}
       onClick={() => {
