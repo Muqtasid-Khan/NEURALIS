@@ -26,7 +26,7 @@ function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHo
     mat.uniforms.uOpacity.value = Math.min(1, 0.8 + (o.glow - 0.16) * 0.5); coreMat.uniforms.uOpacity.value = 0.55 + (o.glow - 0.16) * 0.9
   })
   const over = (e: { stopPropagation: () => void }) => { e.stopPropagation(); setHovered(true); audio.hoverGalaxy(galaxy.id); onHover(galaxy.id); announce('planet') }
-  const out = () => { setHovered(false); onHover(null); announce('none') }
+  const out = () => { setHovered(false); audio.hoverGalaxy(null); onHover(null); announce('none') }
   const active = hovered || selected
   const register = useCallback((g: THREE.Group | null) => { if (g) targets.current.set(galaxy.id, g); else targets.current.delete(galaxy.id) }, [galaxy.id, targets])
   return (
@@ -53,7 +53,7 @@ const CANVAS = { camera: { position: [0, 12, 43] as [number, number, number], fo
 export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
   const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
-  useEffect(() => { if (entering && !reduced) audio.startTransition('galaxy'); else audio.stopTransition() }, [entering, reduced])
+  useEffect(() => { if (entering && !reduced) audio.startTransition('galaxy'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
   useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
   const density = tier === 'high' ? 1 : tier === 'balanced' ? 0.62 : 0.34
