@@ -191,6 +191,7 @@ export class SoundscapeEngine implements EngineLike {
   private weatherToneOsc: OscillatorNode | null = null
   private weatherToneGain: GainNode | null = null
   private transitionGain: GainNode | null = null
+  private transitionReverbSend: GainNode | null = null
   private transitionNodes: AudioScheduledSourceNode[] = []
 
   private clusters: { gain: GainNode; sources: AudioScheduledSourceNode[] }[] = []
@@ -486,6 +487,7 @@ export class SoundscapeEngine implements EngineLike {
     const reverbSend = this.ctx.createGain()
     reverbSend.gain.value = kind === 'galaxy' ? 1.12 : 1.2
     out.connect(reverbSend); reverbSend.connect(this.sfxRevSend)
+    this.transitionReverbSend = reverbSend
     this.transitionGain = out
     const low = this.ctx.createOscillator()
     low.type = 'sine'
@@ -530,9 +532,10 @@ export class SoundscapeEngine implements EngineLike {
       gain.gain.linearRampToValueAtTime(0.0001, now + 0.32)
     } catch { /* ignore */ }
     const nodes = this.transitionNodes
+    const reverbSend = this.transitionReverbSend
     for (const node of nodes) { try { node.stop(now + 0.38) } catch { /* ignore */ } }
-    this.transitionNodes = []; this.transitionGain = null
-    this.later(500, () => { for (const node of nodes) { try { node.disconnect() } catch { /* ignore */ } }; try { gain.disconnect() } catch { /* ignore */ } })
+    this.transitionNodes = []; this.transitionGain = null; this.transitionReverbSend = null
+    this.later(500, () => { for (const node of nodes) { try { node.disconnect() } catch { /* ignore */ } }; try { gain.disconnect() } catch { /* ignore */ }; try { reverbSend?.disconnect() } catch { /* ignore */ } })
   }
 
   startMusic(): void {
