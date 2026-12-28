@@ -190,6 +190,8 @@ export class SoundscapeEngine implements EngineLike {
   private weatherLfoGain: GainNode | null = null
   private weatherToneOsc: OscillatorNode | null = null
   private weatherToneGain: GainNode | null = null
+  private transitionGain: GainNode | null = null
+  private transitionNodes: AudioScheduledSourceNode[] = []
 
   private clusters: { gain: GainNode; sources: AudioScheduledSourceNode[] }[] = []
   private readonly liveMusic = new Set<AudioScheduledSourceNode>()
@@ -471,6 +473,47 @@ export class SoundscapeEngine implements EngineLike {
     }
   }
 
+  /** Procedural spatial travel layer; its pitch path is smooth, not a repeating siren. */
+  startTransition(kind: 'galaxy' | 'planet'): void {
+    if (this.ctx.state !== 'running' || this.disposed) return
+    this.stopTransition()
+    const now = this.ctx.currentTime
+    const out = this.ctx.createGain()
+    out.gain.setValueAtTime(0.0001, now)
+    out.gain.linearRampToValueAtTime(kind === 'galaxy' ? 0.105 : 0.068, now + 0.42)
+    out.connect(this.sfxBus); out.connect(this.sfxRevSend)
+    this.transitionGain = out
+    const low = this.ctx.createOscillator()
+    low.type = 'sine'
+    low.frequency.setValueAtTime(kind === 'galaxy' ? 43 : 61, now)
+    low.frequency.linearRampToValueAtTime(kind === 'galaxy' ? 78 : 38, now + 1.8)
+    const lowGain = this.ctx.createGain(); lowGain.gain.value = kind === 'galaxy' ? 0.42 : 0.3
+    low.connect(lowGain); lowGain.connect(out)
+    const air = this.ctx.createOscillator()
+    air.type = 'triangle'
+    air.frequency.setValueAtTime(kind === 'galaxy' ? 122 : 171, now)
+    air.frequency.linearRampToValueAtTime(kind === 'galaxy' ? 292 : 96, now + 1.65)
+    const airGain = this.ctx.createGain(); airGain.gain.value = 0.1
+    air.connect(airGain); airGain.connect(out)
+    this.transitionNodes = [low, air]
+    for (const node of this.transitionNodes) { try { node.start(now) } catch { /* ignore */ } }
+  }
+
+  stopTransition(): void {
+    const gain = this.transitionGain
+    if (!gain) return
+    const now = this.ctx.currentTime
+    try {
+      gain.gain.cancelScheduledValues(now)
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now)
+      gain.gain.linearRampToValueAtTime(0.0001, now + 0.32)
+    } catch { /* ignore */ }
+    const nodes = this.transitionNodes
+    for (const node of nodes) { try { node.stop(now + 0.38) } catch { /* ignore */ } }
+    this.transitionNodes = []; this.transitionGain = null
+    this.later(500, () => { for (const node of nodes) { try { node.disconnect() } catch { /* ignore */ } }; try { gain.disconnect() } catch { /* ignore */ } })
+  }
+
   startMusic(): void {
     if (this.running || this.disposed || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
@@ -523,6 +566,7 @@ export class SoundscapeEngine implements EngineLike {
     this.timers.clear()
     this.stopAllMusic()
     this.stopAllSfx()
+    this.stopTransition()
   }
 
   // ── music internals ────────────────────────────────────────────────────────
@@ -1029,6 +1073,11 @@ export class SoundscapeEngine implements EngineLike {
     if (this.ctx.state !== 'running' || this.disposed) return
     const at = this.ctx.currentTime + Math.max(0, delaySeconds)
     const root = this.current.root
+    if (name === 'hover') {
+      this.softTone('sfx', at, 84 + root, 'sine', 0.026, 0.012, 0.17, 0)
+      this.softTone('sfx', at + 0.045, 91 + root, 'sine', 0.013, 0.01, 0.22, 0.12)
+      return
+    }
     if (name === 'galaxy') {
       // Warp jump into a galaxy: a deep sub drop, a rising pressure sweep crossing the stereo field,
       // a harmonic glissando and a burst of high shimmer.
