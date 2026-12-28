@@ -183,6 +183,7 @@ export class SoundscapeEngine implements EngineLike {
   private subFifth: OscillatorNode | null = null
   private airGain: GainNode | null = null
   private environment: string | null = null
+  private environmentPlanetId: string | null = null
   private weatherFilter: BiquadFilterNode | null = null
   private weatherGain: GainNode | null = null
   private weatherLfo: OscillatorNode | null = null
@@ -408,15 +409,16 @@ export class SoundscapeEngine implements EngineLike {
     this.nextStepAt = Math.min(this.nextStepAt, at + 1.6)
   }
 
-  /** Crossfades the planet layer toward the selected planet's atmosphere family (or open-space quiet). */
-  setEnvironment(family: string | null): void {
-    if (this.environment === family) return
+  /** Crossfades to a planet-specific sonic fingerprint within its atmosphere family. */
+  setEnvironment(family: string | null, planetId: string | null = null): void {
+    if (this.environment === family && this.environmentPlanetId === planetId) return
     this.environment = family
+    this.environmentPlanetId = planetId
     if (this.ctx.state === 'running') this.applyEnvironment(this.ctx.currentTime, false)
   }
 
   private applyEnvironment(at: number, immediate: boolean): void {
-    const tone = weatherTone(this.environment)
+    const tone = this.planetTone(weatherTone(this.environment), this.environmentPlanetId)
     const ramp = (param: AudioParam, value: number, tc: number) => {
       try {
         if (immediate) param.setValueAtTime(value, at)
@@ -436,6 +438,37 @@ export class SoundscapeEngine implements EngineLike {
       ramp(this.weatherToneOsc.frequency, tone.tone || 110, 1.4)
     }
     if (this.weatherToneGain) ramp(this.weatherToneGain.gain, tone.toneGain, 1.6)
+  }
+
+  /**
+   * Give each planet a repeatable sonic fingerprint within its atmosphere family.
+   * The family supplies the broad environmental character; the planet ID selects
+   * its own resonance, filter colour, tonal interval and modulation rate. This is
+   * procedural, so no collection of 97 audio files is downloaded or kept in memory.
+   */
+  private planetTone(base: WeatherTone, planetId: string | null): WeatherTone {
+    if (!planetId) return base
+    let hash = 2166136261
+    for (let i = 0; i < planetId.length; i++) {
+      hash ^= planetId.charCodeAt(i)
+      hash = Math.imul(hash, 16777619)
+    }
+    const unit = (shift: number) => ((hash >>> shift) & 255) / 255
+    const intervals = [-5, -3, -2, 0, 2, 3, 5]
+    const semitones = intervals[hash % intervals.length]
+    const scale = Math.pow(2, semitones / 12)
+    const frequencyScale = 0.82 + unit(8) * 0.48
+    const brightnessScale = 0.78 + unit(16) * 0.44
+    const pulseScale = 0.78 + unit(24) * 0.48
+    return {
+      ...base,
+      gain: base.gain * (0.88 + unit(4) * 0.24),
+      freq: Math.max(70, Math.min(7000, base.freq * brightnessScale)),
+      lfo: base.lfo * pulseScale,
+      tone: base.tone ? Math.max(38, Math.min(2200, base.tone * scale * frequencyScale)) : 0,
+      toneGain: base.toneGain * (0.86 + unit(12) * 0.28),
+      q: Math.max(0.35, Math.min(4, base.q * (0.88 + unit(20) * 0.24))),
+    }
   }
 
   startMusic(): void {
