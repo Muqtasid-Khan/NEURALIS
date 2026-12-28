@@ -455,7 +455,7 @@ export class SoundscapeEngine implements EngineLike {
     }
     const unit = (shift: number) => ((hash >>> shift) & 255) / 255
     const intervals = [-5, -3, -2, 0, 2, 3, 5]
-    const semitones = intervals[hash % intervals.length]
+    const semitones = intervals[(hash >>> 0) % intervals.length]
     const scale = Math.pow(2, semitones / 12)
     const frequencyScale = 0.82 + unit(8) * 0.48
     const brightnessScale = 0.78 + unit(16) * 0.44
