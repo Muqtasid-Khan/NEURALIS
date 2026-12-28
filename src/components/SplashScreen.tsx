@@ -23,6 +23,13 @@ export default function SplashScreen() {
 
   useEffect(() => {
     if (!visible) return
+    const timer = window.setTimeout(dismiss, reduced ? 1500 : 5400)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, reduced])
+
+  useEffect(() => {
+    if (!visible) return
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismiss() }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
