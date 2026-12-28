@@ -11,7 +11,7 @@ export interface ManagerDeps {
 }
 
 /** Minimum spacing between two instances of the same effect, in milliseconds. */
-export const SFX_MIN_GAP: Record<SfxName, number> = { galaxy: 250, planet: 350, result: 1200, correct: 200, complete: 400 }
+export const SFX_MIN_GAP: Record<SfxName, number> = { galaxy: 250, planet: 350, hover: 180, result: 1200, correct: 200, complete: 400 }
 
 function safeStorage(): PrefsStorage | null {
   try {
@@ -61,6 +61,8 @@ export class AudioManager {
   private readonly lastSfx = new Map<SfxName, number>()
   private cleanups: (() => void)[] = []
   private sfxPlayed = 0
+  private hoveredGalaxy: string | null = null
+  private transitionActive = false
 
   constructor(deps: ManagerDeps = {}) {
     this.deps = deps
@@ -288,6 +290,27 @@ export class AudioManager {
     return true
   }
 
+  /** Play one quiet discovery tick when entering a different galaxy's hit area. */
+  hoverGalaxy(galaxyId: string | null): void {
+    if (!galaxyId) { this.hoveredGalaxy = null; return }
+    if (this.hoveredGalaxy === galaxyId) return
+    this.hoveredGalaxy = galaxyId
+    this.playSfx('hover')
+  }
+
+  /** Travel layer is held for the camera's actual approach and stopped on arrival. */
+  startTransition(kind: 'galaxy' | 'planet'): void {
+    if (this.transitionActive) this.engine?.stopTransition?.()
+    this.transitionActive = true
+    if (this.canPlaySfx()) this.engine?.startTransition?.(kind)
+  }
+
+  stopTransition(): void {
+    if (!this.transitionActive) return
+    this.transitionActive = false
+    this.engine?.stopTransition?.()
+  }
+
   /** Selects the weather layer (atmosphere family) for the soundtrack; null returns to open space. */
   setEnvironment(family: string | null, planetId: string | null = null): void {
     if (this.environment === family && this.environmentPlanetId === planetId) return
@@ -313,8 +336,7 @@ export class AudioManager {
     if (first) return
     const galaxyChanged = !!galaxyId && galaxyId !== prev.galaxyId
     const planetChanged = !!planetId && planetId !== prev.planetId
-    if (galaxyChanged) this.playSfx('galaxy')
-    if (planetChanged) this.playSfx('planet', galaxyChanged ? 0.45 : 0)
+    // Travel cues are driven by the camera transition, never by route changes.
   }
 
   /** Installs global gesture, visibility and laboratory-result listeners once. */
@@ -407,6 +429,8 @@ export class AudioManager {
     this.loading = null
     this.musicPlaying = false
     this.lastSfx.clear()
+    this.transitionActive = false
+    this.hoveredGalaxy = null
     this.setStatus('idle')
   }
 }
