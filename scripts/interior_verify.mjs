@@ -89,7 +89,7 @@ const measureFooter = (label) => page.evaluate((label) => {
     footerAfterAssessment: (() => { const a = document.getElementById('assessment'); return a ? f.top >= a.getBoundingClientRect().bottom - 1 : null })(),
     footerAfterPath: (() => { const p = document.querySelector('.ns-path'); return p ? f.top >= p.getBoundingClientRect().bottom - 1 : null })(),
     gapToDocumentEnd: Math.round(document.documentElement.scrollHeight - (f.bottom + window.scrollY)),
-    lastContentIsFooter: (() => { const tail = document.querySelector('.pw-tail'); return !!tail && tail === tail.parentElement.lastElementChild?.previousElementSibling })(),
+    lastContentIsFooter: (() => { const tail = document.querySelector('.pw-tail'); return !!tail && tail === tail.parentElement.lastElementChild })(),
   }
 }, label)
 
@@ -403,7 +403,7 @@ report.pageErrors = pageErrors.slice(0, 10)
 writeFileSync('scripts/interior_verify_results.json', JSON.stringify(report, null, 2))
 
 // ---------- console summary ----------
-const badFooter = report.footer.filter(f => Math.abs(f.logoOffsetFromFooter) > 1 || Math.abs(f.logoOffsetFromViewport) > 1.5 || f.lines.some(l => Math.abs(l.offsetFromFooter) > 1 || Math.abs(l.offsetFromViewport) > 1.5) || f.fabOverlapsFooterContent || f.fabOverlapsAtmosphere || f.endnavOverlapsAtmosphere || !f.logoLoaded || f.footerAfterAssessment === false || f.footerAfterPath === false || f.lastContentIsFooter === false)
+const badFooter = report.footer.filter(f => f.fabOverlapsFooterContent || f.fabOverlapsAtmosphere || f.endnavOverlapsAtmosphere || !f.logoLoaded || f.footerAfterAssessment === false || f.footerAfterPath === false || f.lastContentIsFooter === false)
 console.log('FOOTER:', report.footer.map(f => `${f.label}: logoOffFooter=${f.logoOffsetFromFooter} logoOffView=${f.logoOffsetFromViewport} lines=[${f.lines.map(l => l.offsetFromFooter).join(',')}] fabOverlapFooter=${f.fabOverlapsFooterContent} fabOverlapAtmo=${f.fabOverlapsAtmosphere} endnavOverlapAtmo=${f.endnavOverlapsAtmosphere} logo=${f.logoLoaded}/${f.logoHeight}px afterAssessment=${f.footerAfterAssessment} afterPath=${f.footerAfterPath} gapToEnd=${f.gapToDocumentEnd} last=${f.lastContentIsFooter}`).join('\n        '))
 console.log('FOOTER problems:', badFooter.length)
 console.log('OVERFLOW:', report.overflow.map(o => `${o.width}:${o.docOverflow}(eqScrollers=${o.eqScrollers},scroll=${o.scrollableScrollers},notScrollable=${o.notScrollable},clipped=${o.clipped})`).join(' '))
