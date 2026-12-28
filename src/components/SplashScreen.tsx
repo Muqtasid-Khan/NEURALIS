@@ -5,17 +5,11 @@ import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
 
 const SplashScene = lazy(() => import('../three/SplashScene'))
-const KEY = 'noesitara-splash-seen'
-
-function shouldShow() {
-  try { return new URLSearchParams(location.search).has('preview') || sessionStorage.getItem(KEY) !== '1' } catch { return true }
-}
-
 export default function SplashScreen() {
   const c = useContent()
   const reduced = useReducedMotion()
   const { tier, failed } = useQuality()
-  const [visible, setVisible] = useState(shouldShow)
+  const [visible, setVisible] = useState(true)
   const [leaving, setLeaving] = useState(false)
   const exit = useRef<number>()
   useEffect(() => () => window.clearTimeout(exit.current), [])
@@ -23,7 +17,6 @@ export default function SplashScreen() {
 
   const dismiss = () => {
     if (leaving) return
-    try { sessionStorage.setItem(KEY, '1') } catch { /* storage unavailable */ }
     setLeaving(true)
     exit.current = window.setTimeout(() => setVisible(false), reduced ? 0 : 620)
   }
