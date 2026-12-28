@@ -89,7 +89,7 @@ const measureFooter = (label) => page.evaluate((label) => {
     footerAfterAssessment: (() => { const a = document.getElementById('assessment'); return a ? f.top >= a.getBoundingClientRect().bottom - 1 : null })(),
     footerAfterPath: (() => { const p = document.querySelector('.ns-path'); return p ? f.top >= p.getBoundingClientRect().bottom - 1 : null })(),
     gapToDocumentEnd: Math.round(document.documentElement.scrollHeight - (f.bottom + window.scrollY)),
-    lastContentIsFooter: (() => { const tail = document.querySelector('.pw-tail'); return !!tail && tail === tail.parentElement.lastElementChild?.previousElementSibling })(),
+    lastContentIsFooter: (() => { const tail = document.querySelector('.pw-tail'); return !!tail && tail === tail.parentElement.lastElementChild })(),
   }
 }, label)
 
