@@ -1,5 +1,5 @@
 /** Names of the short, synthesized effects the soundscape can play. */
-export type SfxName = 'galaxy' | 'planet' | 'result' | 'correct' | 'complete'
+export type SfxName = 'galaxy' | 'planet' | 'hover' | 'result' | 'correct' | 'complete'
 
 export type AudioStatus = 'idle' | 'starting' | 'running' | 'suspended' | 'blocked' | 'unavailable'
 
@@ -36,6 +36,8 @@ export interface EngineLike {
   /** Selects the planetary weather layer (atmosphere family) or null for open space. */
   setEnvironment?(family: string | null, planetId?: string | null): void
   sfx(name: SfxName, delaySeconds?: number): void
+  startTransition?(kind: 'galaxy' | 'planet'): void
+  stopTransition?(): void
   dispose(): void
 }
 
