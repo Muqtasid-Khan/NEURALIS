@@ -34,7 +34,7 @@ export interface EngineLike {
   setSfxVolume(volume: number): void
   setGalaxy(galaxyId: string): void
   /** Selects the planetary weather layer (atmosphere family) or null for open space. */
-  setEnvironment?(family: string | null): void
+  setEnvironment?(family: string | null, planetId?: string | null): void
   sfx(name: SfxName, delaySeconds?: number): void
   dispose(): void
 }
