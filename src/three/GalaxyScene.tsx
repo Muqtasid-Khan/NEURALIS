@@ -178,7 +178,7 @@ export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSe
   useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
   // Hovering / selecting a world previews its weather layer in the adaptive soundtrack.
   useEffect(() => { audio.setEnvironment(selected ? (ATMOSPHERES[selected]?.family ?? null) : null) }, [selected])
-  useEffect(() => { if (entering && !reduced) audio.startTransition('planet'); else audio.stopTransition() }, [entering, reduced])
+  useEffect(() => { if (entering && !reduced) audio.startTransition('planet'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
   const targets = useRef(new Map<string, THREE.Object3D>())
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
   const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
