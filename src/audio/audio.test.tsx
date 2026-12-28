@@ -30,7 +30,7 @@ function makeCtx(initial: 'suspended' | 'running' = 'suspended') {
 function makeEngine() {
   return {
     startMusic: vi.fn(), stopMusic: vi.fn(), setMusicVolume: vi.fn(), setSfxVolume: vi.fn(),
-    setGalaxy: vi.fn(), sfx: vi.fn(), dispose: vi.fn(),
+    setGalaxy: vi.fn(), sfx: vi.fn(), startTransition: vi.fn(), stopTransition: vi.fn(), dispose: vi.fn(),
   }
 }
 
