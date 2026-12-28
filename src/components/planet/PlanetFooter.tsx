@@ -12,24 +12,43 @@ const REPO = 'https://github.com/Muqtasid-Khan/NEURALIS'
 export default function PlanetFooter({ galaxy }: { galaxy: Galaxy }) {
   const c = useContent()
   const ref = useRef<HTMLElement>(null)
-  // While the footer is on screen, the floating buttons turn see-through so the links stay readable.
+  // The footer is the bottom of the page, so the floating buttons ride up above it as it scrolls into view.
   useEffect(() => {
     const el = ref.current, root = document.documentElement
-    if (!el || typeof IntersectionObserver === 'undefined') return
-    const io = new IntersectionObserver(([e]) => root.toggleAttribute('data-footer-visible', e.isIntersecting))
-    io.observe(el)
-    return () => { io.disconnect(); root.removeAttribute('data-footer-visible') }
+    if (!el) return
+    const lift = () => {
+      const visible = window.innerHeight - el.getBoundingClientRect().top
+      root.style.setProperty('--footer-lift', Math.round(Math.max(0, Math.min(visible, window.innerHeight - 160))) + 'px')
+    }
+    lift()
+    window.addEventListener('scroll', lift, { passive: true })
+    window.addEventListener('resize', lift)
+    const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(lift)
+    ro?.observe(document.body)
+    return () => {
+      window.removeEventListener('scroll', lift)
+      window.removeEventListener('resize', lift)
+      ro?.disconnect()
+      root.style.removeProperty('--footer-lift')
+    }
   }, [])
-  return <div className="pw-tail">
+  return <>
+    <div className="pw-tail">
     <div className="pw-endnav" aria-label="Planet navigation">
       <Link to={'/galaxy/' + galaxy.id}>← Back to {galaxy.short}</Link>
       <Link to="/universe">Universe ↑</Link>
     </div>
+    </div>
     <footer ref={ref} className="pw-footer" aria-label="NOESITARA footer">
       <div className="pw-footer-grid">
         <div className="pw-footer-brand">
-          <img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="pw-footer-logo" />
-          <p>Mathematics · Machine Learning</p>
+          <div className="pw-footer-lockup">
+            <img src="/favicon.svg" alt="" className="pw-footer-logo" />
+            <div>
+              <p className="pw-footer-title">NOESITARA</p>
+              <p>Mathematics · Machine Learning</p>
+            </div>
+          </div>
           <p className="pw-footer-motto">Explore the Mathematics Behind Intelligence.</p>
           <p className="pw-footer-about">A learning universe where each planet connects theory, worked examples and practice.</p>
         </div>
@@ -54,7 +73,7 @@ export default function PlanetFooter({ galaxy }: { galaxy: Galaxy }) {
         <nav aria-labelledby="pwf-connect">
           <h2 id="pwf-connect">Connect</h2>
           <ul>
-            <li><a href={REPO} target="_blank" rel="noopener noreferrer">GitHub repository</a></li>
+            <li><a href="https://github.com/Muqtasid-Khan" target="_blank" rel="noopener noreferrer">GitHub profile</a></li>
           </ul>
         </nav>
       </div>
@@ -64,5 +83,5 @@ export default function PlanetFooter({ galaxy }: { galaxy: Galaxy }) {
         <p className="pw-footer-line">{c['footer.tagline']}</p>
       </div>
     </footer>
-  </div>
+  </>
 }

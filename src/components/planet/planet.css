@@ -150,10 +150,12 @@
 .pw-endnav a:hover { color: var(--accent); }
 
 /* Four-column planet footer: part of the reading page, never of a galaxy scene */
-.pw-footer { margin-top: 18px; padding: 18px 20px 10px; background: #07111c; color: #e9e0cf; border-top: 2px solid #c9a66b; font-size: 12px; line-height: 1.45; }
+.pw-footer { margin: 0; padding: 18px 20px 10px; background: #07111c; color: #e9e0cf; border-top: 2px solid #c9a66b; font-size: 12px; line-height: 1.45; }
 .pw-footer-grid { display: grid; grid-template-columns: 1.7fr 1fr 1.2fr 1fr; gap: 20px; }
 .pw-footer p { margin: 0 0 3px; }
-.pw-footer-logo { display: block; width: min(160px, 100%); height: auto; margin-bottom: 6px; }
+.pw-footer-lockup { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.pw-footer-logo { flex: none; width: 68px; height: 68px; }
+.pw-footer .pw-footer-title { margin: 0; font-family: var(--font-display, serif); font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: .08em; color: #e8c98f; }
 .pw-footer-motto { color: #c9a66b; }
 .pw-footer h2 { margin: 0 0 4px; font-family: var(--font-display, serif); font-size: 14px; color: #c9a66b; }
 .pw-footer ul { list-style: none; margin: 0; padding: 0; }
@@ -168,13 +170,15 @@
   .pw-footer-grid { gap: 10px 14px; }
   .pw-footer-brand, .pw-footer-grid nav:last-child { grid-column: 1 / -1; }
   .pw-footer-about, .pw-footer-motto { display: none; }
+  .pw-footer-lockup { gap: 12px; margin-bottom: 0; }
+  .pw-footer-logo { width: 56px; height: 56px; }
+  .pw-footer .pw-footer-title { font-size: 25px; }
 }
 @media (prefers-reduced-motion: reduce) { .pw-footer a { transition: none; } }
 .pw-reduced .pw-footer a { transition: none; }
 
-/* Floating buttons stay on top, see-through over the footer and solid on hover or keyboard focus */
-:root[data-footer-visible] .pc-fab[aria-expanded='false'], :root[data-footer-visible] .planet-atmosphere-toggle { opacity: .45; }
-:root[data-footer-visible] .pc-fab:is(:hover, :focus-visible), :root[data-footer-visible] .planet-atmosphere-toggle:is(:hover, :focus-visible) { opacity: 1; }
+/* Floating buttons sit just above the footer; the open contents panel stays anchored to the corner */
+.pc-fab[aria-expanded='false'], .planet-atmosphere-toggle { translate: 0 calc(-1 * var(--footer-lift, 0px)); }
 
 /* Single Planet Contents control */
 .pc-fab {
