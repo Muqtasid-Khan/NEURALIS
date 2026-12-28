@@ -1,40 +1,53 @@
 {
- "base": "http://127.0.0.1:5173",
- "startedAt": "2026-12-28T10:43:55.193Z",
+ "base": "http://127.0.0.1:5174",
+ "startedAt": "2026-12-28T17:19:41.212Z",
  "checks": [
   {
-   "name": "no AudioContext before any user gesture (no autoplay)",
-   "pass": true,
-   "detail": {
-    "contexts": 0,
-    "oscillatorsCreated": 0,
-    "oscillatorsActive": 0,
-    "buffersCreated": 0,
-    "state": null
-   }
-  },
-  {
-   "name": "intro screen offers an explicit Enable sound control",
-   "pass": true,
-   "detail": "ENABLE SOUND"
-  },
-  {
-   "name": "explicit click creates exactly one running AudioContext",
+   "name": "soundscape starts by itself on visit (one context, voices active, no click)",
    "pass": true,
    "detail": {
     "contexts": 1,
-    "oscillatorsCreated": 16,
-    "oscillatorsActive": 16,
-    "buffersCreated": 1,
+    "oscillatorsCreated": 42,
+    "oscillatorsActive": 42,
+    "buffersCreated": 4,
     "state": "running"
    }
   },
   {
-   "name": "music starts after the gesture (voices active)",
+   "name": "intro screen reports the sound playing",
+   "pass": true,
+   "detail": "SOUND ON"
+  },
+  {
+   "name": "default levels are gentle and sound is on by default",
    "pass": true,
    "detail": {
-    "active": 16,
-    "created": 16
+    "enabled": true,
+    "muted": false,
+    "music": true,
+    "sfx": true,
+    "musicVolume": 0.32,
+    "sfxVolume": 0.4,
+    "status": "running"
+   }
+  },
+  {
+   "name": "first gesture resumes the single AudioContext",
+   "pass": true,
+   "detail": {
+    "contexts": 1,
+    "oscillatorsCreated": 44,
+    "oscillatorsActive": 21,
+    "buffersCreated": 6,
+    "state": "running"
+   }
+  },
+  {
+   "name": "music fades in after the gesture (voices active)",
+   "pass": true,
+   "detail": {
+    "active": 21,
+    "created": 44
    }
   },
   {
@@ -47,24 +60,37 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "active": 20,
-    "firstActive": 16
+    "state": "running",
+    "active": 22,
+    "firstActive": 21
    }
   },
   {
-   "name": "moving into a galaxy triggers the spatial whoosh effect",
+   "name": "moving into a galaxy triggers the warp-jump effect",
    "pass": true,
    "detail": {
-    "before": 1,
-    "after": 2
+    "before": {
+     "sfxPlayed": 0
+    },
+    "after": {
+     "sfxPlayed": 1
+    },
+    "createdBefore": 49,
+    "createdAfter": 97
    }
   },
   {
-   "name": "entering a planet plays the arrival bloom",
+   "name": "entering a planet plays the atmospheric-arrival bloom",
    "pass": true,
    "detail": {
-    "createdBefore": 35,
-    "createdAfter": 46,
+    "statsBeforePlanet": {
+     "sfxPlayed": 1
+    },
+    "statsAfterPlanet": {
+     "sfxPlayed": 2
+    },
+    "createdBefore": 99,
+    "createdAfter": 129,
     "contexts": 1
    }
   },
@@ -75,7 +101,7 @@
     "x": 913.796875,
     "y": 55,
     "width": 312,
-    "height": 309.625
+    "height": 325.890625
    }
   },
   {
@@ -103,11 +129,15 @@
    }
   },
   {
-   "name": "no effects play while effects are switched off (music chimes are not effects)",
+   "name": "no effects play while effects are switched off (music continues)",
    "pass": true,
    "detail": {
-    "beforeBuffers": 3,
-    "afterBuffers": 3,
+    "before": {
+     "sfxPlayed": 2
+    },
+    "after": {
+     "sfxPlayed": 2
+    },
     "contexts": 1
    }
   },
@@ -129,7 +159,7 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "active": 16,
+    "active": 26,
     "state": "running"
    }
   },
@@ -139,20 +169,20 @@
    "detail": 1
   },
   {
-   "name": "reload never autoplays before a gesture",
+   "name": "reload auto-starts on one context without a gesture",
    "pass": true,
    "detail": {
-    "contexts": 0,
-    "oscillatorsCreated": 0,
-    "oscillatorsActive": 0,
-    "buffersCreated": 0,
-    "state": null
+    "contexts": 1,
+    "oscillatorsCreated": 26,
+    "oscillatorsActive": 26,
+    "buffersCreated": 3,
+    "state": "running"
    }
   },
   {
    "name": "persisted-on state is shown on the control after reload",
    "pass": true,
-   "detail": "Enable NOESITARA soundscape"
+   "detail": "Mute NOESITARA soundscape"
   },
   {
    "name": "mixer restores persisted volumes and switches after reload",
@@ -173,7 +203,7 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "active": 16
+    "active": 45
    }
   },
   {
@@ -189,6 +219,32 @@
    "name": "mixer explains that audio is unavailable",
    "pass": true,
    "detail": "Audio is not available in this browser. Every lesson, laboratory and assessment "
+  },
+  {
+   "name": "blocked autoplay keeps the score ready but silent",
+   "pass": true,
+   "detail": {
+    "enabled": true,
+    "muted": false,
+    "music": true,
+    "sfx": true,
+    "musicVolume": 0.32,
+    "sfxVolume": 0.4,
+    "status": "blocked"
+   }
+  },
+  {
+   "name": "control invites the first tap while autoplay is blocked",
+   "pass": true,
+   "detail": "TAP FOR SOUND"
+  },
+  {
+   "name": "first ordinary gesture starts the soundtrack without touching the sound control",
+   "pass": true,
+   "detail": {
+    "status": "running",
+    "startedLabel": "Mute NOESITARA soundscape"
+   }
   },
   {
    "name": "[390] intro header control fits beside the skip button",
@@ -216,7 +272,7 @@
     "x": 12,
     "y": 66,
     "width": 366,
-    "height": 293.359375
+    "height": 309.625
    }
   },
   {
@@ -224,28 +280,28 @@
    "pass": true,
    "detail": {
     "hudAudio": {
-     "x": 138.515625,
+     "x": 146.515625,
      "y": 14.390625,
      "width": 65,
      "height": 28
     },
     "motion": {
-     "x": 211.515625,
+     "x": 217.515625,
      "y": 14.59375,
      "width": 83.359375,
      "height": 27.59375
     },
     "crumbs": {
-     "x": 16,
-     "y": 50,
-     "width": 157.5,
-     "height": 15
+     "x": 12,
+     "y": 40,
+     "width": 131.25,
+     "height": 21.03125
     },
     "logo": {
-     "x": 16,
+     "x": 12,
      "y": 16,
-     "width": 157.5,
-     "height": 24
+     "width": 131.25,
+     "height": 20
     }
    }
   },
@@ -256,7 +312,7 @@
     "x": 12,
     "y": 112,
     "width": 366,
-    "height": 293.359375
+    "height": 309.625
    }
   },
   {
@@ -279,7 +335,7 @@
     "x": 12,
     "y": 92,
     "width": 366,
-    "height": 293.359375
+    "height": 309.625
    }
   },
   {
@@ -308,7 +364,7 @@
     "x": 12,
     "y": 66,
     "width": 336,
-    "height": 293.359375
+    "height": 309.625
    }
   },
   {
@@ -316,28 +372,28 @@
    "pass": true,
    "detail": {
     "hudAudio": {
-     "x": 108.515625,
+     "x": 116.515625,
      "y": 14.390625,
      "width": 65,
      "height": 28
     },
     "motion": {
-     "x": 181.515625,
+     "x": 187.515625,
      "y": 14.59375,
      "width": 83.359375,
      "height": 27.59375
     },
     "crumbs": {
-     "x": 16,
-     "y": 50,
-     "width": 157.5,
-     "height": 15
+     "x": 12,
+     "y": 40,
+     "width": 131.25,
+     "height": 21.03125
     },
     "logo": {
-     "x": 16,
+     "x": 12,
      "y": 16,
-     "width": 157.5,
-     "height": 24
+     "width": 131.25,
+     "height": 20
     }
    }
   },
@@ -348,7 +404,7 @@
     "x": 12,
     "y": 112,
     "width": 336,
-    "height": 293.359375
+    "height": 309.625
    }
   },
   {
@@ -371,16 +427,16 @@
     "x": 12,
     "y": 92,
     "width": 336,
-    "height": 293.359375
+    "height": 309.625
    }
   },
   {
    "name": "[1440] landing header holds the sound pill beside Admin login",
    "pass": true,
    "detail": {
-    "x": 1100.203125,
+    "x": 1127.40625,
     "y": 33,
-    "width": 283.796875,
+    "width": 256.59375,
     "height": 38
    }
   },
@@ -393,9 +449,9 @@
    "name": "[1920] landing header holds the sound pill beside Admin login",
    "pass": true,
    "detail": {
-    "x": 1580.203125,
+    "x": 1607.40625,
     "y": 33,
-    "width": 283.796875,
+    "width": 256.59375,
     "height": 38
    }
   },
@@ -433,5 +489,5 @@
   ".artifacts/audio/desktop-1440-mixer-light.png",
   ".artifacts/audio/desktop-1920-landing-header.png"
  ],
- "finishedAt": "2026-12-28T10:46:17.105Z"
+ "finishedAt": "2026-12-28T17:22:26.489Z"
 }

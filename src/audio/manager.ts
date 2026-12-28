@@ -36,9 +36,11 @@ function defaultCreateContext(): AudioContextLike | null {
  * Centralised audio manager for NOESITARA.
  *
  * One instance owns at most one AudioContext and one soundscape engine, so navigating
- * between routes never starts a second soundtrack. Playback only begins after an explicit
- * user gesture; persisted preferences are restored on the next visit, but the first
- * gesture of that visit is still required before the context resumes.
+ * between routes never starts a second soundtrack. The soundscape starts automatically on
+ * a visit when the saved preferences allow it; the engine fades it in slowly at a low level.
+ * Browsers that block audio until a user gesture leave the manager in the 'blocked' state,
+ * and the first pointer, key or touch resumes playback, so the visitor never has to find
+ * the sound button. Visitors who muted the sound stay muted.
  */
 export class AudioManager {
   private prefs: AudioPrefs
@@ -57,6 +59,7 @@ export class AudioManager {
   private hidden = false
   private readonly lastSfx = new Map<SfxName, number>()
   private cleanups: (() => void)[] = []
+  private sfxPlayed = 0
 
   constructor(deps: ManagerDeps = {}) {
     this.deps = deps
@@ -74,6 +77,9 @@ export class AudioManager {
 
   /** The current route, exposed for diagnostics and tests. */
   getRoute() { return { ...this.route } }
+
+  /** Lightweight counters for verification scripts. */
+  getStats() { return { sfxPlayed: this.sfxPlayed } }
 
   private makeSnapshot(): AudioSnapshot {
     const p = this.prefs
@@ -127,6 +133,15 @@ export class AudioManager {
   }
 
   /**
+   * Starts the soundscape automatically on a visit when the saved preferences allow it.
+   * The engine fades in gently; if the browser blocks autoplay the first gesture resumes it.
+   */
+  async autoStart(): Promise<boolean> {
+    if (this.status === 'unavailable' || !this.prefs.enabled || this.prefs.muted) return false
+    return this.start()
+  }
+
+  /**
    * Boots the AudioContext and engine once. Safe to call repeatedly: later calls only
    * resume a suspended context or retry after a blocked resume.
    */
@@ -139,7 +154,7 @@ export class AudioManager {
     }
     if (!this.loading) this.loading = this.boot()
     await this.loading
-    return this.status === 'running'
+    return this.status === 'running' || this.status === 'starting'
   }
 
   private async boot(): Promise<void> {
@@ -153,7 +168,8 @@ export class AudioManager {
     }
     this.ctx = ctx
     ctx.onstatechange = () => this.sync()
-    // Resume synchronously while the user gesture is still active; browsers may reject otherwise.
+    // Resume synchronously while a user gesture may still be active. Outside a gesture some browsers
+    // keep this pending or reject it; either way ctx.onstatechange / sync() reconcile the state.
     let resumed: Promise<void>
     try { resumed = Promise.resolve(ctx.resume()) } catch { resumed = Promise.resolve() }
     resumed.catch(() => { /* handled through ctx.state */ })
@@ -174,9 +190,10 @@ export class AudioManager {
       this.setStatus('unavailable')
       return
     }
-    await resumed.catch(() => { /* handled through ctx.state in sync() */ })
     this.loading = null
     this.sync()
+    // If the browser lifts the autoplay block on its own, the state change starts the music.
+    Promise.resolve(resumed).then(() => this.sync(), () => this.sync())
   }
 
   private async resumeContext(): Promise<void> {
@@ -199,7 +216,7 @@ export class AudioManager {
   private sync() {
     if (!this.ctx || !this.engine) return
     if (this.ctx.state !== 'running') {
-      this.setStatus(this.hidden ? 'suspended' : this.prefs.enabled ? 'blocked' : 'idle')
+      this.setStatus(this.hidden ? 'suspended' : this.prefs.enabled && !this.prefs.muted ? 'blocked' : 'idle')
       return
     }
     this.engine.setSfxVolume(this.prefs.sfxVolume)
@@ -265,6 +282,7 @@ export class AudioManager {
     const last = this.lastSfx.get(name)
     if (last !== undefined && now - last < SFX_MIN_GAP[name]) return false
     this.lastSfx.set(name, now)
+    this.sfxPlayed++
     this.engine.sfx(name, delaySeconds)
     return true
   }
@@ -332,7 +350,11 @@ export class AudioManager {
 
   private async onGesture() {
     if (!this.prefs.enabled || this.prefs.muted || this.status === 'unavailable') return
-    if (!this.ctx || this.status === 'blocked' || this.status === 'idle') await this.start()
+    if (!this.ctx || this.status === 'blocked' || this.status === 'idle' || this.status === 'starting') {
+      await this.start()
+      // A gesture that arrived while the engine was still loading may need one more resume attempt.
+      if (this.status === 'blocked' || this.status === 'idle') await this.start()
+    }
   }
 
   private onVisibility() {

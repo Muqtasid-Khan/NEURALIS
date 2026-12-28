@@ -44,13 +44,17 @@ Other identity rules:
 * **Rings**: `makeRingMaterial` now models a C ring, dense B ring, Cassini gap, A ring and thin F ring with striae, grain, forward-scatter lighting, planet shadow and alpha ≤ 0.5. Geometry uses `ringBounds(1)` (1.52–2.58 planet radii) in both the galaxy scene and the planet hero.
 * **Lighting**: smooth half-Lambert terminator, sun attenuation by distance, limb scattering with a warm twilight band, soft shoulder `col/(1+col·0.42)`; ambient is kept very low so night sides stay dark and emissive kinds read.
 
-## 3. Adaptive environmental sound (`src/audio/*`)
+## 3. Cinematic space score & adaptive sound (`src/audio/*`)
 
-* `SoundscapeEngine` gained a weather voice per atmosphere family (`WEATHER_TONES`: snow, rain, aurora, mist, dust, flora, orbital, waves, beam, sparks) and a `QUIET_WEATHER` fallback; gain/filter/LFO are smoothed when the family changes.
-* `AudioManager.setEnvironment(family | null)` forwards to the engine and is restored after boot.
-* `AudioDirector` derives the environment from the route (`/galaxy/:gid/:pid` → planet atmosphere family).
-* `GalaxyScene` previews the weather layer of the hovered/selected planet (`audio.setEnvironment(family)`), so the soundtrack follows what you are inspecting.
-* All existing controls (enable, mute, music/SFX volumes) and the never-autoplay rule are unchanged.
+The soundscape was re-voiced after review: it now reads as a modern space-film score rather than a nature ambience, enters softly, and starts by itself on a visit.
+
+* **Cinematic score** (`SoundscapeEngine`): deep sine sub drone + fifth through a soft tanh bass shaper; low cosmic rumble; a slow pipe-organ chord progression (PeriodicWave organ drawbar spectrum) with four lead timbres per galaxy (`organ`, `strings`, `glass`, `brass`); sparse piano phrases carrying the melody; a quiet clock-like ostinato; low brass/organ "braam" swells on chord changes; high shimmer partials and a faint stardust sheen; 3.4 s procedural convolution reverb.
+* **Gentle by default**: master trim 0.55, default music volume 0.32 / effects 0.40, and the music bus fades in over 8.5 s (half level at 3.5 s). Offline render measurement: RMS rises from about −52 dBFS at 1 s to about −29 dBFS at 9 s, with peaks around −21 dBFS; effects cues peak around −24 dBFS.
+* **Ten galaxy identities** (`GALAXY_TONES`): root transposition, brightness, shimmer (`air`), melody/ostinato density (`chime`), starting chord, `timbre` and `pulse` (tempo 54–78 bpm) — e.g. mathematics / assessment / algorithms are organ-led, simulation / applications brass, data-science / visualization / python glass, what-if / artifacts strings.
+* **Distinct travel cues**: `galaxy` = warp jump (deep sub drop 104→33 Hz, rising stereo pressure sweep, harmonic glissando, shimmer burst); `planet` = atmospheric entry (low pressure swell, sub pulse, warm organ bloom, high entry shimmer). `result` / `correct` / `complete` now use piano-like partials and a low organ swell instead of glass bells.
+* **Per-planet atmosphere layer** (`WEATHER_TONES`): each curriculum atmosphere family maps to a filtered-noise voice plus a tuned sine (storm rumble at 48 Hz, ice ring at 1568 Hz, aurora tone at 659 Hz, …); `GalaxyScene` previews the hovered/selected planet's layer and `AudioDirector` maps `/galaxy/:gid/:pid`.
+* **Automatic start**: `DEFAULT_AUDIO_PREFS.enabled = true`; `AudioDirector` calls `audio.autoStart()` on mount, so the score starts on the visit without a click wherever the browser permits. Where autoplay is blocked (Safari, Chrome without activation) the manager reports `blocked` and the first pointer/key/touch resumes it — the sound control shows "Tap for sound" until then. Visitors who muted or switched sound off stay silent (`noesitara-audio-v1` prefs unchanged).
+* Controls, mixer, persistence, single-context navigation and graceful degradation are unchanged; no audio files were added.
 
 ## 4. Exploration and camera
 
@@ -65,14 +69,16 @@ Other identity rules:
 * Point densities, star counts, dust counts, sprite caps, depth-of-field and octave count all scale with the existing quality tiers (`high` / `balanced` / `light`).
 * Nebula baking resolution scales with tier; all galaxy/star/dust data is built once in single `Points` buffers (no per-star meshes).
 * Planet materials are `ShaderMaterial`s with `OCT` defines; geometry is built once per planet and disposed on unmount. Hero shader noise coordinates use small seeds to keep `fbm`/cell hashes precise.
-* Audio weather adds a single noise buffer source + biquad + gain + LFO per engine; no new audio files or network requests.
+* Audio weather adds one noise buffer source, one tuned sine, biquad, gains and LFOs per engine; no new audio files or network requests.
 * No new dependencies.
 
 ## 6. Verification (local, 2026-12-28)
 
 * `npx tsc --noEmit` — clean.
-* `npx vitest run --testTimeout=20000` — **62 files / 728 tests passed** (includes the updated `src/three/planets.test.ts` checking all 11 kinds, per-topic mapping, weather wiring and unique signatures, and the 15 audio tests).
-* `npx vite build --outDir dist-verify --emptyOutDir false` — built in ~12 s; `cosmos` 20.8 kB, audio `engine` 15.0 kB, `GalaxyScene` 9.2 kB, `UniverseScene` 3.4 kB, vendor `react-three-fiber` 819.7 kB (220.6 kB gzip).
+* `npx vitest run --testTimeout=20000` — **62 files / 731 tests passed** (includes the updated `src/three/planets.test.ts` checking all 11 kinds, per-topic mapping, weather wiring and unique signatures, and 18 audio tests covering the new score, gentle defaults, automatic start and blocked-autoplay recovery).
+* `npx vite build --outDir dist-verify --emptyOutDir false` — built in ~18 s; `cosmos` 20.8 kB (8.2 kB gzip), audio `engine` 22.3 kB (6.5 kB gzip), `GalaxyScene` 9.2 kB, `UniverseScene` 3.4 kB, vendor `react-three-fiber` 819.7 kB (220.6 kB gzip).
+* `node scripts/audio_verify.mjs` (Chrome/Playwright against the dev server) — **43 / 43 checks passed**: auto-start on visit, blocked-autoplay recovery on first gesture, gentle defaults, warp-jump and atmospheric-entry cues, mute/unmute, persistence across reload, graceful degradation without Web Audio, 360 / 390 px layouts, no console or page errors.
+* Offline render of the engine at default preferences: RMS ≈ −52 dBFS at 1 s → −29 dBFS steady state, peaks ≈ −21 dBFS; galaxy / planet cues peak ≈ −24 / −26 dBFS.
 * Playwright (Chrome + SwiftShader) walkthrough: all 10 `/galaxy/:gid` routes and representative planet pages render one WebGL canvas with no console/page errors; HUD index → select → Enter reaches `/galaxy/mathematics` then `/galaxy/mathematics/calculus`; back button returns to `/universe`; 390 / 768 / 1024 / 1440 / 1920 px viewports have no horizontal overflow (`scrollWidth == clientWidth`).
 * Screenshots captured under `.artifacts/cinematic/` (git-ignored): `after5-g-*` (10 galaxies), `hero3/hero4-*` (planet close-ups), `resp-*` / `resp2-*` / `resp3-*` (responsive), `resp2-desk-landing`.
 

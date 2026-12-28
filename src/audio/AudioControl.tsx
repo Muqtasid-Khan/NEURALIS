@@ -31,9 +31,11 @@ export default function AudioControl({ variant = 'nav' }: { variant?: AudioContr
   const unavailable = s.status === 'unavailable'
   const active = s.enabled && !s.muted && (s.music || s.sfx)
   const playing = active && (s.status === 'running' || s.status === 'starting' || s.status === 'suspended')
+  // Autoplay is pending until the first gesture (or the browser's own autoplay permission).
+  const pending = active && (s.status === 'idle' || s.status === 'blocked')
   const mutedNow = s.enabled && s.muted
-  const label = unavailable ? 'Audio unavailable' : playing ? 'Sound on' : mutedNow ? 'Muted' : s.enabled ? 'Sound off' : 'Enable sound'
-  const mainAria = unavailable ? 'Audio is unavailable in this browser' : playing ? 'Mute NOESITARA soundscape' : mutedNow ? 'Unmute NOESITARA soundscape' : 'Enable NOESITARA soundscape'
+  const label = unavailable ? 'Audio unavailable' : playing ? 'Sound on' : mutedNow ? 'Muted' : pending ? 'Tap for sound' : 'Sound off'
+  const mainAria = unavailable ? 'Audio is unavailable in this browser' : playing ? 'Mute NOESITARA soundscape' : pending ? 'Start NOESITARA soundscape' : mutedNow ? 'Unmute NOESITARA soundscape' : 'Enable NOESITARA soundscape'
 
   useEffect(() => {
     if (!open) return
@@ -100,11 +102,11 @@ export default function AudioControl({ variant = 'nav' }: { variant?: AudioContr
             </div>
           </div>
 
-          <p className="ns-audio-hint">Music follows each galaxy’s key. Effects mark galaxy travel, planet arrival and completed answers — never routine clicks.</p>
+          <p className="ns-audio-hint">The score starts softly and fades in. It follows each galaxy’s key and each planet’s atmosphere; effects mark galaxy travel, planet arrival and completed answers — never routine clicks.</p>
 
           <div className="ns-audio-panel-foot">
             <button type="button" className="ns-audio-mute" onClick={() => { void audio.toggle() }}>
-              {playing ? 'Mute everything' : mutedNow ? 'Resume sound' : 'Enable sound'}
+              {playing ? 'Mute everything' : mutedNow ? 'Resume sound' : pending ? 'Start sound now' : 'Enable sound'}
             </button>
             <span className="ns-audio-saved">Saved on this device</span>
           </div>

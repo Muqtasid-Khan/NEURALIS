@@ -12,6 +12,9 @@ export default function AudioDirector() {
   const { pathname } = useLocation()
   useEffect(() => {
     audio.attach()
+    // The soundscape begins by itself on a visit (softly, fading in); a first gesture only
+    // needs to resume it when the browser blocks autoplay.
+    void audio.autoStart()
     return () => audio.detach()
   }, [])
   useEffect(() => {

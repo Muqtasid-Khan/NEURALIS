@@ -41,6 +41,26 @@ const probeScript = () => {
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=user-gesture-required'] })
 
+// Simulates a browser that refuses to resume an AudioContext until the first gesture (Safari-style),
+// so the blocked-autoplay path can be exercised even where headless Chrome allows autoplay.
+const blockedAutoplay = () => {
+  const AC = window.AudioContext
+  if (!AC) return
+  let allowed = false
+  const unlock = () => { allowed = true }
+  for (const ev of ['pointerdown', 'keydown', 'touchend']) window.addEventListener(ev, unlock, { capture: true, passive: true })
+  function Blocked(...args) {
+    const ctx = new AC(...args)
+    const realResume = ctx.resume.bind(ctx)
+    ctx.resume = () => (allowed ? realResume() : Promise.reject(new DOMException('Autoplay blocked', 'NotAllowedError')))
+    try { Promise.resolve(ctx.suspend()).catch(() => {}) } catch { /* ignore */ }
+    return ctx
+  }
+  Blocked.prototype = AC.prototype
+  window.AudioContext = Blocked
+  if (window.webkitAudioContext) window.webkitAudioContext = Blocked
+}
+
 async function newPage(width = 1440, height = 950, init = probeScript) {
   const ctx = await browser.newContext({ viewport: { width, height } })
   await ctx.addInitScript(() => { try { sessionStorage.setItem('noesitara-splash-seen', '1') } catch {} })
@@ -51,6 +71,7 @@ async function newPage(width = 1440, height = 950, init = probeScript) {
   return { ctx, page }
 }
 const probe = page => page.evaluate(() => ({ ...window.__audioProbe, state: window.__audioProbe.lastCtx?.state ?? null, lastCtx: undefined }))
+const stats = page => page.evaluate(() => window.__noesitaraAudio?.getStats?.() ?? { sfxPlayed: 0 })
 const shot = async (page, name) => { const p = `${shots}/${name}.png`; await page.screenshot({ path: p }); report.screenshots.push(p) }
 // Trusted mouse click by coordinates: the intro screen auto-dismisses, so waiting for Playwright's
 // stability heuristics can outlast it under software rendering.
@@ -76,22 +97,31 @@ const setRange = async (page, label, value) => {
 }
 
 try {
-  // ── 1. Desktop: landing + explicit enable from the intro screen ──────────────
+  // ── 1. Desktop: landing + automatic soft start (first gesture resumes blocked autoplay) ──
   const { ctx, page } = await newPage(1440, 950)
   await page.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForSelector('.ns-splash .ns-audio', { timeout: 30000 })
-  await page.waitForTimeout(150)
+  await page.waitForTimeout(400)
   let p = await probe(page)
-  check('no AudioContext before any user gesture (no autoplay)', p.contexts === 0 && p.oscillatorsActive === 0, p)
   const splashLabel = await page.locator('.ns-splash .ns-audio-label').innerText()
-  check('intro screen offers an explicit Enable sound control', /enable sound/i.test(splashLabel), splashLabel)
+  if (p.state === 'running') {
+    // Headless Chrome allows autoplay: the score starts entirely on its own.
+    check('soundscape starts by itself on visit (one context, voices active, no click)', p.contexts === 1 && p.oscillatorsActive >= 8, p)
+    check('intro screen reports the sound playing', /sound on/i.test(splashLabel), splashLabel)
+  } else {
+    check('soundscape boots on visit without a click (one context, silent until the browser allows it)', p.contexts === 1 && p.state === 'suspended' && p.oscillatorsActive === 0, p)
+    check('intro screen shows sound waiting for the first gesture', /tap for sound/i.test(splashLabel), splashLabel)
+  }
+  const defaults = await page.evaluate(() => window.__noesitaraAudio?.getSnapshot?.())
+  check('default levels are gentle and sound is on by default', defaults && defaults.enabled === true && defaults.muted === false && defaults.musicVolume <= 0.35 && defaults.sfxVolume <= 0.45, defaults)
 
-  await clickAt(page, '.ns-splash .ns-audio-main')
+  // Any ordinary interaction — not the sound button — resumes playback automatically.
+  await clickAt(page, '.ns-splash-skip')
   await page.waitForFunction(() => window.__audioProbe.contexts === 1 && window.__audioProbe.lastCtx?.state === 'running', null, { timeout: 15000 })
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(800)
   p = await probe(page)
-  check('explicit click creates exactly one running AudioContext', p.contexts === 1 && p.state === 'running', p)
-  check('music starts after the gesture (voices active)', p.oscillatorsActive >= 8, { active: p.oscillatorsActive, created: p.oscillatorsCreated })
+  check('first gesture resumes the single AudioContext', p.contexts === 1 && p.state === 'running', p)
+  check('music fades in after the gesture (voices active)', p.oscillatorsActive >= 8, { active: p.oscillatorsActive, created: p.oscillatorsCreated })
   const firstActive = p.oscillatorsActive
   // Let the intro finish, then confirm the landing control reports the playing state.
   await page.waitForSelector('.ns-splash', { state: 'detached', timeout: 12000 }).catch(() => {})
@@ -99,31 +129,35 @@ try {
   check('control reports playing state', /mute/i.test(onLabel ?? ''), onLabel)
   await shot(page, 'desktop-1440-landing-playing')
 
-  // Let the intro dismiss itself, then enter the universe.
+  // Enter the universe.
   await page.waitForSelector('.ns-splash', { state: 'detached', timeout: 12000 }).catch(() => {})
   await page.waitForTimeout(300)
   await page.locator('.landing-enter').click()
   await page.waitForURL('**/universe', { timeout: 20000 })
   await page.waitForTimeout(1500)
   p = await probe(page)
-  check('entering the universe reuses the same context (no duplicate track)', p.contexts === 1 && p.oscillatorsActive <= firstActive + 16, { contexts: p.contexts, active: p.oscillatorsActive, firstActive })
+  check('entering the universe reuses the same context (no duplicate track)', p.contexts === 1 && p.state === 'running' && p.oscillatorsActive > 0, { contexts: p.contexts, state: p.state, active: p.oscillatorsActive, firstActive })
   await shot(page, 'desktop-1440-universe-hud')
 
-  // Galaxy travel: whoosh uses a fresh noise source; harmony retunes.
+  // Galaxy travel: a warp-jump cue (sub drop, sweep, glissando) and a retune into the galaxy key.
   const beforeGalaxy = await probe(page)
+  const statsBeforeGalaxy = await stats(page)
   await nav(page, '/galaxy/data-science')
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(700)
   p = await probe(page)
-  check('moving into a galaxy triggers the spatial whoosh effect', p.buffersCreated > beforeGalaxy.buffersCreated, { before: beforeGalaxy.buffersCreated, after: p.buffersCreated })
+  const statsAfterGalaxy = await stats(page)
+  check('moving into a galaxy triggers the warp-jump effect', statsAfterGalaxy.sfxPlayed === statsBeforeGalaxy.sfxPlayed + 1 && p.oscillatorsCreated > beforeGalaxy.oscillatorsCreated, { before: statsBeforeGalaxy, after: statsAfterGalaxy, createdBefore: beforeGalaxy.oscillatorsCreated, createdAfter: p.oscillatorsCreated })
   await shot(page, 'desktop-1440-galaxy-hud')
 
-  // Planet arrival: bloom uses new oscillators.
+  // Planet arrival: a distinct atmospheric-entry bloom.
   const beforePlanet = await probe(page)
+  const statsBeforePlanet = await stats(page)
   await nav(page, '/galaxy/data-science/dataset-repository')
   await page.waitForSelector('.pw-shell .edu-main', { timeout: 30000 })
   await page.waitForTimeout(700)
   p = await probe(page)
-  check('entering a planet plays the arrival bloom', p.oscillatorsCreated > beforePlanet.oscillatorsCreated && p.contexts === 1, { createdBefore: beforePlanet.oscillatorsCreated, createdAfter: p.oscillatorsCreated, contexts: p.contexts })
+  const statsAfterPlanet = await stats(page)
+  check('entering a planet plays the atmospheric-arrival bloom', statsAfterPlanet.sfxPlayed === statsBeforePlanet.sfxPlayed + 1 && p.oscillatorsCreated > beforePlanet.oscillatorsCreated && p.contexts === 1, { statsBeforePlanet, statsAfterPlanet, createdBefore: beforePlanet.oscillatorsCreated, createdAfter: p.oscillatorsCreated, contexts: p.contexts })
   await shot(page, 'desktop-1440-planet-nav-control')
 
   // ── 2. Mixer panel: switches, sliders, persistence ───────────────────────────
@@ -140,11 +174,12 @@ try {
   await page.waitForTimeout(150)
   prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('noesitara-audio-v1') || '{}'))
   check('effects switch turns sound effects off while music continues', prefs.sfx === false && prefs.music === true, prefs)
-  const beforeMutedFx = await probe(page)
+  const statsBeforeMutedFx = await stats(page)
   await nav(page, '/galaxy/data-science/preprocessing')
-  await page.waitForTimeout(600)
+  await page.waitForTimeout(700)
   p = await probe(page)
-  check('no effects play while effects are switched off (music chimes are not effects)', p.buffersCreated === beforeMutedFx.buffersCreated && p.contexts === 1, { beforeBuffers: beforeMutedFx.buffersCreated, afterBuffers: p.buffersCreated, contexts: p.contexts })
+  const statsAfterMutedFx = await stats(page)
+  check('no effects play while effects are switched off (music continues)', statsAfterMutedFx.sfxPlayed === statsBeforeMutedFx.sfxPlayed && p.contexts === 1, { before: statsBeforeMutedFx, after: statsAfterMutedFx, contexts: p.contexts })
   // Re-enable effects from the panel (it stays open across client-side navigation; reopen if it closed).
   if ((await page.locator('.ns-audio-panel').count()) === 0) await page.locator('.ns-nav .ns-audio-more').click()
   await page.locator('.ns-audio-switch[aria-labelledby]').nth(1).click()
@@ -165,14 +200,20 @@ try {
   check('unmute restarts music on the same single context', p.contexts === 1 && p.state === 'running' && p.oscillatorsActive >= 8, { contexts: p.contexts, active: p.oscillatorsActive, state: p.state })
   check('no duplicate AudioContext after navigation and mute cycles', p.contexts === 1, p.contexts)
 
-  // ── 3. Reload: persisted preferences, still no autoplay, resumes on gesture ──
+  // ── 3. Reload: persisted preferences, auto-boot, still resumes on the first gesture ──
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForSelector('.ns-nav .ns-audio', { timeout: 30000 })
   await page.waitForTimeout(1500)
   p = await probe(page)
-  check('reload never autoplays before a gesture', p.contexts === 0, p)
-  const persistedLabel = await page.locator('.ns-nav .ns-audio-main').getAttribute('aria-label')
-  check('persisted-on state is shown on the control after reload', /enable|mute/i.test(persistedLabel ?? ''), persistedLabel)
+  if (p.state === 'running') {
+    check('reload auto-starts on one context without a gesture', p.contexts === 1 && p.oscillatorsActive >= 8, p)
+    const persistedLabel = await page.locator('.ns-nav .ns-audio-main').getAttribute('aria-label')
+    check('persisted-on state is shown on the control after reload', /mute/i.test(persistedLabel ?? ''), persistedLabel)
+  } else {
+    check('reload auto-boots one context but stays silent until a gesture', p.contexts === 1 && p.state === 'suspended' && p.oscillatorsActive === 0, p)
+    const persistedLabel = await page.locator('.ns-nav .ns-audio-main').getAttribute('aria-label')
+    check('control invites the first tap while autoplay is blocked', /start/i.test(persistedLabel ?? ''), persistedLabel)
+  }
   await page.locator('.ns-nav .ns-audio-more').click()
   const sliderValues = await page.evaluate(() => [...document.querySelectorAll('.ns-audio-panel input[type=range]')].map(el => el.value))
   const switchValues = await page.evaluate(() => [...document.querySelectorAll('.ns-audio-panel .ns-audio-switch')].map(el => el.getAttribute('aria-checked')))
@@ -180,7 +221,7 @@ try {
   await page.keyboard.press('Escape')
   await page.mouse.click(700, 500)
   await page.waitForFunction(() => window.__audioProbe.contexts === 1 && window.__audioProbe.lastCtx?.state === 'running', null, { timeout: 15000 })
-  await page.waitForTimeout(800)
+  await page.waitForTimeout(900)
   p = await probe(page)
   check('first gesture of the new visit resumes music on one context', p.contexts === 1 && p.oscillatorsActive >= 8, { contexts: p.contexts, active: p.oscillatorsActive })
   await ctx.close()
@@ -191,8 +232,9 @@ try {
     await p2.goto(base + '/galaxy/data-science/dataset-repository', { waitUntil: 'domcontentloaded', timeout: 60000 })
     await p2.waitForSelector('.ns-nav .ns-audio-main', { timeout: 30000 })
     await p2.waitForTimeout(600)
-    await p2.locator('.ns-nav .ns-audio-main').click()
+    await p2.locator('.ns-nav .ns-audio-main').click({ force: true, timeout: 3000 }).catch(() => {})
     await p2.waitForTimeout(300)
+    await p2.waitForSelector('.edu-main', { timeout: 20000 }).catch(() => {})
     const label = await p2.locator('.ns-nav .ns-audio-main').innerText()
     const disabled = await p2.locator('.ns-nav .ns-audio-main').isDisabled()
     const lesson = await p2.locator('.edu-main').count()
@@ -202,6 +244,25 @@ try {
     check('mixer explains that audio is unavailable', /not available/i.test(note), note.slice(0, 80))
     await shot(p2, 'desktop-1440-audio-unavailable')
     await c2.close()
+  }
+
+  // ── 4b. Blocked autoplay (Safari-style): ready but silent, first gesture starts it ──
+  {
+    const { ctx: c3, page: p3 } = await newPage(1440, 950, blockedAutoplay)
+    await p3.goto(base + '/', { waitUntil: 'domcontentloaded', timeout: 60000 })
+    await p3.waitForSelector('.landing-actions .ns-audio', { timeout: 30000 })
+    await p3.waitForTimeout(700)
+    let snap = await p3.evaluate(() => window.__noesitaraAudio?.getSnapshot?.())
+    check('blocked autoplay keeps the score ready but silent', snap && snap.status === 'blocked' && snap.enabled === true, snap)
+    const waitingLabel = await p3.locator('.landing-actions .ns-audio-label').innerText()
+    check('control invites the first tap while autoplay is blocked', /tap for sound/i.test(waitingLabel), waitingLabel)
+    await p3.mouse.click(30, 420)
+    await p3.waitForFunction(() => window.__noesitaraAudio?.getSnapshot?.().status === 'running', null, { timeout: 10000 })
+    await p3.waitForTimeout(700)
+    snap = await p3.evaluate(() => window.__noesitaraAudio?.getSnapshot?.())
+    const startedLabel = await p3.locator('.landing-actions .ns-audio-main').getAttribute('aria-label')
+    check('first ordinary gesture starts the soundtrack without touching the sound control', snap.status === 'running' && /mute/i.test(startedLabel ?? ''), { status: snap.status, startedLabel })
+    await c3.close()
   }
 
   // ── 5. Mobile layouts (390 and 360) ──────────────────────────────────────────

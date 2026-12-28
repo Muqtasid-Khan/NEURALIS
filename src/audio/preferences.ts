@@ -12,12 +12,14 @@ export type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'>
 export const AUDIO_STORAGE_KEY = 'noesitara-audio-v1'
 
 export const DEFAULT_AUDIO_PREFS: AudioPrefs = {
-  enabled: false,
+  // The soundscape starts by itself on the first visit, gently: a low default level and a slow
+  // fade-in inside the engine keep it from ever startling anyone. Muting is remembered.
+  enabled: true,
   muted: false,
   music: true,
   sfx: true,
-  musicVolume: 0.6,
-  sfxVolume: 0.55,
+  musicVolume: 0.32,
+  sfxVolume: 0.4,
 }
 
 export const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0)
