@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useCallback, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Galaxy, Planet } from '../../data/universe'
 import { GALAXIES, orbitFor } from '../../data/universe'
 import { hasWebGL } from '../../state/prefs'
+import { useQuality } from '../../state/quality'
+import { readDisplay } from '../../state/resolution'
 import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
 
 type PlanetInteraction = {
@@ -70,6 +72,16 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
   const dragging = useRef(false)
   const lastPointer = useRef({ x: 0, y: 0 })
   const moved = useRef(false)
+  const { tier } = useQuality()
+  const [visible, setVisible] = useState(true), io = useRef<IntersectionObserver | null>(null)
+  // Stop drawing the hero once it is scrolled away, so reading the guide is not competing with a 3D loop.
+  const watch = useCallback((el: HTMLDivElement | null) => {
+    io.current?.disconnect()
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    io.current = new IntersectionObserver(([e]) => setVisible(e.isIntersecting)); io.current.observe(el)
+  }, [])
+  const display = readDisplay()
+  const heroDpr: number | [number, number] = display.touch ? Math.min(display.deviceDpr, tier === 'light' ? 1.25 : 2) : [1, 1.35]
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -97,6 +109,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
   if (!hasWebGL()) return <div className="pw-hero-fallback" aria-label={planet.title + ' planet'}><div className="pw-fallback-orb" /></div>
 
   return <div
+    ref={watch}
     className="pw-planet-canvas pw-planet-interactive"
     role="application"
     aria-label={'Interactive 3D ' + planet.title + ' planet. Drag with a mouse or touch to rotate.'}
@@ -116,7 +129,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
       event.preventDefault()
     }}
   >
-    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 4.25], fov: 38 }} dpr={[1, 1.35]} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
+    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 4.25], fov: 38 }} frameloop={visible ? 'always' : 'never'} dpr={heroDpr} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
       <pointLight position={[3.2, 2.4, 4.5]} intensity={2.2} color="#fff1d8" />
       <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} />

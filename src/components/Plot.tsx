@@ -4,7 +4,11 @@ interface P { pts: number[][]; lab: number[]; region?: (x: number, y: number) =>
 export default function Plot({ pts, lab, region, cents, hollow, lines }: P) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    const cv = ref.current!, g = cv.getContext('2d')!, W = cv.width, H = cv.height
+    const cv = ref.current!, g = cv.getContext('2d')!, W = 640, H = 440
+    // Match the screen's pixel density so points and lines stay sharp; drawing coordinates are unchanged.
+    const k = Math.min(window.devicePixelRatio || 1, 2)
+    if (cv.width !== W * k) { cv.width = W * k; cv.height = H * k }
+    g.setTransform(k, 0, 0, k, 0, 0)
     const all = pts.concat(cents ?? []), xs = all.map(p => p[0]), ys = all.map(p => p[1])
     const x0 = Math.min(...xs) - .4, x1 = Math.max(...xs) + .4, y0 = Math.min(...ys) - .4, y1 = Math.max(...ys) + .4
     const sx = (x: number) => (x - x0) / (x1 - x0) * W, sy = (y: number) => H - (y - y0) / (y1 - y0) * H

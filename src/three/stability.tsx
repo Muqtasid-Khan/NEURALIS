@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { GL_EVENT, GlState } from './light'
 import { reportContextLoss, reportSlow } from '../state/quality'
-import { DPR_FLOOR, getGoverned, setGovernedDpr } from '../state/governor'
+import { getGoverned, setGovernedDpr } from '../state/governor'
 import { diag } from '../state/diagnostics'
 
 /**
@@ -27,7 +27,7 @@ export function Stability() {
     return () => { el.removeEventListener('webglcontextlost', lost); el.removeEventListener('webglcontextrestored', restored) }
   }, [gl, invalidate])
   useFrame((_, dt) => {
-    const g = getGoverned(), now = performance.now(), floor = Math.min(DPR_FLOOR, g.ceiling) + 0.01
+    const g = getGoverned(), now = performance.now(), floor = Math.min(g.floor, g.ceiling) + 0.01
     if (g.ceiling !== ceil.current) { ceil.current = g.ceiling; grace.current = now + 15000; win.current = { t: 0, n: 0, calm: 0, stuck: 0 } }   // tier changed
     if (document.hidden) { win.current = { t: 0, n: 0, calm: 0, stuck: 0 }; return }
     const w = win.current; w.t += Math.min(dt, 0.5); w.n++
