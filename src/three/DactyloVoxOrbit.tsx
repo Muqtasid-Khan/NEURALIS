@@ -57,8 +57,8 @@ export default function DactyloVoxOrbit({ radius, reduced }: { radius: number; r
     })
   })
 
-  const nodePositions = [[-0.48, 0.34, 0.82], [0.76, 0.22, 0.48], [-0.35, -0.54, 0.72], [0.12, 0.78, -0.58]]
-  const handPositions = [[-1.12, 0.68, 0.25], [1.06, -0.48, 0.22], [0.05, 1.12, -0.35]]
+  const nodePositions = [[-0.48, 0.34, 0.82], [0.76, 0.22, 0.48], [-0.35, -0.54, 0.72], [0.12, 0.78, -0.58]] as const
+  const handPositions = [[-1.12, 0.68, 0.25], [1.06, -0.48, 0.22], [0.05, 1.12, -0.35]] as const
   return (
     <group ref={root}>
       <mesh rotation={[Math.PI / 2.35, 0.18, 0.12]} scale={[radius * 1.42, radius * 1.42, 1]}>
@@ -76,7 +76,7 @@ export default function DactyloVoxOrbit({ radius, reduced }: { radius: number; r
         <sphereGeometry args={[radius * 0.027, 12, 10]} />
         <meshBasicMaterial color="#72e5f5" />
       </mesh>)}
-      {handPositions.map((p, i) => <group key={i} ref={el => { handGroups.current[i] = el }} position={new THREE.Vector3(...p).normalize().multiplyScalar(radius * 1.72)} lookAt={new THREE.Vector3(0, 0, 0)}>
+      {handPositions.map((p, i) => <group key={i} ref={el => { handGroups.current[i] = el }} position={new THREE.Vector3(...p).normalize().multiplyScalar(radius * 1.72)}>
         <mesh geometry={handGeometry} scale={radius * 0.55}>
           <meshBasicMaterial color={i === 1 ? '#ffb49c' : '#7bdcf2'} transparent opacity={0.72} side={THREE.DoubleSide} />
         </mesh>
