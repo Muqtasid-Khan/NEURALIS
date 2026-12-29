@@ -5,7 +5,7 @@ import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
 import SplashScreen from '../components/SplashScreen'
 import AudioControl from '../audio/AudioControl'
-import { GALAXIES } from '../data/universe'
+import { PLANET_COUNT } from '../data/universe'
 
 const UniverseScene = lazy(() => import('../three/UniverseScene'))
 const noLandingNavigation = () => {}
@@ -14,7 +14,7 @@ export default function LandingPage() {
   const reduced = useReducedMotion()
   const { tier, failed } = useQuality()
   const canRenderScene = hasWebGL() && !failed
-  const planetCount = GALAXIES.reduce((total, galaxy) => total + galaxy.planets.length, 0)
+  const planetCount = PLANET_COUNT
 
   return (
     <>
