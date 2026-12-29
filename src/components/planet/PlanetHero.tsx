@@ -7,6 +7,9 @@ import { hasWebGL } from '../../state/prefs'
 import { useQuality } from '../../state/quality'
 import { readDisplay } from '../../state/resolution'
 import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
+import DactyloVoxOrbit from '../../three/DactyloVoxOrbit'
+import FmcgDemandField from '../../three/FmcgDemandField'
+import PredictiveMaintenanceField from '../../three/PredictiveMaintenanceField'
 
 type PlanetInteraction = {
   rotation: React.MutableRefObject<{ x: number; y: number }>
@@ -26,7 +29,7 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
   const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.28, light), [profile, light])
   const cloud = useMemo(() => (profile.kind === 'terran' || profile.kind === 'storm') ? makeCloudMaterial(profile.seed, sun, 4, light, profile.kind === 'storm' ? 1 : 0) : null, [profile, sun, light])
   const ring = useMemo(() => {
-    if (!profile.ringed) return null
+    if (!profile.ringed || planet.id === 'fmcg-demand' || planet.id === 'predictive-maintenance') return null
     const [inner, outer] = ringBounds(1)
     return makeRingMaterial(new THREE.Color(styleFor(profile.kind, profile.variant).c3).lerp(color, 0.15), profile.seed, inner, outer, 1, light)
   }, [profile, color, light])
@@ -63,6 +66,9 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
         {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, 128]} /></mesh>}
       </group>
       <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
+      {planet.id === 'dactylovox' && <DactyloVoxOrbit radius={1} reduced={false} />}
+      {planet.id === 'fmcg-demand' && <FmcgDemandField radius={1} reduced={false} />}
+      {planet.id === 'predictive-maintenance' && <PredictiveMaintenanceField radius={1} reduced={false} />}
     </group>
   </group>
 }
