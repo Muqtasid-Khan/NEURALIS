@@ -1,4 +1,7 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+import { fillNebula, nebulaTexture } from './nebula'
+import { BAND_TILT } from './bandTilt'
+import { skyWidth } from './sky'
 import { useDisposable } from './dispose'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Billboard } from '@react-three/drei'
@@ -36,56 +39,12 @@ void main(){
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`
-/** Shared tilt of the galactic band in the baked sky and in the starfield. */
-const BAND_TILT = new THREE.Euler(0.46, 0.22, -0.34)
 
-/** Nebula sky, baked ONCE on the CPU into an equirectangular texture (no per-frame noise on the GPU), then drifted by rotation. */
-function bakeNebula(a: THREE.Color, b: THREE.Color, seed: number, amount: number, W = 768, H = 384) {
-  const hash = (x: number, y: number, z: number) => { const v = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return v - Math.floor(v) }
-  const vn = (x: number, y: number, z: number) => {
-    const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z); let fx = x - ix, fy = y - iy, fz = z - iz
-    fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy); fz = fz * fz * (3 - 2 * fz)
-    const l = (a0: number, b0: number, t: number) => a0 + (b0 - a0) * t
-    return l(l(l(hash(ix, iy, iz), hash(ix + 1, iy, iz), fx), l(hash(ix, iy + 1, iz), hash(ix + 1, iy + 1, iz), fx), fy), l(l(hash(ix, iy, iz + 1), hash(ix + 1, iy, iz + 1), fx), l(hash(ix, iy + 1, iz + 1), hash(ix + 1, iy + 1, iz + 1), fx), fy), fz)
-  }
-  const fbm = (x: number, y: number, z: number, oct = 4) => { let amp = 0.5, sum = 0; for (let i = 0; i < oct; i++) { sum += amp * vn(x, y, z); x = x * 2.03 + 1.7; y = y * 2.03 + 9.2; z = z * 2.03 + 3.1; amp *= 0.5 } return sum }
-  const ss = (e0: number, e1: number, x: number) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t) }
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d')!, img = ctx.createImageData(W, H)
-  const enc = (v: number) => Math.round(255 * Math.min(1, Math.max(0, v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)))
-  // Rotated band coordinates shared by every pixel (galactic plane = tilted great circle).
-  const rot = new THREE.Matrix4().makeRotationFromEuler(BAND_TILT), dir = new THREE.Vector3()
-  const bandWarm = new THREE.Color('#b9b2a8'), bandCool = new THREE.Color('#7f9ed6')
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const lon = (i / W) * Math.PI * 2, lat = (0.5 - j / H) * Math.PI, dx = Math.cos(lat) * Math.cos(lon), dy = Math.sin(lat), dz = Math.cos(lat) * Math.sin(lon)
-    dir.set(dx, dy, dz).applyMatrix4(rot)
-    const bx = dir.x, by = dir.y, bz = dir.z
-    const px = dx * 2.2 + seed, py = dy * 2.2 + seed * 0.37, pz = dz * 2.2 + seed * 0.71
-    const d = fbm(px, py, pz), d2 = fbm(px * 1.7 + 5, py * 1.7 + 5, pz * 1.7 + 5)
-    // Galactic band: luminous star clouds, a warm core lane and dark absorption lanes.
-    const bandShape = Math.exp(-Math.pow(by / 0.21, 2)) * (0.72 + 0.28 * Math.sin(lon * 2.0 + seed))
-    const cloudA = fbm(bx * 3.1 + seed * 0.3, by * 3.1 + 4.0, bz * 3.1 + 1.7)
-    const cloudB = fbm(bx * 6.4 + 11.0, by * 6.4 + 2.0, bz * 6.4 + seed * 0.5)
-    const dust = ss(0.48, 0.72, fbm(bx * 5.2 + 8.0, by * 5.2 + 1.0, bz * 5.2 + 4.0)) * bandShape
-    const milky = bandShape * (0.22 + 0.78 * ss(0.32, 0.72, cloudA) * (0.55 + 0.45 * cloudB)) * (1.0 - 0.72 * dust)
-    const warmMix = ss(0.35, 0.75, cloudB) * 0.35
-    const bandR = bandWarm.r * (0.45 + 0.55 * warmMix) + bandCool.r * (0.55 - 0.55 * warmMix)
-    const bandG = bandWarm.g * (0.45 + 0.55 * warmMix) + bandCool.g * (0.55 - 0.55 * warmMix)
-    const bandB = bandWarm.b * (0.45 + 0.55 * warmMix) + bandCool.b * (0.55 - 0.55 * warmMix)
-    const cloud = ss(0.44, 0.84, d) * ss(0.3, 0.8, d2)
-    const k1 = cloud * amount * (0.55 + 0.55 * bandShape), k2 = Math.pow(ss(0.5, 0.9, d2), 2) * amount * 0.55
-    const grain = (hash(dx * 71.3 + 1.0, dy * 53.1, dz * 47.7) - 0.5) * 0.0035
-    const r = 0.0010 + bandR * milky * 0.12 + a.r * k1 + b.r * k2 + grain
-    const g = 0.0022 + bandG * milky * 0.12 + a.g * k1 + b.g * k2 + grain
-    const bl = 0.0055 + bandB * milky * 0.12 + a.b * k1 + b.b * k2 + grain
-    const o = (j * W + i) * 4
-    img.data[o] = enc(r); img.data[o + 1] = enc(g); img.data[o + 2] = enc(bl); img.data[o + 3] = 255
-  }
-  ctx.putImageData(img, 0, 0); const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4; return tex
-}
 export function Nebula({ a, b, seed, amount = 0.2, reduced, tier = 'high' }: { a: string; b: string; seed: number; amount?: number; reduced: boolean; tier?: string }) {
   const mesh = useRef<THREE.Mesh>(null)
-  const W = tier === 'high' ? 768 : tier === 'balanced' ? 512 : 384
-  const tex = useDisposable(() => bakeNebula(new THREE.Color(a), new THREE.Color(b), seed, amount, W, W / 2), [a, b, seed, amount, W])
+  const W = skyWidth(tier)
+  const tex = useDisposable(() => nebulaTexture(a, b, seed, amount, W), [a, b, seed, amount, W])
+  useEffect(() => fillNebula(tex, a, b, seed, amount, W), [tex, a, b, seed, amount, W])
   useFrame(({ camera }, dt) => { const m = mesh.current; if (!m) return; m.position.copy(camera.position); if (!reduced) m.rotation.y += dt * 0.003 })
   return <mesh ref={mesh} renderOrder={-10} frustumCulled={false}><sphereGeometry args={[50, 48, 24]} /><meshBasicMaterial map={tex} side={THREE.BackSide} depthWrite={false} toneMapped={false} fog={false} /></mesh>
 }

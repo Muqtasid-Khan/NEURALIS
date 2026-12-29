@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
 import { useDisposable } from './dispose'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { OrbitControls, Html } from '@react-three/drei'
@@ -10,13 +10,15 @@ import { Stability } from './stability'
 import { FrameMonitor } from './FrameMonitor'
 import { Prewarm } from './Prewarm'
 import { useGovernedDpr } from '../state/governor'
-import { diag } from '../state/diagnostics'
+import { diagEnabled } from '../state/diagnostics'
+import { prebakeNebula } from './nebula'
+import { galaxySky, skyWidth } from './sky'
 import { TIERS, Tier } from '../state/quality'
 import { CosmicDust, DeepField, GalaxyHalo, Nebula, Reticle, Starfield, coreFor, dof, galaxyGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind, galaxyPlacement } from './layout'
 
 interface PortalProps { galaxy: Galaxy; index: number; selected: boolean; reduced: boolean; pts: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
-function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHover, targets }: PortalProps) {
+const Portal = memo(function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHover, targets }: PortalProps) {
   const [hovered, setHovered] = useState(false), body = useRef<THREE.Group>(null)
   const pulse = usePulse(hovered, reduced), pl = galaxyPlacement(index), kind = galaxyKind(index)
   const geo = useDisposable(() => galaxyGeometry(kind, galaxy.color, index, Math.round(GALAXY_POINTS.full * pts)), [kind, galaxy.color, index, pts])
@@ -45,16 +47,18 @@ function Portal({ galaxy, index, selected, reduced, pts, onSelect, onEnter, onHo
       </group>
     </group>
   )
-}
+})
 
 /** Canvas props are module constants: R3F re-configures the renderer on every re-render, so anything that changes identity (or value) per render is applied again. */
-const CANVAS = { camera: { position: [0, 12, 43] as [number, number, number], fov: 50, near: 0.05, far: 900 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.setClearColor('#02060d', 1) } }
+const CANVAS = { camera: { position: [0, 12, 43] as [number, number, number], fov: 50, near: 0.05, far: 900 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.debug.checkShaderErrors = diagEnabled(); gl.setClearColor('#02060d', 1) } }
 
 export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
   const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
   useEffect(() => { if (entering && !reduced) audio.startTransition('galaxy'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
   useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+  // Bake the destination galaxy's sky during the dive, so it is ready when that scene mounts.
+  useEffect(() => { const i = GALAXIES.findIndex(g => g.id === selected); if (!entering || i < 0) return; const s = galaxySky(GALAXIES[i].color, i); prebakeNebula(s.a, s.b, s.seed, s.amount, skyWidth(tier)) }, [entering, selected, tier])
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
   const density = tier === 'high' ? 1 : tier === 'balanced' ? 0.62 : 0.34
   return (

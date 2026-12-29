@@ -25,8 +25,9 @@ export function FrameMonitor({ scene }: { scene: 'universe' | 'galaxy' }) {
       tier: getQuality().tier, dpr: getGoverned().dpr, spriteCap: spriteCap.value, dof: [+dof.amount.value.toFixed(2), +dof.focus.value.toFixed(1)], ctxLost: gl.getContext().isContextLost(), hidden: document.hidden }
   }
   useEffect(() => {
-    const ctx = gl.getContext() as WebGL2RenderingContext, ext = ctx.getExtension('WEBGL_debug_renderer_info'), st = s.current
-    diag('renderer-init', { scene, gpu: ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'n/a', pointSize: Array.from(ctx.getParameter(ctx.ALIASED_POINT_SIZE_RANGE) as Float32Array), maxTex: ctx.getParameter(ctx.MAX_TEXTURE_SIZE), dpr: gl.getPixelRatio(), tier: getQuality().tier })
+    const ctx = gl.getContext() as WebGL2RenderingContext, st = s.current
+    // GPU name comes from the one-time probe: getParameter() here blocked the main thread while the scene was still compiling.
+    diag('renderer-init', { scene, gpu: getQuality().renderer, dpr: gl.getPixelRatio(), tier: getQuality().tier })
     gl.debug.onShaderError = (g, program) => diag('shader-error', { scene, log: String(g.getProgramInfoLog(program)).slice(0, 300) })
     const iv = window.setInterval(() => {
       if (!document.hidden && !ctx.isContextLost() && performance.now() - st.last > 1500 && !st.stallOpen) { st.stallOpen = true; diag('stall', { gapMs: Math.round(performance.now() - st.last), ...snapshot() }) }
