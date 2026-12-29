@@ -44,6 +44,7 @@ export function reportContextLoss() {
 let lastSlowAt = -1e9
 export function reportSlow() {
   const i = ORDER.indexOf(state.tier), now = performance.now()
+  if (window.matchMedia?.('(pointer: coarse)').matches) return false     // phones and tablets keep their visual effects; only a lost graphics context steps them down
   if (state.manual || i >= ORDER.length - 1 || now - lastSlowAt < 20000) return false      // at most one automatic step every 20 s
   lastSlowAt = now; set({ tier: ORDER[i + 1] }, 'slow-frames'); return true
 }
