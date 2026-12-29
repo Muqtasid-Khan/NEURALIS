@@ -53,7 +53,7 @@ export default function LandingPage() {
           <p className="mt-6 max-w-xl text-sm leading-7 text-[#c0cbd2] sm:mt-7 sm:text-base sm:leading-8">
             Explore ten galaxies of machine learning, from mathematical foundations to intelligent models and interactive experiments.
           </p>
-          <Link to="/universe" onPointerDown={() => audio.resumeFromGesture()} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') audio.resumeFromGesture() }} className="landing-enter mt-7 inline-flex min-h-13 items-center gap-5 px-7 py-3 text-sm font-semibold sm:mt-8 sm:px-8 sm:text-base">
+          <Link to="/universe" onPointerDown={() => audio.resumeFromGesture()} onClickCapture={() => audio.resumeFromGesture()} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') audio.resumeFromGesture() }} className="landing-enter mt-7 inline-flex min-h-13 items-center gap-5 px-7 py-3 text-sm font-semibold sm:mt-8 sm:px-8 sm:text-base">
             <span>Enter the universe</span>
             <span aria-hidden="true" className="text-lg">↗</span>
           </Link>
