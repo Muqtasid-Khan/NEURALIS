@@ -50,6 +50,7 @@ export const GUIDES: Record<string, Versions> = {
   'animation-lab': { en: () => import('./algorithms/animation-lab.en') },
   'neural-net': { en: () => import('./algorithms/neural-net.en') },
   'face-detection': { en: () => import('./algorithms/face-detection.en') },
+  'dactylovox': { en: () => import('./algorithms/dactylovox.en') },
   'student-performance': { en: () => import('./algorithms/student-performance.en') },
   'customer-segmentation': { en: () => import('./algorithms/customer-segmentation.en') },
   'house-price': { en: () => import('./algorithms/house-price.en') },
