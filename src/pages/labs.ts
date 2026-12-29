@@ -24,6 +24,7 @@ import ScalingLab from '../components/labs/ScalingLab'
 import EncodingLab from '../components/labs/EncodingLab'
 import DatasetRepositoryLab from '../components/labs/DatasetRepositoryLab'
 import PreprocessingLab from '../components/labs/PreprocessingLab'
+import DactyloVoxLab from '../components/labs/DactyloVoxLab'
 // Existing working labs, keyed by the `lab` field of a planet in data/universe.ts
 import { Viz2dLab, Viz3dLab, AnimationLab, NeuralLab } from '../components/labs/VizLabs'
 import { FaceLab } from './AppLabs'
