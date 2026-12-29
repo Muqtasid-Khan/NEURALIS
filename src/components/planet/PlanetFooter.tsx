@@ -43,7 +43,7 @@ export default function PlanetFooter({ galaxy }: { galaxy: Galaxy }) {
       <div className="pw-footer-grid">
         <div className="pw-footer-brand">
           <div className="pw-footer-lockup">
-            <img src="/favicon.svg" alt="" className="pw-footer-logo" />
+            <img src="/noesitara-logo.png" alt="" className="pw-footer-logo" />
             <div>
               <p className="pw-footer-title">NOESITARA</p>
               <p>Mathematics · Machine Learning</p>

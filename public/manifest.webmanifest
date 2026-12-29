@@ -7,9 +7,10 @@
   "theme_color": "#02060d",
   "icons": [
     {
-      "src": "/favicon.svg?v=3",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/favicon.png",
+      "sizes": "2048x2048",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
