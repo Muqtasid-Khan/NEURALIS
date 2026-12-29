@@ -32,6 +32,7 @@ export const GALAXIES: Galaxy[] = [
       P('churn', 'Customer Churn Demonstrator', 'Class probabilities and decision thresholds.', 'churn'),
       P('dimred-studio', 'Dimensionality Reduction Studio', 'PCA and manifold views of high-dimensional data.', 'dimred'),
       P('face-demo', 'Face Detection Demonstrator', 'Candidate-window scanning with live scores.', 'facescan'),
+      P('dactylovox', 'DactyloVox — Gesture-to-Speech Communication', 'An accessibility-focused two-way communication system using on-device hand tracking, few-shot sign recognition and live speech captions.', 'dactylovox'),
     ] },
   { id: 'mathematics', n: 3, title: 'Mathematical Foundations Galaxy', short: 'Mathematics', color: '#8B98D6',
     purpose: 'The mathematics that powers machine learning.',
