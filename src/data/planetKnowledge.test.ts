@@ -8,18 +8,18 @@ describe('planet knowledge library', () => {
 
   it('contains one unique dossier for every planet in the 10-galaxy universe', () => {
     const ids = planets.map(({ planet }) => planet.id)
-    expect(planets).toHaveLength(97)
-    expect(new Set(ids).size).toBe(97)
-    expect(knowledgeCoverage().populated).toBe(97)
+    expect(planets).toHaveLength(98)
+    expect(new Set(ids).size).toBe(98)
+    expect(knowledgeCoverage().populated).toBe(98)
     expect(dossiers.every(Boolean)).toBe(true)
   })
 
-  it('keeps the core learning identity distinct across all 97 planets', () => {
+  it('keeps the core learning identity distinct across all 98 planets', () => {
     const fields = ['question', 'concept', 'mathematics', 'workedExample', 'practicalArtifact', 'validation', 'limitation'] as const
     for (const field of fields) {
       const values = dossiers.map(dossier => dossier?.[field]?.trim())
       expect(values.every(value => !!value), field + ' must be populated for every planet').toBe(true)
-      expect(new Set(values).size, field + ' must not be copied verbatim between planets').toBe(97)
+      expect(new Set(values).size, field + ' must not be copied verbatim between planets').toBe(98)
     }
   })
 

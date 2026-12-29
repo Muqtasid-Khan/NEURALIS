@@ -22,6 +22,7 @@ export const ATMOSPHERES: Record<string, AtmosphereProfile> = {
   'churn': { label: 'Churn Rain', family: 'r', variant: 16 },
   'dimred-studio': { label: 'Projection Aurora', family: 'a', variant: 17 },
   'face-demo': { label: 'Detection Sweep', family: 'b', variant: 18 },
+  'dactylovox': { label: 'Signal Aurora', family: 'a', variant: 97 },
   'linear-algebra': { label: 'Vector Stream', family: 'w', variant: 19 },
   'probability': { label: 'Probability Rain', family: 'r', variant: 20 },
   'statistics': { label: 'Statistical Snow', family: 's', variant: 21 },

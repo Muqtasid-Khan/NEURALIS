@@ -4,19 +4,19 @@ import { PLANET_RING_INNER, PLANET_RING_OUTER, ringBounds, visualFor } from './p
 import { PLANET_KINDS, WEATHER_INDEX, environmentCoverage, environmentFor } from './environments'
 
 describe('planet visual identities', () => {
-  it('assigns a deterministic but distinct visual and animation signature to all 97 planets', () => {
+  it('assigns a deterministic but distinct visual and animation signature to all 98 planets', () => {
     const planets = GALAXIES.flatMap((galaxy, gIndex) => galaxy.planets.map((planet, index) => ({
       id: planet.id,
       visual: visualFor(planet.id, gIndex, index),
     })))
-    expect(planets).toHaveLength(97)
+    expect(planets).toHaveLength(98)
     const signatures = planets.map(({ visual }) => [
       visual.kind, visual.variant, visual.seed, visual.shape, visual.spin,
       visual.axis, visual.wobble, visual.wobbleRate, visual.phase,
       visual.ringed, visual.ringTilt, visual.tilt, visual.weather, visual.weatherLabel,
     ].join(':'))
-    expect(new Set(signatures).size).toBe(97)
-    expect(new Set(planets.map(({ visual }) => visual.seed)).size).toBe(97)
+    expect(new Set(signatures).size).toBe(98)
+    expect(new Set(planets.map(({ visual }) => visual.seed)).size).toBe(98)
     expect(new Set(planets.map(({ visual }) => visual.shape)).size).toBeGreaterThan(1)
     expect(new Set(planets.map(({ visual }) => visual.kind))).toEqual(new Set(PLANET_KINDS))
   })

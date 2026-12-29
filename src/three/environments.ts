@@ -50,6 +50,7 @@ const SEMANTIC: Record<string, PlanetKind> = {
   // Artifacts
   'student-performance': 'terran', 'customer-segmentation': 'data', 'house-price': 'desert',
   'text-classifier': 'data', 'eval-workbench': 'data', 'churn': 'storm', 'dimred-studio': 'aurora', 'face-demo': 'data',
+  'dactylovox': 'terran',
   // Mathematical foundations
   'linear-algebra': 'crystal', 'probability': 'storm', 'statistics': 'desert', 'calculus': 'ice',
   'optimization': 'forge', 'vectors-matrices': 'crystal', 'eigen': 'crystal', 'distance': 'rocky',
