@@ -1,4 +1,4 @@
-import { p, eq, def, list, example, quiz, exercises, refs, chart, r, planet } from './helpers'
+import { p, eq, def, list, example, quiz, exercises, refs, chart, lab, r, planet } from './helpers'
 
 export default planet({ id: 'fmcg-demand', title: 'FMCG Demand Intelligence & Replenishment', subtitle: 'Forecast food-product demand and translate uncertainty into a stock decision', intro: 'Build a transparent decision workflow for fast-moving food products: estimate demand, quantify uncertainty, account for supplier lead time, and recommend when and how much to replenish. The included interactive lab uses synthetic data; it is an educational model, not a live retail system.' }, [
  { id: 'forecasting', title: 'Demand forecasting and the information set', kind: 'fundamentals', blocks: [
@@ -20,7 +20,8 @@ export default planet({ id: 'fmcg-demand', title: 'FMCG Demand Intelligence & Re
   p(r`Open the live FMCG laboratory and change promotion uplift, seasonality, lead time, on-hand stock and incoming purchase orders. The forecast, days of cover, reorder point, safety stock and suggested order quantity are recalculated from those controls.`),
   def('Replenishment score','A transparent operational index that penalises both a shortfall below the reorder point and excess stock above the order-up-to target. It is not a calibrated probability, universal industry standard or substitute for cost-based optimisation.'),
   eq('Implemented teaching score',r`Score=\operatorname{clip}_{[0,100]}(100-70g_{shortfall}-30g_{excess})`),
-  p(r`A production implementation should replace the illustrative score with a documented objective that reflects stockout cost, waste and expiry, holding cost, order cost, service level, case-pack constraints and supplier minimum order quantities.`)
+  p(r`A production implementation should replace the illustrative score with a documented objective that reflects stockout cost, waste and expiry, holding cost, order cost, service level, case-pack constraints and supplier minimum order quantities.`),
+  lab()
  ]},
  { id: 'validation', title: 'Validation, metrics and operational limits', kind: 'applications', blocks: [
   p(r`Use rolling-origin backtesting: train on the past, forecast the next period, move the origin forward and repeat. Compare with a seasonal-naive baseline. Never randomly shuffle time-ordered demand rows when estimating forecast performance.`),
