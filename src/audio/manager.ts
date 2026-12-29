@@ -150,11 +150,26 @@ export class AudioManager {
    */
   async start(): Promise<boolean> {
     if (this.status === 'unavailable') return false
-    if (this.ctx && this.engine) {
-      await this.resumeContext()
-      this.sync()
-      return this.status === 'running' || this.status === 'starting'
+
+    // A visit may begin booting audio before the browser permits playback. If the visitor's
+    // first gesture arrives while the engine chunk is still loading, resume the already-created
+    // AudioContext immediately inside that gesture instead of waiting for the bundle.
+    if (this.ctx) {
+      const resume = this.resumeContext()
+      if (this.engine) {
+        await resume
+        this.sync()
+        return this.status === 'running' || this.status === 'starting'
+      }
+      if (this.loading) {
+        const loading = this.loading
+        await resume
+        await loading
+        this.sync()
+        return this.status === 'running' || this.status === 'starting'
+      }
     }
+
     if (!this.loading) this.loading = this.boot()
     await this.loading
     return this.status === 'running' || this.status === 'starting'

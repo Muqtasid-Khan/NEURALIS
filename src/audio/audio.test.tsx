@@ -311,6 +311,45 @@ describe('AudioManager', () => {
     manager.detach()
   })
 
+  it('uses the first navigation gesture to resume autoplay while the engine bundle is still loading', async () => {
+    const doc = new FakeDoc(), win = new FakeWin()
+    const ctx = makeCtx()
+    let allow = false
+    ctx.resume.mockImplementation(async () => {
+      if (!allow) throw new Error('NotAllowedError')
+      ctx.state = 'running'
+      ctx.onstatechange?.()
+    })
+    const engine = makeEngine()
+    let resolveEngine!: (module: EngineModule) => void
+    const loadEngine = vi.fn(() => new Promise<EngineModule>(resolve => { resolveEngine = resolve }))
+    const manager = new AudioManager({
+      storage: makeStorage(),
+      createContext: () => ctx,
+      loadEngine,
+      document: doc as unknown as Document,
+      window: win as unknown as Window,
+    })
+
+    manager.attach()
+    const initialBoot = manager.autoStart()
+    expect(manager.getSnapshot().status).toBe('starting')
+    expect(ctx.resume).toHaveBeenCalledTimes(1)
+
+    // The visitor's first interaction (for example, Enter the universe) must unlock
+    // the existing context even though the dynamically imported engine is not ready yet.
+    allow = true
+    win.dispatchEvent(new Event('pointerdown'))
+    expect(ctx.resume).toHaveBeenCalledTimes(2)
+
+    resolveEngine({ createEngine: () => engine })
+    await initialBoot
+    await flush()
+    expect(manager.getSnapshot().status).toBe('running')
+    expect(engine.startMusic).toHaveBeenCalledTimes(1)
+    manager.dispose()
+  })
+
   it('plays a single soft result tone when a laboratory slider is released, never on every keystroke', async () => {
     const doc = new FakeDoc(), win = new FakeWin()
     const ctx = makeCtx()
