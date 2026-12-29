@@ -43,7 +43,20 @@ const content: PlanetContent = {
     ]},
     { id:'roadmap', title:'Research directions and engineering trade-offs', kind:'practice', blocks:[
       {t:'list',items:['Temporal recognition: model sequences of landmark frames with an LSTM, temporal convolution or transformer.','Two-hand interaction: represent both hands and their relative geometry.','Community-led data: build a consent-based Pakistan Sign Language dataset with Deaf signers and interpreters.','Robustness: evaluate domain shift across cameras, lighting, skin/background contrast and signing styles.','On-device deployment: balance model size, latency, battery use and privacy.','Accessibility: test visual hierarchy, captions, vibration, reduced motion and user control with participants.']},
-      {t:'p',text:'The central research question is not simply whether a classifier can recognise a pose. It is whether a complete communication interaction is understandable, reliable, respectful and useful under real conditions.'}
+      {t:'p',text:'The central research question is not simply whether a classifier can recognise a pose. It is whether a complete communication interaction is understandable, reliable, respectful and useful under real conditions.'},
+      {t:'quiz',items:[
+        {q:'How many scalar coordinates are produced by 21 hand landmarks with x, y and z values?',options:['21','42','63','84'],correct:2,why:'Each of the 21 landmarks contributes three coordinates, so 21 × 3 = 63.'},
+        {q:'Why should the feature vector be wrist-centred and palm-scaled before distance-based classification?',options:['To remove every source of measurement noise','To reduce changes caused by hand position and apparent size','To increase the number of classes automatically','To convert a static pose into a motion sequence'],correct:1,why:'Translation and scale normalisation reduce nuisance variation, making distances more comparable. They do not solve every source of variation.'},
+        {q:'What does a k-NN classifier use to predict a taught sign?',options:['The majority label among the k nearest labelled examples','The largest coordinate in the feature vector','A fixed neural-network output layer','The average colour of the camera frame'],correct:0,why:'For classification, k-NN predicts the most common class among the selected nearest labelled examples.'}
+      ]},
+      {t:'exercises',items:[
+        {q:'A hand representation contains 21 landmarks and three coordinates per landmark. Calculate the feature-vector dimension.',level:'basic',hint:'Multiply the number of landmarks by the coordinates per landmark.',answer:'21 × 3 = 63 scalar features.',value:63,tol:0},
+        {q:'For k = 5, the nearest labelled examples have labels Hello, Hello, Please, Hello and Thanks. Which label is predicted by unweighted majority vote?',level:'intermediate',hint:'Count how often each label appears among the five neighbours.',answer:'Hello, because it appears three times and is the majority label.',value:3,tol:0}
+      ]}
+    ]},
+    { id:'interactive-lab', title:'Interactive k-NN teaching lab', kind:'lab', blocks:[
+      {t:'p',text:'Use the interactive lab attached to this planet to change k, the number of teaching examples and the query feature coordinates. Observe how the selected neighbourhood changes the predicted class. Treat the plotted points as a two-dimensional teaching projection of the much larger 63-feature representation, not as the production model input.'},
+      {t:'lab'}
     ]}
   ]
 }
