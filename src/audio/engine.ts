@@ -472,7 +472,7 @@ export class SoundscapeEngine implements EngineLike {
    * Give each planet a repeatable sonic fingerprint within its atmosphere family.
    * The family supplies the broad environmental character; the planet ID selects
    * its own resonance, filter colour, tonal interval and modulation rate. This is
-   * procedural, so no collection of 97 audio files is downloaded or kept in memory.
+   * procedural, so no per-planet audio files are downloaded or kept in memory; scores are generated from the 100-planet registry.
    */
   private planetTone(base: WeatherTone, planetId: string | null): WeatherTone {
     if (!planetId) return base
