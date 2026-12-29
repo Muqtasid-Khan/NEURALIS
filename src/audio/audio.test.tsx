@@ -127,6 +127,28 @@ describe('AudioManager', () => {
     expect(manager.getSnapshot()).toMatchObject({ enabled: true, status: 'running' })
   })
 
+  it('starts sound directly from the Enter the universe control gesture', async () => {
+    const { manager, ctx, engine } = setup()
+    let allow = false
+    ctx.resume.mockImplementation(async () => {
+      if (!allow) throw new Error('NotAllowedError')
+      ctx.state = 'running'
+      ctx.onstatechange?.()
+    })
+    await manager.autoStart()
+    expect(manager.getSnapshot().status).toBe('blocked')
+    expect(engine.startMusic).not.toHaveBeenCalled()
+
+    // The entry control invokes this synchronously on pointerdown, before route navigation.
+    allow = true
+    manager.resumeFromGesture()
+    await flush(); await flush()
+    expect(ctx.resume).toHaveBeenCalledTimes(2)
+    expect(manager.getSnapshot().status).toBe('running')
+    expect(engine.startMusic).toHaveBeenCalledTimes(1)
+    manager.dispose()
+  })
+
   it('stays silent on a visit for visitors who muted or switched sound off', async () => {
     for (const prefs of [{ ...DEFAULT_AUDIO_PREFS, muted: true }, { ...DEFAULT_AUDIO_PREFS, enabled: false }]) {
       const storage = makeStorage()

@@ -145,6 +145,17 @@ export class AudioManager {
   }
 
   /**
+   * Called directly by the universe-entry control while the browser's user activation is live.
+   * Unlike relying only on a global listener installed by an effect, this guarantees that
+   * AudioContext.resume() is invoked synchronously from the visitor's actual entry gesture.
+   * A visitor's saved mute choice is always respected.
+   */
+  resumeFromGesture(): void {
+    if (this.status === 'unavailable' || !this.prefs.enabled || this.prefs.muted) return
+    void this.start()
+  }
+
+  /**
    * Boots the AudioContext and engine once. Safe to call repeatedly: later calls only
    * resume a suspended context or retry after a blocked resume.
    */
