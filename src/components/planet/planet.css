@@ -250,3 +250,19 @@
 .pw-hero-brand{display:inline-flex;align-items:center;gap:7px;color:#ead5ad;font-family:var(--font-display,Georgia,serif);font-size:10px;font-weight:600;letter-spacing:.15em;white-space:nowrap}
 .pw-hero-brand img{display:block;width:20px;height:20px;object-fit:cover;border-radius:50%;border:1px solid rgba(201,166,107,.62);background:#d3d2c9;box-shadow:0 0 12px rgba(201,166,107,.12)}
 .pw-hero-index-number{white-space:nowrap}
+
+/* Keep the planet hero brand lockup in normal flow on phones.
+   The desktop bottom-right placement collides with the hero action buttons
+   (including Research library) when the hero collapses to one column. */
+@media (max-width: 640px) {
+  .pw-hero-index {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    margin-top: 14px;
+    justify-content: flex-start;
+    align-self: start;
+    z-index: 2;
+  }
+}
