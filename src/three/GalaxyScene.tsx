@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, MutableRefObject } from 'react'
 import { useDisposable } from './dispose'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, Html, useCursor } from '@react-three/drei'
@@ -11,14 +11,15 @@ import { Stability } from './stability'
 import { FrameMonitor } from './FrameMonitor'
 import { Prewarm } from './Prewarm'
 import { useGovernedDpr } from '../state/governor'
-import { diag } from '../state/diagnostics'
+import { diagEnabled } from '../state/diagnostics'
 import { TIERS, Tier } from '../state/quality'
 import { CosmicDust, DeepField, GalaxyHalo, NOISE_GLSL, Nebula, Reticle, StarCorona, Starfield, coreFor, dof, galaxyGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
 import { GALAXY_POINTS, galaxyKind } from './layout'
+import { galaxySky } from './sky'
 import { SIZE_FACTOR, makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from './planets'
 
 interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; fx: boolean; oct: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
-function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, fx, oct, onSelect, onEnter, onHover, targets }: PlanetProps) {
+const PlanetBody = memo(function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, reduced, lowPower, fx, oct, onSelect, onEnter, onHover, targets }: PlanetProps) {
   const [hovered, setHovered] = useState(false)
   const mover = useRef<THREE.Group | null>(null), body = useRef<THREE.Group>(null), spinner = useRef<THREE.Mesh>(null), cloudMesh = useRef<THREE.Mesh>(null)
   const pulse = usePulse(hovered, reduced), ang = useRef(orbit.phase), rate = useRef(1)
@@ -72,14 +73,16 @@ function PlanetBody({ planet, index, gIndex, orbit, galaxyColor, sun, selected, 
           {fx && st.atmK > 0 && <mesh scale={1.27}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
           <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
           <Reticle radius={ring ? ringOuter * 1.08 : size * 2.1} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
-          <Html center position={[0, ring ? ringOuter * 1.16 : size * 2.2, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
-            {active && <span className="scene-label" data-active>{planet.title}</span>}
-          </Html>
+          {active && <Html center position={[0, ring ? ringOuter * 1.16 : size * 2.2, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+            <span className="scene-label" data-active>{planet.title}</span>
+          </Html>}
         </group>
       </group>
     </group>
   )
-}
+}, (p, n) => p.planet.id === n.planet.id && p.planet.title === n.planet.title && p.index === n.index && p.gIndex === n.gIndex && p.orbit.radius === n.orbit.radius
+  && p.selected === n.selected && p.reduced === n.reduced && p.lowPower === n.lowPower && p.fx === n.fx && p.oct === n.oct && p.galaxyColor === n.galaxyColor && p.sun === n.sun
+  && p.onSelect === n.onSelect && p.onEnter === n.onEnter && p.onHover === n.onHover)
 
 /** The galaxy's own sun: a granulated photosphere with limb darkening and a wide cinematic corona. */
 function Star({ color, reduced, onOpenAdmin }: {
@@ -170,7 +173,7 @@ function HostGalaxy({ galaxy, index, pts, reduced }: { galaxy: Galaxy; index: nu
 }
 
 /** Canvas props are module constants: R3F re-configures the renderer on every re-render, so anything that changes identity (or value) per render is applied again. */
-const CANVAS = { camera: { position: [0, 4.5, 28] as [number, number, number], fov: 50, near: 0.05, far: 900 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.setClearColor('#02060d', 1) } }
+const CANVAS = { camera: { position: [0, 4.5, 28] as [number, number, number], fov: 50, near: 0.05, far: 900 }, gl: { antialias: false, alpha: false, powerPreference: 'high-performance' as const }, style: { background: '#02060d' }, onCreated: ({ gl }: { gl: THREE.WebGLRenderer }) => { gl.debug.checkShaderErrors = diagEnabled(); gl.setClearColor('#02060d', 1) } }
 
 export interface GalaxySceneProps { onOpenAdmin: () => void; galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
@@ -181,16 +184,13 @@ export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSe
   useEffect(() => { if (entering && !reduced) audio.startTransition('planet'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
   const targets = useRef(new Map<string, THREE.Object3D>())
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color]), sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color]), n = galaxy.planets.length
-  const second = useMemo(() => '#' + color.clone().offsetHSL(0.22, -0.1, -0.05).getHexString(), [color])
-  // Galaxy identity tints the sky only faintly: nebula clouds are pulled toward deep indigo / violet so no galaxy reads as a coloured haze.
-  const nebA = useMemo(() => '#' + color.clone().lerp(new THREE.Color('#16264f'), 0.62).getHexString(), [color])
-  const nebB = useMemo(() => '#' + new THREE.Color(second).lerp(new THREE.Color('#4a2a66'), 0.5).getHexString(), [second])
+  const sky = useMemo(() => galaxySky(galaxy.color, index), [galaxy.color, index]), second = sky.second
   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
   const density = tier === 'high' ? 1 : tier === 'balanced' ? 0.62 : 0.34
   return (
     <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
       gl={CANVAS.gl} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
-      <Nebula a={nebA} b={nebB} seed={index * 5.3 + 1.1} amount={0.2} reduced={reduced} tier={tier} />
+      <Nebula a={sky.a} b={sky.b} seed={sky.seed} amount={sky.amount} reduced={reduced} tier={tier} />
       <Starfield count={6400} density={density} reduced={reduced} seed={index * 7 + 3} />
       <DeepField colors={deep} density={density} reduced={reduced} />
       <CosmicDust count={Math.round(140 * density)} color="#b8d0ff" reduced={reduced} spread={15} seed={index * 3 + 5} />
