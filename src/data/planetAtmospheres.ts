@@ -40,7 +40,7 @@ export const ATMOSPHERES: Record<string, AtmosphereProfile> = {
   'exploration': { label: 'Exploration Snow', family: 's', variant: 34 },
   'wrangling': { label: 'Wrangling Flow', family: 'w', variant: 35 },
   'missing-values': { label: 'Missing Mist', family: 'm', variant: 36 },
-  'outliers': { label: 'Outlier Sparks', family: 'p', variant: 37 },
+  'outliers': { label: 'Fire Rain', family: 'p', variant: 37 },
   'feature-engineering': { label: 'Feature Aurora', family: 'a', variant: 38 },
   'scaling': { label: 'Scaling Rings', family: 'o', variant: 39 },
   'encoding': { label: 'Encoding Mosaic', family: 'd', variant: 40 },
