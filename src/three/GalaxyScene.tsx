@@ -187,11 +187,13 @@ export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSe
   const sky = useMemo(() => galaxySky(galaxy.color, index), [galaxy.color, index]), second = sky.second
   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
   const density = tier === 'high' ? 1 : tier === 'balanced' ? 0.62 : 0.34
+  // The mobile profile keeps the galaxy silhouette while reducing animated background stars.
+  const starCount = tier === 'light' ? 3200 : 6400
   return (
     <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
       gl={CANVAS.gl} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
       <Nebula a={sky.a} b={sky.b} seed={sky.seed} amount={sky.amount} reduced={reduced} tier={tier} />
-      <Starfield count={6400} density={density} reduced={reduced} seed={index * 7 + 3} />
+      <Starfield count={starCount} density={density} reduced={reduced} seed={index * 7 + 3} />
       <DeepField colors={deep} density={density} reduced={reduced} />
       <CosmicDust count={Math.round(140 * density)} color="#b8d0ff" reduced={reduced} spread={15} seed={index * 3 + 5} />
       <HostGalaxy galaxy={galaxy} index={index} pts={T.points} reduced={reduced} />
