@@ -200,6 +200,7 @@ export class AudioManager {
       engine.setSfxVolume(this.prefs.sfxVolume)
       if (this.route.galaxyId) engine.setGalaxy(this.route.galaxyId)
       engine.setEnvironment?.(this.environment, this.environmentPlanetId)
+      engine.setPlanet?.(this.planet ?? this.route.planetId)
     } catch {
       this.ctx = null
       this.engine = null
