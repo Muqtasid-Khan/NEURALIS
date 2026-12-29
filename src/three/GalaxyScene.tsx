@@ -18,6 +18,8 @@ import { CosmicDust, DeepField, GalaxyHalo, NOISE_GLSL, Nebula, Reticle, StarCor
 import { GALAXY_POINTS, galaxyKind } from './layout'
 import { galaxySky } from './sky'
 import DactyloVoxOrbit from './DactyloVoxOrbit'
+import FmcgDemandField from './FmcgDemandField'
+import PredictiveMaintenanceField from './PredictiveMaintenanceField'
 import { SIZE_FACTOR, makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from './planets'
 
 interface PlanetProps { planet: Planet; index: number; gIndex: number; orbit: Orbit; galaxyColor: THREE.Color; sun: THREE.Color; selected: boolean; reduced: boolean; lowPower: boolean; fx: boolean; oct: number; onSelect: (id: string) => void; onEnter: (id: string) => void; onHover: (id: string | null) => void; targets: MutableRefObject<Map<string, THREE.Object3D>> }
@@ -34,7 +36,7 @@ const PlanetBody = memo(function PlanetBody({ planet, index, gIndex, orbit, gala
   const halo = useDisposable(() => makeHalo(kind, variant, 1.27), [kind, variant])
   const hasClouds = kind === 'terran' || kind === 'storm'
   const cloud = useDisposable(() => hasClouds && fx ? makeCloudMaterial(seed, sun, oct, undefined, kind === 'storm' ? 1 : 0) : null, [hasClouds, kind, seed, sun, oct, fx])
-  const ringed = visual.ringed, [ringInner, ringOuter] = ringBounds(size)
+  const ringed = !['fmcg-demand', 'predictive-maintenance'].includes(planet.id) && visual.ringed, [ringInner, ringOuter] = ringBounds(size)
   const ring = useDisposable(() => ringed ? makeRingMaterial(new THREE.Color(st.c3).lerp(new THREE.Color('#e8e2d6'), 0.25).lerp(galaxyColor, 0.08), seed, ringInner, ringOuter, size) : null, [ringed, st.c3, galaxyColor, seed, size, ringInner, ringOuter])
   const register = useCallback((g: THREE.Group | null) => { mover.current = g; if (g) targets.current.set(planet.id, g); else targets.current.delete(planet.id) }, [planet.id, targets])   // stable identity: an inline ref would unregister and re-register the target on every render
   useFrame(({ clock }, dt) => {
@@ -76,6 +78,8 @@ const PlanetBody = memo(function PlanetBody({ planet, index, gIndex, orbit, gala
           <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
           <Reticle radius={ring ? ringOuter * 1.08 : size * 2.1} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
           {planet.id === 'dactylovox' && <DactyloVoxOrbit radius={size} reduced={reduced} />}
+          {planet.id === 'fmcg-demand' && <FmcgDemandField radius={size} reduced={reduced} />}
+          {planet.id === 'predictive-maintenance' && <PredictiveMaintenanceField radius={size} reduced={reduced} />}
           {active && <Html center position={[0, ring ? ringOuter * 1.16 : size * 2.2, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
             <span className="scene-label" data-active>{planet.title}</span>
           </Html>}
