@@ -127,28 +127,6 @@ describe('AudioManager', () => {
     expect(manager.getSnapshot()).toMatchObject({ enabled: true, status: 'running' })
   })
 
-  it('starts sound directly from the Enter the universe control gesture', async () => {
-    const { manager, ctx, engine } = setup()
-    let allow = false
-    ctx.resume.mockImplementation(async () => {
-      if (!allow) throw new Error('NotAllowedError')
-      ctx.state = 'running'
-      ctx.onstatechange?.()
-    })
-    await manager.autoStart()
-    expect(manager.getSnapshot().status).toBe('blocked')
-    expect(engine.startMusic).not.toHaveBeenCalled()
-
-    // The entry control invokes this synchronously on pointerdown, before route navigation.
-    allow = true
-    manager.resumeFromGesture()
-    await flush(); await flush()
-    expect(ctx.resume).toHaveBeenCalledTimes(2)
-    expect(manager.getSnapshot().status).toBe('running')
-    expect(engine.startMusic).toHaveBeenCalledTimes(1)
-    manager.dispose()
-  })
-
   it('stays silent on a visit for visitors who muted or switched sound off', async () => {
     for (const prefs of [{ ...DEFAULT_AUDIO_PREFS, muted: true }, { ...DEFAULT_AUDIO_PREFS, enabled: false }]) {
       const storage = makeStorage()
@@ -311,29 +289,7 @@ describe('AudioManager', () => {
     expect(engine.dispose).toHaveBeenCalled()
   })
 
-  it('waits for the first gesture when the browser blocks autoplay, then starts without another click', async () => {
-    const doc = new FakeDoc(), win = new FakeWin()
-    const ctx = makeCtx()
-    let allow = false
-    ctx.resume.mockImplementation(async () => { if (allow) { ctx.state = 'running'; ctx.onstatechange?.() } else throw new Error('NotAllowedError') })
-    const engine = makeEngine()
-    const createContext = vi.fn(() => ctx)
-    const manager = new AudioManager({ storage: makeStorage(), createContext, loadEngine: async () => ({ createEngine: () => engine }), document: doc as unknown as Document, window: win as unknown as Window })
-    manager.attach()
-    expect(await manager.autoStart()).toBe(false)
-    expect(createContext).toHaveBeenCalledTimes(1)
-    expect(manager.getSnapshot().status).toBe('blocked')
-    expect(engine.startMusic).not.toHaveBeenCalled()
-    allow = true
-    win.dispatchEvent(new Event('pointerdown'))
-    await flush(); await flush(); await flush()
-    expect(createContext).toHaveBeenCalledTimes(1)
-    expect(engine.startMusic).toHaveBeenCalledTimes(1)
-    expect(manager.getSnapshot().status).toBe('running')
-    manager.detach()
-  })
-
-  it('uses the first navigation gesture to resume autoplay while the engine bundle is still loading', async () => {
+  it('retries autoplay on automatic page lifecycle events without adding gesture listeners', async () => {
     const doc = new FakeDoc(), win = new FakeWin()
     const ctx = makeCtx()
     let allow = false
@@ -343,32 +299,24 @@ describe('AudioManager', () => {
       ctx.onstatechange?.()
     })
     const engine = makeEngine()
-    let resolveEngine!: (module: EngineModule) => void
-    const loadEngine = vi.fn(() => new Promise<EngineModule>(resolve => { resolveEngine = resolve }))
     const manager = new AudioManager({
       storage: makeStorage(),
       createContext: () => ctx,
-      loadEngine,
+      loadEngine: async () => ({ createEngine: () => engine }),
       document: doc as unknown as Document,
       window: win as unknown as Window,
     })
-
     manager.attach()
-    const initialBoot = manager.autoStart()
-    expect(manager.getSnapshot().status).toBe('starting')
-    expect(ctx.resume).toHaveBeenCalledTimes(1)
+    expect(await manager.autoStart()).toBe(false)
+    expect(manager.getSnapshot().status).toBe('blocked')
+    expect(engine.startMusic).not.toHaveBeenCalled()
 
-    // The visitor's first interaction (for example, Enter the universe) must unlock
-    // the existing context even though the dynamically imported engine is not ready yet.
+    // Simulate the browser allowing playback on a later automatic lifecycle retry.
     allow = true
-    win.dispatchEvent(new Event('pointerdown'))
-    expect(ctx.resume).toHaveBeenCalledTimes(2)
-
-    resolveEngine({ createEngine: () => engine })
-    await initialBoot
-    await flush()
-    expect(manager.getSnapshot().status).toBe('running')
+    win.dispatchEvent(new Event('pageshow'))
+    await flush(); await flush()
     expect(engine.startMusic).toHaveBeenCalledTimes(1)
+    expect(manager.getSnapshot().status).toBe('running')
     manager.dispose()
   })
 
