@@ -137,7 +137,7 @@ export class AudioManager {
 
   /**
    * Starts the soundscape automatically on a visit when the saved preferences allow it.
-   * The engine fades in gently; if the browser blocks autoplay the first gesture resumes it.
+   * The engine fades in gently; lifecycle events retry when browser policy permits playback.
    */
   async autoStart(): Promise<boolean> {
     if (this.status === 'unavailable' || !this.prefs.enabled || this.prefs.muted) return false
@@ -151,9 +151,8 @@ export class AudioManager {
   async start(): Promise<boolean> {
     if (this.status === 'unavailable') return false
 
-    // A visit may begin booting audio before the browser permits playback. If the visitor's
-    // first gesture arrives while the engine chunk is still loading, resume the already-created
-    // AudioContext immediately inside that gesture instead of waiting for the bundle.
+    // Attempt to resume the existing context whenever automatic startup is retried.
+    // Whether audible playback is permitted is decided by the browser's autoplay policy.
     if (this.ctx) {
       const resume = this.resumeContext()
       if (this.engine) {
@@ -186,8 +185,8 @@ export class AudioManager {
     }
     this.ctx = ctx
     ctx.onstatechange = () => this.sync()
-    // Resume synchronously while a user gesture may still be active. Outside a gesture some browsers
-    // keep this pending or reject it; either way ctx.onstatechange / sync() reconcile the state.
+    // Attempt playback immediately during page-load startup. Browsers may reject this
+    // until user activation; ctx.onstatechange / sync() reconcile the resulting state.
     let resumed: Promise<void>
     try { resumed = Promise.resolve(ctx.resume()) } catch { resumed = Promise.resolve() }
     resumed.catch(() => { /* handled through ctx.state */ })
