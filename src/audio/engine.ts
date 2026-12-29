@@ -562,7 +562,10 @@ export class SoundscapeEngine implements EngineLike {
     this.nextStepAt = now + 2.4
     this.nextPhraseAt = now + 2.2
     this.tick()
-    this.timer = setInterval(() => this.tick(), 200)
+    // Run the lightweight scheduler twice as often and keep a larger audio look-ahead buffer.
+    // Mobile browsers can pause or delay main-thread timers during rendering; scheduling
+    // further ahead prevents those delays from becoming audible gaps between notes.
+    this.timer = setInterval(() => this.tick(), 100)
   }
 
   stopMusic(fadeSeconds = 1.2): void {
@@ -731,12 +734,12 @@ export class SoundscapeEngine implements EngineLike {
       this.chordIdx = (this.chordIdx + 1) % PROGRESSION.length
     }
     let guard = 0
-    while (this.nextStepAt < now + 0.22 && guard++ < 8) {
+    while (this.nextStepAt < now + 0.75 && guard++ < 8) {
       this.scheduleStep(this.nextStepAt)
       this.nextStepAt += this.stepDur
       this.step = (this.step + 1) % PULSE_PATTERN.length
     }
-    if (this.nextPhraseAt < now + 0.5) {
+    if (this.nextPhraseAt < now + 0.9) {
       const dur = this.schedulePhrase(this.nextPhraseAt)
       const gap = (6.5 + Math.random() * 5.5) / (0.55 + this.current.chime * 0.75)
       this.nextPhraseAt += dur + gap
