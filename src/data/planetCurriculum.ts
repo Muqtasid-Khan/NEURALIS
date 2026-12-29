@@ -31,6 +31,7 @@ const FORMULAS: Record<string, string> = {
   regularization: 'J_regularized(theta) = J_data(theta) + lambda Omega(theta)',
   distance: 'Euclidean distance = sqrt(sum_j (x_j-y_j)^2)  |  Manhattan = sum_j |x_j-y_j|',
   eigen: 'A v = lambda v  |  det(A - lambda I) = 0',
+  dactylovox: '21 landmarks × 3 coordinates = 63 features  |  d(x,z) = sqrt(sum_j (x_j-z_j)^2)  |  prediction = majority vote among k nearest labelled examples',
 }
 
 const stepNames = [
