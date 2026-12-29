@@ -4,6 +4,7 @@ import * as THREE from 'three'
 import type { Galaxy, Planet } from '../../data/universe'
 import { GALAXIES, orbitFor } from '../../data/universe'
 import { hasWebGL } from '../../state/prefs'
+import { useQuality } from '../../state/quality'
 import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
 
 type PlanetInteraction = {
@@ -11,24 +12,28 @@ type PlanetInteraction = {
   dragging: React.MutableRefObject<boolean>
 }
 
-function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: Planet; interaction: PlanetInteraction }) {
+function PlanetModel({ galaxy, planet, interaction, tier }: { galaxy: Galaxy; planet: Planet; interaction: PlanetInteraction; tier: 'high' | 'balanced' | 'light' }) {
   const galaxyIndex = Math.max(0, GALAXIES.findIndex(item => item.id === galaxy.id))
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
-  const surface = useMemo(() => makePlanetGeometry(1, 96, profile.shape, profile.seed), [profile])
+  const lowPower = tier === 'light'
+  const segments = lowPower ? 48 : tier === 'balanced' ? 64 : 96
+  const octaves = lowPower ? 2 : tier === 'balanced' ? 3 : 4
+  const surface = useMemo(() => makePlanetGeometry(1, segments, profile.shape, profile.seed), [profile, segments])
   // Match the GalaxyScene shader palette and lighting while keeping the hero self-contained.
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color])
   const sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color])
   const light = useMemo(() => new THREE.Vector3(3.2, 2.4, 4.5), [])
-  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, color, profile.seed, sun, 4, true, light, profile.weatherIndex), [profile, color, sun, light])
+  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, color, profile.seed, sun, octaves, true, light, profile.weatherIndex), [profile, color, sun, light, octaves])
   const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.28, light), [profile, light])
-  const cloud = useMemo(() => (profile.kind === 'terran' || profile.kind === 'storm') ? makeCloudMaterial(profile.seed, sun, 4, light, profile.kind === 'storm' ? 1 : 0) : null, [profile, sun, light])
+  const cloud = useMemo(() => (profile.kind === 'terran' || profile.kind === 'storm') ? makeCloudMaterial(profile.seed, sun, octaves, light, profile.kind === 'storm' ? 1 : 0) : null, [profile, sun, light, octaves])
   const ring = useMemo(() => {
     if (!profile.ringed) return null
     const [inner, outer] = ringBounds(1)
     return makeRingMaterial(new THREE.Color(styleFor(profile.kind, profile.variant).c3).lerp(color, 0.15), profile.seed, inner, outer, 1, light)
   }, [profile, color, light])
   const [ringInner, ringOuter] = ringBounds(1)
+  const ringSegments = lowPower ? 64 : tier === 'balanced' ? 96 : 128
   const hue = orbitFor(planetIndex, galaxy.planets.length).hue
   const spinner = useRef<THREE.Mesh>(null)
   const clouds = useRef<THREE.Mesh>(null)
@@ -58,14 +63,15 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
       <group rotation={[profile.tilt, hue * 0.55, profile.tilt * 0.4]}>
         <mesh ref={spinner} geometry={surface} material={material} />
         {cloud && <mesh ref={clouds} scale={1.014} geometry={surface} material={cloud} />}
-        {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, 128]} /></mesh>}
+        {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, ringSegments]} /></mesh>}
       </group>
-      <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
+      <mesh scale={1.28}><sphereGeometry args={[1, lowPower ? 24 : tier === 'balanced' ? 32 : 48, lowPower ? 16 : tier === 'balanced' ? 24 : 32]} /><primitive object={halo} attach="material" /></mesh>
     </group>
   </group>
 }
 
 export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet: Planet }) {
+  const { tier } = useQuality()
   const rotation = useRef({ x: -0.08, y: 0 })
   const dragging = useRef(false)
   const lastPointer = useRef({ x: 0, y: 0 })
@@ -116,10 +122,10 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
       event.preventDefault()
     }}
   >
-    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 4.25], fov: 38 }} dpr={[1, 1.35]} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
+    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 4.25], fov: 38 }} dpr={tier === 'light' ? 0.75 : tier === 'balanced' ? 1 : 1.25} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
       <pointLight position={[3.2, 2.4, 4.5]} intensity={2.2} color="#fff1d8" />
-      <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} />
+      <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} tier={tier} />
     </Canvas>
     <span className="pw-planet-caption">DRAG / TOUCH TO ROTATE · {planet.id.toUpperCase()}</span>
     <span className="pw-planet-hint" aria-hidden="true">↔ DRAG TO EXPLORE</span>
