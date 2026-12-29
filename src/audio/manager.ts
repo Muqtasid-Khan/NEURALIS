@@ -56,6 +56,7 @@ export class AudioManager {
   private route: { galaxyId: string | null; planetId: string | null; seen: boolean } = { galaxyId: null, planetId: null, seen: false }
   private environment: string | null = null
   private environmentPlanetId: string | null = null
+  private planet: string | null = null
   private attached = false
   private hidden = false
   private readonly lastSfx = new Map<SfxName, number>()
