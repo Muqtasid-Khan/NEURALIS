@@ -14,7 +14,7 @@ const content: PlanetContent = {
     ]},
     { id:'landmarks', title:'Landmarks and feature engineering', kind:'concepts', blocks:[
       {t:'p',text:'MediaPipe returns 21 hand landmarks. Each landmark contributes x, y and z coordinates, giving 21 × 3 = 63 scalar inputs before any additional derived features. The implementation describes wrist-centred, palm-scaled and roll-normalised features.'},
-      {t:'eq',tex:'\mathbf{x} = (x_1,y_1,z_1,\\ldots,x_{21},y_{21},z_{21}) \\in \\mathbb{R}^{63}'},
+      {t:'eq',tex:'\\mathbf{x} = (x_1,y_1,z_1,\\ldots,x_{21},y_{21},z_{21}) \\in \\mathbb{R}^{63}'},
       {t:'example',title:'Feature dimensionality',problem:'How many scalar coordinates describe one tracked hand?',given:['21 landmarks','3 coordinates per landmark'],formula:'21 × 3 = 63',steps:['Count one x, y and z coordinate for each landmark.','Multiply 21 landmarks by 3 coordinates.'],answer:'63 scalar values per hand frame.',interpretation:'The feature vector is a compact geometric representation, not a raw image. Coordinate normalisation aims to reduce nuisance variation from position, scale and hand rotation.'},
       {t:'table',caption:'Feature transformation stages',head:['Stage','Operation','Purpose'],rows:[['Landmark extraction','21 points × (x,y,z)','Locate hand geometry'],['Wrist centring','Subtract wrist coordinates','Reduce dependence on image position'],['Palm scaling','Divide by a palm-size reference','Reduce hand-size variation'],['Roll normalisation','Rotate to a canonical orientation','Reduce in-plane rotation variation']]}
     ]},
