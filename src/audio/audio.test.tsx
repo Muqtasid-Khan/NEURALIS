@@ -289,7 +289,7 @@ describe('AudioManager', () => {
     expect(engine.dispose).toHaveBeenCalled()
   })
 
-  it('retries autoplay on automatic page lifecycle events without adding gesture listeners', async () => {
+  it('starts the soundscape on the first page-wide pointer or keyboard gesture after autoplay is blocked', async () => {
     const doc = new FakeDoc(), win = new FakeWin()
     const ctx = makeCtx()
     let allow = false
@@ -311,9 +311,9 @@ describe('AudioManager', () => {
     expect(manager.getSnapshot().status).toBe('blocked')
     expect(engine.startMusic).not.toHaveBeenCalled()
 
-    // Simulate the browser allowing playback on a later automatic lifecycle retry.
+    // Any real page-wide gesture can unlock playback; no dedicated audio-button click is needed.
     allow = true
-    win.dispatchEvent(new Event('pageshow'))
+    win.dispatchEvent(new Event('pointerdown'))
     await flush(); await flush()
     expect(engine.startMusic).toHaveBeenCalledTimes(1)
     expect(manager.getSnapshot().status).toBe('running')
