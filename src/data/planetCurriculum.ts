@@ -32,6 +32,8 @@ const FORMULAS: Record<string, string> = {
   distance: 'Euclidean distance = sqrt(sum_j (x_j-y_j)^2)  |  Manhattan = sum_j |x_j-y_j|',
   eigen: 'A v = lambda v  |  det(A - lambda I) = 0',
   dactylovox: '21 landmarks × 3 coordinates = 63 features  |  d(x,z) = sqrt(sum_j (x_j-z_j)^2)  |  prediction = majority vote among k nearest labelled examples',
+  'fmcg-demand': 'ROP = d_hat × L + z × sigma_d × sqrt(L)  |  Q = max(0, S - I - O)  |  forecast error = actual - forecast',
+  'predictive-maintenance': 'P(failure | x) = 1 / (1 + exp(-(beta_0 + beta^T x)))  |  health index = 100 × (1 - risk)',
 }
 
 const stepNames = [
