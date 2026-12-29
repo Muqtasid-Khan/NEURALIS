@@ -60,7 +60,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
       const px = pointer.x, py = pointer.y
       const recent = now - pointer.time < 1200
       if (weather !== 's' && weather !== 'r' && weather !== 'a') {
-        drawSpecial(ctx, weather, variant, particles, w, h, elapsed, dt, px, py, recent)
+        drawSpecial(ctx, planetId, weather, variant, particles, w, h, elapsed, dt, px, py, recent)
       } else if (weather === 's') {
         for (const p of particles) {
           p.y += (15 + p.speed * 23) * (0.8 + (variant % 7) * 0.06) * dt
@@ -155,7 +155,44 @@ const COLORS = [
   [160,205,255], [170,150,255], [90,220,205], [245,185,105],
   [120,185,255], [235,145,200], [145,225,170], [185,200,255]
 ]
-function drawSpecial(ctx: CanvasRenderingContext2D, family: Family, v: number, particles: Particle[], w: number, h: number, t: number, dt: number, px: number, py: number, recent: boolean) {
+function drawSpecial(ctx: CanvasRenderingContext2D, planetId: string, family: Family, v: number, particles: Particle[], w: number, h: number, t: number, dt: number, px: number, py: number, recent: boolean) {
+  // The outliers world is the universe's lava planet: give it falling incandescent cinders,
+  // not the upward-rising generic spark effect used by other planets.
+  if (planetId === 'outliers') {
+    ctx.save()
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.lineCap = 'round'
+    for (const p of particles) {
+      const wind = Math.sin(t * 0.22 + p.phase) * 16
+      const drift = wind + Math.sin(t * 1.15 + p.phase * 1.7) * 13
+      p.y += (118 + p.speed * 152) * dt
+      p.x += drift * dt
+      if (p.y > h + 24) { p.y = -12 - Math.random() * 30; p.x = Math.random() * w }
+      if (p.x < -24) p.x = w + 12
+      if (p.x > w + 24) p.x = -12
+
+      const chunk = p.phase > 5.35
+      const radius = chunk ? 2.1 + p.size * 1.15 : 0.65 + p.size * 0.62
+      const trail = (7 + p.speed * 11) * (chunk ? 1.45 : 1)
+      const flicker = 0.72 + 0.28 * Math.sin(t * 8 + p.phase * 3)
+      const tailX = p.x - drift * 0.035
+      const tailY = p.y - trail
+
+      ctx.shadowColor = chunk ? 'rgba(255,91,20,0.95)' : 'rgba(255,111,35,0.8)'
+      ctx.shadowBlur = chunk ? 12 : 7
+      ctx.strokeStyle = chunk ? 'rgba(255,105,31,0.78)' : 'rgba(255,119,43,0.48)'
+      ctx.lineWidth = radius * (chunk ? 1.35 : 1.05)
+      ctx.beginPath(); ctx.moveTo(tailX, tailY); ctx.lineTo(p.x, p.y); ctx.stroke()
+
+      ctx.fillStyle = chunk ? 'rgba(255,139,48,' + flicker + ')' : 'rgba(255,157,65,' + (0.55 + flicker * 0.35) + ')'
+      ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2); ctx.fill()
+      ctx.shadowBlur = 0
+      ctx.fillStyle = 'rgba(255,226,139,' + (chunk ? 0.92 : 0.72) * flicker + ')'
+      ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(0.45, radius * 0.34), 0, Math.PI * 2); ctx.fill()
+    }
+    ctx.restore()
+    return
+  }
   if (family === 'l' && v === 5) {
     for (const p of particles.slice(0, 24)) {
       p.y += (18 + p.speed * 17) * dt
