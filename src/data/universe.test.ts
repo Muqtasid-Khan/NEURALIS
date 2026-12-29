@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { GALAXIES, orbitFor, planetPath, galaxyById } from './universe'
+import { GALAXIES, PLANET_COUNT, orbitFor, planetPath, galaxyById } from './universe'
 import { LABS } from '../pages/labs'
 import { heartbeat, HOVER_SCALE } from '../three/heartbeat'
 
