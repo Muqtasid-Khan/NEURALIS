@@ -26,7 +26,7 @@ const PlanetBody = memo(function PlanetBody({ planet, index, gIndex, orbit, gala
   const visual = visualFor(planet.id, gIndex, index)
   const kind = visual.kind, variant = visual.variant, st = styleFor(kind, variant)
   const size = Math.min(0.82, orbit.size * SIZE_FACTOR[kind] * 1.22), seed = visual.seed
-  const seg = lowPower ? 32 : 64
+  const seg = tier === 'light' ? 32 : tier === 'balanced' ? 56 : 64
   const geometry = useDisposable(() => makePlanetGeometry(size, seg, visual.shape, seed), [size, seg, visual.shape, seed])
   const mat = useDisposable(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, oct, fx, undefined, visual.weatherIndex), [kind, variant, galaxyColor, seed, sun, oct, fx, visual.weatherIndex])
   const halo = useDisposable(() => makeHalo(kind, variant, 1.27), [kind, variant])
@@ -70,7 +70,7 @@ const PlanetBody = memo(function PlanetBody({ planet, index, gIndex, orbit, gala
             {cloud && <mesh ref={cloudMesh} scale={1.014}><primitive object={geometry} attach="geometry" /><primitive object={cloud} attach="material" /></mesh>}
             {ring && <mesh rotation={[Math.PI / 2 + visual.ringTilt, visual.phase, visual.ringTilt * 0.35]}><ringGeometry args={[ringInner, ringOuter, 160, 1]} /><primitive object={ring} attach="material" /></mesh>}
           </group>
-          {fx && st.atmK > 0 && <mesh scale={1.27}><sphereGeometry args={[size, 40, 28]} /><primitive object={halo} attach="material" /></mesh>}
+          {fx && st.atmK > 0 && <mesh scale={1.27}><sphereGeometry args={[size, tier === 'light' ? 32 : 56, tier === 'light' ? 20 : 36]} /><primitive object={halo} attach="material" /></mesh>}
           <mesh><sphereGeometry args={[lowPower ? Math.max(size * 1.6, 0.42) : Math.max(size * 1.2, 0.27), 12, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
           <Reticle radius={ring ? ringOuter * 1.08 : size * 2.1} opacity={selected ? 0.9 : hovered ? 0.55 : 0} />
           {active && <Html center position={[0, ring ? ringOuter * 1.16 : size * 2.2, 0]} zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
