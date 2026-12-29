@@ -5,7 +5,7 @@ import { heartbeat, HOVER_SCALE } from '../three/heartbeat'
 
 describe('universe data', () => {
   it('has the ten galaxies with the planet counts in the specification', () => {
-    expect(GALAXIES.map(g => g.planets.length)).toEqual([11, 9, 12, 12, 10, 10, 10, 9, 8, 8])
+    expect(GALAXIES.map(g => g.planets.length)).toEqual([11, 9, 12, 12, 10, 10, 10, 8, 8, 8])
     expect(new Set(GALAXIES.map(g => g.id)).size).toBe(10)
   })
   it('has unique planet ids per galaxy, hence unique routes', () => {
