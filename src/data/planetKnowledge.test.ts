@@ -19,7 +19,7 @@ describe('planet knowledge library', () => {
     for (const field of fields) {
       const values = dossiers.map(dossier => dossier?.[field]?.trim())
       expect(values.every(value => !!value), field + ' must be populated for every planet').toBe(true)
-      expect(new Set(values).size, field + ' must not be copied verbatim between planets').toBe(97)
+      expect(new Set(values).size, field + ' must not be copied verbatim between planets').toBe(98)
     }
   })
 
