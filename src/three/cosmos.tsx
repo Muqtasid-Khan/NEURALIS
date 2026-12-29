@@ -227,9 +227,9 @@ function spectralColor(u: number, out: THREE.Color) {
   const a = SPECTRAL[i], b = SPECTRAL[Math.min(SPECTRAL.length - 1, i + 1)]
   return out.setRGB(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f)
 }
-const STAR_V = `attribute vec3 aColor; attribute float aSize; attribute float aPhase; uniform float uPx, uTime, uTwinkle; varying vec3 vC; varying float vS;
+const STAR_V = `attribute vec3 aColor; attribute float aSize; attribute float aPhase; uniform float uPx, uTime, uTwinkle, uMax; varying vec3 vC; varying float vS;
 void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); float dist = max(-mv.z, 1.0); float tw = 1.0 + uTwinkle * 0.24 * sin(uTime * 1.35 + aPhase);
-  gl_PointSize = clamp(aSize * tw * uPx / dist, 0.8, 12.0); vC = aColor; vS = smoothstep(3.5, 9.0, aSize); gl_Position = projectionMatrix * mv; }`
+  gl_PointSize = clamp(aSize * tw * uPx / dist, 0.8, uMax); vC = aColor; vS = smoothstep(3.5, 9.0, aSize); gl_Position = projectionMatrix * mv; }`
 const STAR_F = `varying vec3 vC; varying float vS; uniform float uOpacity;
 void main(){ vec2 p = gl_PointCoord - 0.5; float d = length(p) * 2.0; if (d > 1.0) discard;
   float core = pow(max(0.0, 1.0 - d), 3.2); float halo = pow(max(0.0, 1.0 - d), 1.25) * 0.3;
@@ -264,9 +264,10 @@ export function Starfield({ count = 6500, reduced, density = 1, seed = 17 }: { c
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 320); return g
   }, [n, seed])
   const mat = useDisposable(() => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: STAR_V, fragmentShader: STAR_F,
-    uniforms: { uPx: { value: 60 }, uTime: { value: 0 }, uTwinkle: { value: reduced ? 0 : 1 }, uOpacity: { value: 0.95 } } }), [reduced])
+    uniforms: { uMax: { value: 12 }, uPx: { value: 60 }, uTime: { value: 0 }, uTwinkle: { value: reduced ? 0 : 1 }, uOpacity: { value: 0.95 } } }), [reduced])
   const h = useThree(s => s.size.height), dpr = useThree(s => s.viewport.dpr)
   mat.uniforms.uPx.value = h * dpr * 0.115
+  mat.uniforms.uMax.value = 12 * Math.max(1, dpr / 1.25)
   useFrame(({ clock }) => { mat.uniforms.uTime.value = reduced ? 0 : clock.elapsedTime })
   return <points geometry={geo} material={mat} frustumCulled={false} renderOrder={-2} />
 }

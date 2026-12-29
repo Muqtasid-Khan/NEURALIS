@@ -10,6 +10,7 @@ import { Stability } from './stability'
 import { FrameMonitor } from './FrameMonitor'
 import { Prewarm } from './Prewarm'
 import { useGovernedDpr } from '../state/governor'
+import { dprRange, readDisplay } from '../state/resolution'
 import { diagEnabled } from '../state/diagnostics'
 import { prebakeNebula } from './nebula'
 import { galaxySky, skyWidth } from './sky'
@@ -54,18 +55,20 @@ const CANVAS = { camera: { position: [0, 12, 43] as [number, number, number], fo
 
 export interface UniverseSceneProps { selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
-  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
+  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(dprRange(tier, T.dpr, readDisplay()))
   useEffect(() => { if (entering && !reduced) audio.startTransition('galaxy'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
-  useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+  useLayoutEffect(() => { spriteCap.value = T.sprite * Math.max(1, dpr / T.dpr); spriteNear.value = T.near; dof.max.value = T.dof }, [T, dpr])      // tier-wide render budget (shared uniforms)
   // Bake the destination galaxy's sky during the dive, so it is ready when that scene mounts.
   useEffect(() => { const i = GALAXIES.findIndex(g => g.id === selected); if (!entering || i < 0) return; const s = galaxySky(GALAXIES[i].color, i); prebakeNebula(s.a, s.b, s.seed, s.amount, skyWidth(tier)) }, [entering, selected, tier])
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
   const density = tier === 'high' ? 1 : tier === 'balanced' ? 0.62 : 0.34
+  // Preserve the full cinematic field on desktop; cap background particle work on phones.
+  const starCount = tier === 'light' ? 3600 : 7200
   return (
     <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
       gl={CANVAS.gl} aria-label="Interactive 3D universe of ten galaxies. A list of galaxies is available in the index.">
       <Nebula a="#1e3f7d" b="#6a327c" seed={3.7} amount={0.24} reduced={reduced} tier={tier} />
-      <Starfield count={7200} density={density} reduced={reduced} seed={17} />
+      <Starfield count={starCount} density={density} reduced={reduced} seed={17} />
       <DeepField colors={colors} density={density} reduced={reduced} />
       <CosmicDust count={Math.round(170 * density)} color="#a9c6ff" reduced={reduced} spread={26} seed={31} />
       {GALAXIES.map((g, i) => <Portal key={g.id} galaxy={g} index={i} selected={selected === g.id} reduced={reduced} pts={T.points} onSelect={onSelect} onEnter={onEnter} onHover={onHover} targets={targets} />)}

@@ -11,6 +11,7 @@ import { Stability } from './stability'
 import { FrameMonitor } from './FrameMonitor'
 import { Prewarm } from './Prewarm'
 import { useGovernedDpr } from '../state/governor'
+import { dprRange, readDisplay } from '../state/resolution'
 import { diagEnabled } from '../state/diagnostics'
 import { TIERS, Tier } from '../state/quality'
 import { CosmicDust, DeepField, GalaxyHalo, NOISE_GLSL, Nebula, Reticle, StarCorona, Starfield, coreFor, dof, galaxyGeometry, spriteCap, spriteNear, useSpriteMaterial } from './cosmos'
@@ -177,8 +178,8 @@ const CANVAS = { camera: { position: [0, 4.5, 28] as [number, number, number], f
 
 export interface GalaxySceneProps { onOpenAdmin: () => void; galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
-  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(T.dpr)
-  useLayoutEffect(() => { spriteCap.value = T.sprite; spriteNear.value = T.near; dof.max.value = T.dof }, [T])      // tier-wide render budget (shared uniforms)
+  const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(dprRange(tier, T.dpr, readDisplay()))
+  useLayoutEffect(() => { spriteCap.value = T.sprite * Math.max(1, dpr / T.dpr); spriteNear.value = T.near; dof.max.value = T.dof }, [T, dpr])      // tier-wide render budget (shared uniforms)
   // Hovering / selecting a world previews its weather layer in the adaptive soundtrack.
   useEffect(() => { audio.setEnvironment(selected ? (ATMOSPHERES[selected]?.family ?? null) : null) }, [selected])
   useEffect(() => { if (entering && !reduced) audio.startTransition('planet'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
@@ -187,11 +188,13 @@ export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSe
   const sky = useMemo(() => galaxySky(galaxy.color, index), [galaxy.color, index]), second = sky.second
   const deep = useMemo(() => [galaxy.color, second, '#8fb4ff'], [galaxy.color, second])
   const density = tier === 'high' ? 1 : tier === 'balanced' ? 0.62 : 0.34
+  // The mobile profile keeps the galaxy silhouette while reducing animated background stars.
+  const starCount = tier === 'light' ? 3200 : 6400
   return (
     <Canvas dpr={dpr} onCreated={CANVAS.onCreated} style={CANVAS.style} camera={CANVAS.camera} onPointerMissed={() => onSelect(null)}
       gl={CANVAS.gl} aria-label={`3D orbital view of ${galaxy.title}. The planet index lists every planet.`}>
       <Nebula a={sky.a} b={sky.b} seed={sky.seed} amount={sky.amount} reduced={reduced} tier={tier} />
-      <Starfield count={6400} density={density} reduced={reduced} seed={index * 7 + 3} />
+      <Starfield count={starCount} density={density} reduced={reduced} seed={index * 7 + 3} />
       <DeepField colors={deep} density={density} reduced={reduced} />
       <CosmicDust count={Math.round(140 * density)} color="#b8d0ff" reduced={reduced} spread={15} seed={index * 3 + 5} />
       <HostGalaxy galaxy={galaxy} index={index} pts={T.points} reduced={reduced} />

@@ -9,6 +9,8 @@ export function pickTier(i: TierInput): Tier {
   if (isTier(i.query)) return i.query
   if (isTier(i.saved)) return i.saved
   if (/swiftshader|llvmpipe|software|basic render/i.test(i.renderer)) return 'light'
+  // Constrained phones only. Apple devices under-report cores, so cores are ignored for them.
+  if (i.coarsePointer && (i.memoryGb <= 3 || (i.cores <= 4 && !/apple/i.test(i.renderer)))) return 'light'
   if (/intel|mali|adreno|powervr|apple gpu/i.test(i.renderer) && !/\barc\b|iris xe max/i.test(i.renderer)) return 'balanced'
   if (i.cores <= 4 || i.memoryGb <= 4 || i.coarsePointer) return 'balanced'
   return 'high'
