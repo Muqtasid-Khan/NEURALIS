@@ -17,7 +17,7 @@ export default function LandingPage() {
   return (
     <>
     <SplashScreen />
-    <main className="landing-hero stage relative isolate h-[100svh] min-h-[100svh] overflow-hidden bg-[#02060d] text-[#f5f2ee]" aria-label="NOOR SITARA landing page">
+    <main className="landing-hero stage relative isolate h-[100svh] min-h-[100svh] overflow-hidden bg-[#02060d] text-[#f5f2ee]" aria-label="NOESITARA landing page">
       <div className="absolute inset-0 z-0" aria-hidden="true">
         {canRenderScene ? (
           <SceneHost>
@@ -33,7 +33,7 @@ export default function LandingPage() {
       <div className="landing-vignette pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
       <header className="landing-header pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-6 pt-6 sm:px-10 sm:pt-8 lg:px-14">
-        <div className="landing-brand-lockup brand-lockup"><img src="/noesitara-logo.png" alt="" className="landing-brand-mark brand-mark" /><span className="landing-wordmark brand-wordmark">NOOR SITARA</span></div>
+        <div className="landing-brand-lockup brand-lockup"><img src="/noesitara-logo.png" alt="" className="landing-brand-mark brand-mark" /><span className="landing-wordmark brand-wordmark">NOESITARA</span></div>
         <div className="landing-actions pointer-events-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <AudioControl variant="landing" />
           <Link to="/admin" className="landing-admin-link pointer-events-auto inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#c6a875]/45 bg-[#0b1420]/65 px-4 py-2 text-[11px] font-semibold tracking-[.12em] text-[#e8d5b2] backdrop-blur-md transition hover:border-[#c6a875] hover:bg-[#172536]">ADMIN LOGIN</Link>
