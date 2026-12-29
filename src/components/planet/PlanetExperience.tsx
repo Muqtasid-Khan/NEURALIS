@@ -86,7 +86,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         <div className="pw-hero-actions"><button type="button" className="pw-primary" onClick={() => scrollToSection('overview')}>Explore this planet <span>↘</span></button><button type="button" className="pw-secondary" onClick={() => scrollToSection('resources')}>Research library ↗</button></div>
       </div>
       <PlanetHero galaxy={galaxy} planet={planet} />
-      <div className="pw-hero-index"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="inline-block h-[18px] w-auto align-middle" /> / {String(galaxy.n).padStart(2, '0')} : {String(galaxy.planets.findIndex(p => p.id === planet.id) + 1).padStart(2, '0')}</div>
+      <div className="pw-hero-index"><span className="pw-hero-brand"><img src="/noesitara-logo.png" alt="" /><span>NOESITARA</span></span><span className="pw-hero-index-number">/ {String(galaxy.n).padStart(2, '0')} : {String(galaxy.planets.findIndex(p => p.id === planet.id) + 1).padStart(2, '0')}</span></div>
     </section>
 
     <div className="pw-layout">
