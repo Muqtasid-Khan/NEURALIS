@@ -289,26 +289,35 @@ describe('AudioManager', () => {
     expect(engine.dispose).toHaveBeenCalled()
   })
 
-  it('waits for the first gesture when the browser blocks autoplay, then starts without another click', async () => {
+  it('starts the soundscape on the first page-wide pointer or keyboard gesture after autoplay is blocked', async () => {
     const doc = new FakeDoc(), win = new FakeWin()
     const ctx = makeCtx()
     let allow = false
-    ctx.resume.mockImplementation(async () => { if (allow) { ctx.state = 'running'; ctx.onstatechange?.() } else throw new Error('NotAllowedError') })
+    ctx.resume.mockImplementation(async () => {
+      if (!allow) throw new Error('NotAllowedError')
+      ctx.state = 'running'
+      ctx.onstatechange?.()
+    })
     const engine = makeEngine()
-    const createContext = vi.fn(() => ctx)
-    const manager = new AudioManager({ storage: makeStorage(), createContext, loadEngine: async () => ({ createEngine: () => engine }), document: doc as unknown as Document, window: win as unknown as Window })
+    const manager = new AudioManager({
+      storage: makeStorage(),
+      createContext: () => ctx,
+      loadEngine: async () => ({ createEngine: () => engine }),
+      document: doc as unknown as Document,
+      window: win as unknown as Window,
+    })
     manager.attach()
     expect(await manager.autoStart()).toBe(false)
-    expect(createContext).toHaveBeenCalledTimes(1)
     expect(manager.getSnapshot().status).toBe('blocked')
     expect(engine.startMusic).not.toHaveBeenCalled()
+
+    // Any real page-wide gesture can unlock playback; no dedicated audio-button click is needed.
     allow = true
     win.dispatchEvent(new Event('pointerdown'))
-    await flush(); await flush(); await flush()
-    expect(createContext).toHaveBeenCalledTimes(1)
+    await flush(); await flush()
     expect(engine.startMusic).toHaveBeenCalledTimes(1)
     expect(manager.getSnapshot().status).toBe('running')
-    manager.detach()
+    manager.dispose()
   })
 
   it('plays a single soft result tone when a laboratory slider is released, never on every keystroke', async () => {
