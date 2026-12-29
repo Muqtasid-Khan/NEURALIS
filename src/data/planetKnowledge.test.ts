@@ -10,11 +10,11 @@ describe('planet knowledge library', () => {
     const ids = planets.map(({ planet }) => planet.id)
     expect(planets).toHaveLength(98)
     expect(new Set(ids).size).toBe(98)
-    expect(knowledgeCoverage().populated).toBe(97)
+    expect(knowledgeCoverage().populated).toBe(98)
     expect(dossiers.every(Boolean)).toBe(true)
   })
 
-  it('keeps the core learning identity distinct across all 97 planets', () => {
+  it('keeps the core learning identity distinct across all 98 planets', () => {
     const fields = ['question', 'concept', 'mathematics', 'workedExample', 'practicalArtifact', 'validation', 'limitation'] as const
     for (const field of fields) {
       const values = dossiers.map(dossier => dossier?.[field]?.trim())
