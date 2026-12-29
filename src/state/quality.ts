@@ -21,7 +21,10 @@ const store = (() => { try { return window.localStorage } catch { return null } 
 
 function initial(renderer: string): Tier {
   const n = navigator as Navigator & { deviceMemory?: number }
-  return pickTier({ query: new URLSearchParams(location.search).get('q'), saved: store?.getItem(KEY) ?? null, renderer, cores: n.hardwareConcurrency ?? 8, memoryGb: n.deviceMemory ?? 8, coarsePointer: matchMedia('(pointer: coarse)').matches })
+  // Only preserve an explicitly chosen tier. An automatic fallback saved on another device
+  // must not prevent this phone from receiving its own lighter default profile.
+  const saved = store?.getItem(SRC) === 'user' ? store?.getItem(KEY) ?? null : null
+  return pickTier({ query: new URLSearchParams(location.search).get('q'), saved, renderer, cores: n.hardwareConcurrency ?? 8, memoryGb: n.deviceMemory ?? 8, coarsePointer: matchMedia('(pointer: coarse)').matches })
 }
 const renderer = probeGpu().renderer
 export interface Quality { tier: Tier; losses: number; renderer: string; failed: boolean; manual: boolean }
