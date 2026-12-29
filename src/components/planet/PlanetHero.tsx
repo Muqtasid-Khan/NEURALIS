@@ -3,7 +3,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Galaxy, Planet } from '../../data/universe'
 import { GALAXIES, orbitFor } from '../../data/universe'
-import { hasWebGL } from '../../state/prefs'
+import { hasWebGL, useReducedMotion } from '../../state/prefs'
 import { useQuality } from '../../state/quality'
 import { readDisplay } from '../../state/resolution'
 import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
@@ -66,7 +66,7 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
         {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, 128]} /></mesh>}
       </group>
       <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
-      {planet.id === 'dactylovox' && <DactyloVoxOrbit radius={1} reduced={false} />}
+      {planet.id === 'dactylovox' && <DactyloVoxOrbit radius={1} reduced={reduced} />}
       {planet.id === 'fmcg-demand' && <FmcgDemandField radius={1} reduced={false} />}
       {planet.id === 'predictive-maintenance' && <PredictiveMaintenanceField radius={1} reduced={false} />}
     </group>
@@ -74,6 +74,7 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
 }
 
 export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet: Planet }) {
+  const reduced = useReducedMotion()
   const rotation = useRef({ x: -0.08, y: 0 })
   const dragging = useRef(false)
   const lastPointer = useRef({ x: 0, y: 0 })
