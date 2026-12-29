@@ -65,7 +65,7 @@ function PlanetModel({ galaxy, planet, interaction, tier }: { galaxy: Galaxy; pl
         {cloud && <mesh ref={clouds} scale={1.014} geometry={surface} material={cloud} />}
         {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, ringSegments]} /></mesh>}
       </group>
-      <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
+      <mesh scale={1.28}><sphereGeometry args={[1, lowPower ? 24 : tier === 'balanced' ? 32 : 48, lowPower ? 16 : tier === 'balanced' ? 24 : 32]} /><primitive object={halo} attach="material" /></mesh>
     </group>
   </group>
 }
