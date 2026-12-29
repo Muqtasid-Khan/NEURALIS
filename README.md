@@ -14,9 +14,22 @@ npm run build
 ```
 
 ## Learning universe
-NOESITARA contains 97 planned learning planets across 10 galaxies. **The learning experience is English-only.** A planet's presence in the universe does not mean its academic guide is complete. The registry lists only planets with an available English guide, and completion status remains conservative.
+NOESITARA contains **100 registered learning planets across 10 galaxies**. The universe registry is distinct from the English study-guide registry: a planet can have a topic dossier, structured curriculum and interactive laboratory while its full authored guide is still in progress. The learning experience is English-only, and completion status remains conservative.
 
-Requirement-level readiness counts are not published in the app; evidence-based status counts are given below.
+## Current status
+
+Counts below reflect the current source registries: `src/data/universe.ts`, `src/content/registry.ts` and `src/pages/labs.ts`.
+
+| Category | Count | Meaning |
+|---|---:|---|
+| Registered planets | 100 | 10 galaxies in the universe |
+| English guides registered | 97 | Lazy-loaded authored guide modules |
+| Planets with an interactive lab | 54 | Working lab components registered in `LABS` |
+| Registered guides without a dedicated lab | 62 | Guide modules with no matching `LABS` key |
+| Planets without an authored guide | 3 | `fmcg-demand`, `predictive-maintenance`, `regression-sim` |
+| Academically verified guides | 0 | No guide has passed independent human academic review |
+
+The two new applied-artifact planets already include topic dossiers, structured learning pathways and interactive experiments. Their full chapter-based English guides remain a separate content task. A registered planet is not automatically a completed planet; structural presence does not certify mathematical correctness, pedagogical quality, empirical validity or reference accuracy.
 
 ## Content architecture
 - `src/content/types.ts`: lesson and block types.
