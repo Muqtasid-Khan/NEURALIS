@@ -87,7 +87,7 @@ export default function App() {
     <CustomCursor />
     {!immersive && <nav className="ns-nav" aria-label="Primary navigation">
       <div className="ns-nav-inner">
-        <NavLink to="/" end className="ns-brand" aria-label="NOESITARA home"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" /></NavLink>
+        <NavLink to="/" end className="ns-brand" aria-label="NOESITARA home"><img src="/noesitara-logo.png" alt="NOESITARA" /></NavLink>
         <div className="ns-links" aria-label="Galaxies">
           {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/' + g.id} className={({ isActive }) => 'ns-link' + (isActive ? ' is-active' : '')}>{g.short}</NavLink>)}
         </div>

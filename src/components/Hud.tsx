@@ -14,7 +14,7 @@ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduc
     <>
       <div className="absolute left-3 sm:left-5 z-10 hud-text pointer-events-none max-w-[calc(100vw-11.5rem)] sm:max-w-[calc(100vw-30rem)]" style={{ top: 'max(1rem, env(safe-area-inset-top))' }}>
         <div className="flex items-center gap-2 sm:gap-3">
-          <Link to="/" aria-label="NOESITARA home" className="pointer-events-auto inline-flex items-center"><img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="h-5 sm:h-7 w-auto" /></Link>
+          <Link to="/" aria-label="NOESITARA home" className="pointer-events-auto inline-flex items-center"><img src="/noesitara-logo.png" alt="NOESITARA" className="h-5 sm:h-7 w-auto" /></Link>
           {back && <button type="button" className="hud-back hud-back-top pointer-events-auto" onPointerUp={blurAfterPointer} onClick={back.onClick} aria-label={`Return to ${back.label}`}><span aria-hidden="true">←</span><span>{back.label}</span></button>}
         </div>
         <nav aria-label="Location" className="mt-1 flex items-center gap-2 text-[10px] sm:text-[11px] tracking-[.1em] sm:tracking-[.12em] uppercase font-mono pointer-events-auto min-w-0" style={{ color: 'var(--muted)' }}>
