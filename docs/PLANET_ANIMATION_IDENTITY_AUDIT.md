@@ -9,7 +9,7 @@
 | Galaxy | Registered planets |
 |---|---:|
 | Algorithm Galaxy | 11 |
-| Digital Artifacts Galaxy | 9 |
+| Digital Artifacts Galaxy | 11 |
 | Mathematical Foundations Galaxy | 12 |
 | Data Science Galaxy | 12 |
 | Visualization & Animation Galaxy | 10 |
@@ -24,11 +24,11 @@
 
 - `src/three/planets.tsx` gives each planet a deterministic seeded surface and motion signature (shape, spin axis/rate, wobble, phase, tilt and ring state). This creates numerical uniqueness, but does not by itself guarantee recognizable subject-specific animation.
 - The surface renderer currently has 11 reusable physical shader families. Several unrelated topics share the same family; the family is a planetary material treatment, not a complete topic animation.
-- `src/three/GalaxyScene.tsx` currently mounts a dedicated subject overlay only for DactyloVox.
+- `src/three/GalaxyScene.tsx` mounts dedicated, opt-in subject overlays for DactyloVox, FMCG Demand Intelligence and Predictive Maintenance.
 - `src/three/DactyloVoxOrbit.tsx` is a bespoke signal-translation composition. Its hands, arcs, nodes and waveform elements establish a strong project-specific direction, although the hand geometry is an abstract silhouette rather than a realistic hand model.
 - Face Detection currently receives the generic data-world surface and does not have a dedicated facial-landmark/scan overlay in the galaxy scene.
 - The existing visual test checks deterministic uniqueness of generated signatures across all 100 planets. The two new applied-artifact planets also receive dedicated 3D overlays; DactyloVox uses a landmark-rig treatment rather than pictogram hands and decorative orbital rings. It does not test semantic distinction, rendered appearance, frame rate, camera-angle legibility, or browser behaviour.
-- The older `docs/FINAL_97_PLANET_AUDIT.md` is a guide/content structural audit, not an animation audit. Its count is now stale following DactyloVox registration.
+- The older `docs/FINAL_97_PLANET_AUDIT.md` is a guide/content structural audit, not an animation audit. Its historical count is superseded by the current 100-planet registry.
 
 ## Review limitations
 
