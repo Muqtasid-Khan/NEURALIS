@@ -44,7 +44,7 @@ export default function App() {
     const g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined
     const pl = g?.planets.find(x => x.id === pid)
     const name = pl ? pl.title + ' · ' + g!.short : g ? g.title : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'A Universe of Knowledge'
-    const title = pathname === '/' ? c['seo.title'].replace(/NOESITARA/g, 'NOESITARA') : 'NOESITARA — ' + name
+    const title = pathname === '/' ? c['seo.title'] : 'NOESITARA — ' + name
     const description = pl
       ? pl.blurb + ' Explore its mathematics, worked examples, validation guidance and interactive learning material on NOESITARA.'
       : g
