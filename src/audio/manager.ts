@@ -327,6 +327,13 @@ export class AudioManager {
     this.engine?.stopTransition?.()
   }
 
+  /** Selects a planet's own musical identity, or null for the open-space score. */
+  setPlanet(planetId: string | null): void {
+    if (this.planet === planetId) return
+    this.planet = planetId
+    this.engine?.setPlanet?.(planetId)
+  }
+
   /** Selects the weather layer (atmosphere family) for the soundtrack; null returns to open space. */
   setEnvironment(family: string | null, planetId: string | null = null): void {
     if (this.environment === family && this.environmentPlanetId === planetId) return
