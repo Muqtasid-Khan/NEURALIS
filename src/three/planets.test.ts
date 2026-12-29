@@ -16,7 +16,7 @@ describe('planet visual identities', () => {
       visual.ringed, visual.ringTilt, visual.tilt, visual.weather, visual.weatherLabel,
     ].join(':'))
     expect(new Set(signatures).size).toBe(98)
-    expect(new Set(planets.map(({ visual }) => visual.seed)).size).toBe(97)
+    expect(new Set(planets.map(({ visual }) => visual.seed)).size).toBe(98)
     expect(new Set(planets.map(({ visual }) => visual.shape)).size).toBeGreaterThan(1)
     expect(new Set(planets.map(({ visual }) => visual.kind))).toEqual(new Set(PLANET_KINDS))
   })
