@@ -244,3 +244,9 @@
 /* Use the current celestial emblem in the planet-footer brand lockup. */
 .pw-footer-logo { object-fit: cover; border-radius: 50%; border: 1px solid rgba(201,166,107,.62); background: #d3d2c9; box-shadow: 0 2px 16px rgba(0,0,0,.22), 0 0 0 3px rgba(201,166,107,.07); }
 .pw-footer .pw-footer-title { letter-spacing: .13em; text-transform: uppercase; }
+
+/* Planet hero brand lockup — shared by all 97 planet pages. */
+.pw-hero-index{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pw-hero-brand{display:inline-flex;align-items:center;gap:7px;color:#ead5ad;font-family:var(--font-display,Georgia,serif);font-size:10px;font-weight:600;letter-spacing:.15em;white-space:nowrap}
+.pw-hero-brand img{display:block;width:20px;height:20px;object-fit:cover;border-radius:50%;border:1px solid rgba(201,166,107,.62);background:#d3d2c9;box-shadow:0 0 12px rgba(201,166,107,.12)}
+.pw-hero-index-number{white-space:nowrap}
