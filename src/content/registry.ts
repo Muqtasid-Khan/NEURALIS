@@ -162,6 +162,7 @@ export const CONTENT_STATUS: Record<string, ContentStatus> = {
   'churn': 'partial',
   'dimred-studio': 'partial',
   'face-demo': 'partial',
+  'dactylovox': 'partial',
   'decision-boundary': 'partial',
   'regression-surface': 'partial',
   'clustering-viz': 'partial',
