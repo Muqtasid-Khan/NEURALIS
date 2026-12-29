@@ -1,6 +1,6 @@
 # 100-planet registry audit (structural coverage)
 
-The original 97-planet audit is superseded by the expanded NOESITARA registry. The current universe contains **100 registered planets across 10 galaxies**.
+The earlier structural snapshot is superseded by the expanded NOESITARA registry. The current universe contains **100 registered planets across 10 galaxies**.
 
 All 100 planets have a topic dossier and structured curriculum entry. Deep-authored study guides remain a separate measure and must not be inferred from registry or dossier coverage.
 
