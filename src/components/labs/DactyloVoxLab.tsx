@@ -6,18 +6,20 @@ const EXAMPLES = [
   {label:'Yes',x:0.72,y:0.20},{label:'Yes',x:0.78,y:0.27},{label:'Yes',x:0.68,y:0.32},
   {label:'Please',x:0.25,y:0.72},{label:'Please',x:0.32,y:0.78},{label:'Please',x:0.18,y:0.81},
   {label:'Water',x:0.72,y:0.70},{label:'Water',x:0.80,y:0.77},{label:'Water',x:0.66,y:0.82},
+  {label:'Help',x:0.43,y:0.12},{label:'Help',x:0.49,y:0.19},{label:'Help',x:0.37,y:0.23},
+  {label:'Thank you',x:0.43,y:0.88},{label:'Thank you',x:0.50,y:0.82},{label:'Thank you',x:0.36,y:0.84},
 ]
 const COLORS:Record<string,string>={Hello:'#8dd3c7',Yes:'#80b1d3',Please:'#fdb462',Water:'#bebada',Help:'#fb8072','Thank you':'#b3de69'}
 export default function DactyloVoxLab(){
   const [k,setK]=useState(3),[samples,setSamples]=useState(3),[queryX,setQueryX]=useState(0.47),[queryY,setQueryY]=useState(0.48),[normalised,setNormalised]=useState(true),[showPipeline,setShowPipeline]=useState(true)
+  const visible=EXAMPLES.filter((p,i)=>i%3<samples)
   const prediction=useMemo(()=>{
     const scale=normalised?1:1.8
-    const ranked=EXAMPLES.map(p=>({...p,d:Math.hypot((p.x-queryX)*scale,(p.y-queryY)*scale)})).sort((a,b)=>a.d-b.d).slice(0,k)
+    const ranked=visible.map(p=>({...p,d:Math.hypot((p.x-queryX)*scale,(p.y-queryY)*scale)})).sort((a,b)=>a.d-b.d).slice(0,k)
     const counts=new Map<string,number>();ranked.forEach(p=>counts.set(p.label,(counts.get(p.label)||0)+1))
     const winner=[...counts.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]??'Uncertain'
-    return {winner,ranked,confidence:Math.round(((counts.get(winner)||0)/k)*100),counts:[...counts.entries()].sort((a,b)=>b[1]-a[1])}
-  },[k,queryX,queryY,normalised])
-  const visible=EXAMPLES.filter((p,i)=>i%3<samples)
+    return {winner,ranked,confidence:Math.round(((counts.get(winner)||0)/Math.max(ranked.length,1))*100),counts:[...counts.entries()].sort((a,b)=>b[1]-a[1])}
+  },[k,queryX,queryY,normalised,samples])
   return <section className="space-y-5" aria-label="DactyloVox interactive laboratory">
     <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
       <p className="text-xs uppercase tracking-[.2em] text-white/50">DactyloVox · interactive model study</p>
