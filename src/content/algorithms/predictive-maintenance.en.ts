@@ -1,4 +1,4 @@
-import { p, eq, def, list, example, quiz, exercises, refs, chart, r, planet } from './helpers'
+import { p, eq, def, list, example, quiz, exercises, refs, chart, lab, r, planet } from './helpers'
 
 export default planet({ id: 'predictive-maintenance', title: 'Predictive Maintenance & Equipment Health', subtitle: 'Use condition signals to prioritise inspection and maintenance', intro: 'Study how vibration, temperature, operating hours and asset history can support maintenance planning. The live experiment is a synthetic logistic-risk illustration, not a validated industrial safety model.' }, [
  { id: 'problem', title: 'From condition monitoring to a prediction target', kind: 'fundamentals', blocks: [
@@ -16,7 +16,8 @@ export default planet({ id: 'predictive-maintenance', title: 'Predictive Mainten
   p(r`Open the interactive laboratory and change vibration, bearing temperature, operating hours and asset age. The logistic score, health index, risk band and recommended inspection action update immediately.`),
   eq('Health index',r`H=100(1-\hat p_{failure})`),
   def('Risk band','A policy threshold applied to a validated score to prioritise review. Thresholds should reflect failure severity, inspection capacity and the relative costs of missed failures and false alarms.'),
-  p(r`The current coefficients are illustrative. They are not fitted to a real maintenance dataset and must not be used to operate or certify equipment.`)
+  p(r`The current coefficients are illustrative. They are not fitted to a real maintenance dataset and must not be used to operate or certify equipment.`),
+  lab()
  ]},
  { id: 'evaluation', title: 'Rare events, validation and deployment', kind: 'applications', blocks: [
   p(r`Failures are often rare. Accuracy can therefore be misleading: a model that always predicts “no failure” may achieve high accuracy while missing every event. Evaluate the decision that the maintenance team must make.`),
