@@ -23,13 +23,13 @@ Counts below reflect the current source registries: `src/data/universe.ts`, `src
 | Category | Count | Meaning |
 |---|---:|---|
 | Registered planets | 100 | 10 galaxies in the universe |
-| English guides registered | 97 | Lazy-loaded authored guide modules |
+| English guides registered | 99 | Lazy-loaded authored guide modules |
 | Planets with an interactive lab | 54 | Working lab components registered in `LABS` |
 | Registered guides without a dedicated lab | 62 | Guide modules with no matching `LABS` key |
-| Planets without an authored guide | 3 | `fmcg-demand`, `predictive-maintenance`, `regression-sim` |
+| Planets without an authored guide | 1 | `regression-sim` |
 | Academically verified guides | 0 | No guide has passed independent human academic review |
 
-The two new applied-artifact planets already include topic dossiers, structured learning pathways and interactive experiments. Their full chapter-based English guides remain a separate content task. A registered planet is not automatically a completed planet; structural presence does not certify mathematical correctness, pedagogical quality, empirical validity or reference accuracy.
+The two new applied-artifact planets include topic dossiers, structured learning pathways, interactive experiments and chapter-based English guides. The remaining guide gap is `regression-sim`. A registered planet is not automatically a completed planet; structural presence does not certify mathematical correctness, pedagogical quality, empirical validity or reference accuracy.
 
 ## Content architecture
 - `src/content/types.ts`: lesson and block types.
