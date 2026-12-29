@@ -61,7 +61,7 @@ export default function SplashScreen() {
     </div>
 
     <header className="ns-splash-top">
-      <img className="ns-splash-brand" src="/noesitara-logo.svg?v=3" alt="NOESITARA" />
+      <img className="ns-splash-brand" src="/noesitara-logo.png" alt="NOESITARA" />
       <div className="ns-splash-actions">
         <AudioControl variant="splash" />
         <button type="button" className="ns-splash-skip" autoFocus onClick={dismiss}>{c['intro.skip']} <span aria-hidden="true">→</span></button>

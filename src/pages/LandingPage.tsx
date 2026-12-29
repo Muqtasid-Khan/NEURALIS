@@ -33,7 +33,7 @@ export default function LandingPage() {
       <div className="landing-vignette pointer-events-none absolute inset-0 z-[1]" aria-hidden="true" />
 
       <header className="landing-header pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-6 pt-6 sm:px-10 sm:pt-8 lg:px-14">
-        <img src="/noesitara-logo.svg?v=3" alt="NOESITARA" className="landing-brand h-9 w-auto max-w-[38vw] shrink sm:h-10" />
+        <img src="/noesitara-logo.png" alt="NOESITARA" className="landing-brand h-9 w-auto max-w-[38vw] shrink sm:h-10" />
         <div className="landing-actions pointer-events-auto flex shrink-0 items-center gap-2 sm:gap-3">
           <AudioControl variant="landing" />
           <Link to="/admin" className="landing-admin-link pointer-events-auto inline-flex min-h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#c6a875]/45 bg-[#0b1420]/65 px-4 py-2 text-[11px] font-semibold tracking-[.12em] text-[#e8d5b2] backdrop-blur-md transition hover:border-[#c6a875] hover:bg-[#172536]">ADMIN LOGIN</Link>
