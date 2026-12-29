@@ -706,7 +706,7 @@ label.ns-option { cursor: pointer; }
 .ns-splash.is-reduced .ns-splash-copy { opacity: 1 !important; }
 
 
-/* NOOR SITARA brand lockup: emblem + typographic wordmark. */
+/* NOESITARA brand lockup: emblem + typographic wordmark. */
 .brand-lockup { display: inline-flex; align-items: center; gap: 11px; min-width: 0; text-decoration: none; }
 .brand-mark { display: block; flex: none; width: 36px; height: 36px; object-fit: cover; border-radius: 50%; border: 1px solid rgba(201,166,107,.62); background: #d3d2c9; box-shadow: 0 2px 16px rgba(0,0,0,.22), 0 0 0 3px rgba(201,166,107,.07); }
 .brand-wordmark { display: block; color: #ead5ad; font-family: var(--font-display, Georgia, serif); font-size: 16px; font-weight: 600; line-height: 1; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; text-shadow: 0 0 22px rgba(201,166,107,.13); }
