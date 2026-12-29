@@ -8,8 +8,8 @@ describe('planet knowledge library', () => {
 
   it('contains one unique dossier for every planet in the 10-galaxy universe', () => {
     const ids = planets.map(({ planet }) => planet.id)
-    expect(planets).toHaveLength(97)
-    expect(new Set(ids).size).toBe(97)
+    expect(planets).toHaveLength(98)
+    expect(new Set(ids).size).toBe(98)
     expect(knowledgeCoverage().populated).toBe(97)
     expect(dossiers.every(Boolean)).toBe(true)
   })
