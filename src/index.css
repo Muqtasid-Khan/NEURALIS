@@ -76,3 +76,19 @@ html::-webkit-scrollbar-thumb:hover,body::-webkit-scrollbar-thumb:hover{backgrou
 .site-footer-credit strong{font-weight:600;color:var(--text)}
 .site-footer-note{display:block;margin-top:.22rem;font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);opacity:.72}
 @media(max-width:560px){.site-footer{padding:1.25rem 1rem 2rem}.site-footer-inner{gap:.5rem}.site-footer-credit{line-height:1.6}}
+
+
+/* Keep the landing controls inside the viewport on narrow phones. */
+.landing-actions{display:flex;align-items:center;gap:.5rem;flex:none;min-width:0}
+.landing-admin-link{max-width:100%}
+@media(max-width:640px){
+  .landing-header{padding:14px 14px 0!important;gap:8px!important}
+  .landing-brand{height:26px!important;width:auto;max-width:36vw!important;object-fit:contain}
+  .landing-actions{gap:6px}
+  .landing-admin-link{min-height:34px;padding:0 9px!important;font-size:9px!important;letter-spacing:.07em!important}
+}
+@media(max-width:350px){
+  .landing-header{padding-left:10px!important;padding-right:10px!important}
+  .landing-brand{max-width:32vw!important}
+  .landing-admin-link{padding:0 7px!important;font-size:8px!important}
+}
