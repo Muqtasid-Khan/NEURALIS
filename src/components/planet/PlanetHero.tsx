@@ -17,6 +17,7 @@ type PlanetInteraction = {
 }
 
 function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: Planet; interaction: PlanetInteraction }) {
+  const reduced = useReducedMotion()
   const galaxyIndex = Math.max(0, GALAXIES.findIndex(item => item.id === galaxy.id))
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
@@ -74,7 +75,6 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
 }
 
 export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet: Planet }) {
-  const reduced = useReducedMotion()
   const rotation = useRef({ x: -0.08, y: 0 })
   const dragging = useRef(false)
   const lastPointer = useRef({ x: 0, y: 0 })
