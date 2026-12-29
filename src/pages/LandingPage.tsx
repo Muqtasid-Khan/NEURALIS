@@ -5,7 +5,6 @@ import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
 import SplashScreen from '../components/SplashScreen'
 import AudioControl from '../audio/AudioControl'
-import { audio } from '../audio'
 
 const UniverseScene = lazy(() => import('../three/UniverseScene'))
 const noLandingNavigation = () => {}
