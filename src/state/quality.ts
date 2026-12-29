@@ -12,7 +12,7 @@ export type { Tier } from './tierPolicy'
 export interface TierSpec { dpr: number; points: number; sprite: number; near: number; oct: number; dof: number; stars: number; planetFx: boolean }
 export const TIERS: Record<Tier, TierSpec> = {
   high: { dpr: 1.25, points: 1, sprite: 64, near: 11, oct: 4, dof: 1, stars: 1, planetFx: true },
-  balanced: { dpr: 1, points: 0.65, sprite: 36, near: 14, oct: 3, dof: 0.4, stars: 0.6, planetFx: true },
+  balanced: { dpr: 1.35, points: 0.65, sprite: 36, near: 14, oct: 3, dof: 0.4, stars: 0.6, planetFx: true },
   light: { dpr: 0.85, points: 0.4, sprite: 20, near: 18, oct: 2, dof: 0, stars: 0.35, planetFx: false },
 }
 export const TIER_LABEL: Record<Tier, string> = { high: 'High', balanced: 'Balanced', light: 'Light' }
