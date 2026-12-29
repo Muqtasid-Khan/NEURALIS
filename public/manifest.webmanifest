@@ -1,15 +1,16 @@
 {
-  "name": "NOESITARA — A Universe of Knowledge",
-  "short_name": "NOESITARA",
+  "name": "NOOR SITARA — A Universe of Knowledge",
+  "short_name": "NOOR SITARA",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#02060d",
   "theme_color": "#02060d",
   "icons": [
     {
-      "src": "/favicon.svg?v=3",
-      "sizes": "any",
-      "type": "image/svg+xml"
+      "src": "/favicon.png",
+      "sizes": "2048x2048",
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }

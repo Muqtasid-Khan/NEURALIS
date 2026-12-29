@@ -239,3 +239,8 @@
 @media (prefers-reduced-motion: reduce) {
   .pc-panel, .pc-fab, .pc-chevron, .pc-item { transition: none; }
 }
+
+
+/* Use the current celestial emblem in the planet-footer brand lockup. */
+.pw-footer-logo { object-fit: cover; border-radius: 50%; border: 1px solid rgba(201,166,107,.62); background: #d3d2c9; box-shadow: 0 2px 16px rgba(0,0,0,.22), 0 0 0 3px rgba(201,166,107,.07); }
+.pw-footer .pw-footer-title { letter-spacing: .13em; text-transform: uppercase; }

@@ -44,9 +44,9 @@ export default function App() {
     const g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined
     const pl = g?.planets.find(x => x.id === pid)
     const name = pl ? pl.title + ' · ' + g!.short : g ? g.title : area ? area.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase()) : 'A Universe of Knowledge'
-    const title = pathname === '/' ? c['seo.title'] : 'NOESITARA — ' + name
+    const title = pathname === '/' ? c['seo.title'].replace(/NOESITARA/g, 'NOOR SITARA') : 'NOOR SITARA — ' + name
     const description = pl
-      ? pl.blurb + ' Explore its mathematics, worked examples, validation guidance and interactive learning material on NOESITARA.'
+      ? pl.blurb + ' Explore its mathematics, worked examples, validation guidance and interactive learning material on NOOR SITARA.'
       : g
         ? g.purpose + ' Explore the learning planets and machine-learning topics in this galaxy.'
         : pathname === '/universe'
@@ -87,7 +87,7 @@ export default function App() {
     <CustomCursor />
     {!immersive && <nav className="ns-nav" aria-label="Primary navigation">
       <div className="ns-nav-inner">
-        <NavLink to="/" end className="ns-brand" aria-label="NOESITARA home"><img src="/noesitara-logo.png" alt="NOESITARA" /></NavLink>
+        <NavLink to="/" end className="ns-brand brand-lockup" aria-label="NOOR SITARA home"><img src="/noesitara-logo.png" alt="" className="brand-mark" /><span className="brand-wordmark">NOOR SITARA</span></NavLink>
         <div className="ns-links" aria-label="Galaxies">
           {GALAXIES.map(g => <NavLink key={g.id} to={'/galaxy/' + g.id} className={({ isActive }) => 'ns-link' + (isActive ? ' is-active' : '')}>{g.short}</NavLink>)}
         </div>
