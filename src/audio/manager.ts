@@ -38,9 +38,9 @@ function defaultCreateContext(): AudioContextLike | null {
  * One instance owns at most one AudioContext and one soundscape engine, so navigating
  * between routes never starts a second soundtrack. The soundscape starts automatically on
  * a visit when the saved preferences allow it; the engine fades it in slowly at a low level.
- * Browsers that block audio until a user gesture leave the manager in the 'blocked' state,
- * and the first pointer, key or touch resumes playback, so the visitor never has to find
- * the sound button. Visitors who muted the sound stay muted.
+ * The manager retries on automatic page lifecycle events (page show, focus and visibility
+ * return). Browsers that prohibit audible autoplay still require a user gesture; application
+ * code cannot override that browser policy. Visitors who muted the sound stay muted.
  */
 export class AudioManager {
   private prefs: AudioPrefs
@@ -142,17 +142,6 @@ export class AudioManager {
   async autoStart(): Promise<boolean> {
     if (this.status === 'unavailable' || !this.prefs.enabled || this.prefs.muted) return false
     return this.start()
-  }
-
-  /**
-   * Called directly by the universe-entry control while the browser's user activation is live.
-   * Unlike relying only on a global listener installed by an effect, this guarantees that
-   * AudioContext.resume() is invoked synchronously from the visitor's actual entry gesture.
-   * A visitor's saved mute choice is always respected.
-   */
-  resumeFromGesture(): void {
-    if (this.status === 'unavailable' || !this.prefs.enabled || this.prefs.muted) return
-    void this.start()
   }
 
   /**
@@ -363,20 +352,24 @@ export class AudioManager {
     // Travel cues are driven by the camera transition, never by route changes.
   }
 
-  /** Installs global gesture, visibility and laboratory-result listeners once. */
+  /** Installs automatic lifecycle, visibility and laboratory-result listeners once. */
   attach(): void {
     if (this.attached) return
     const doc = this.doc(), win = this.win()
     if (!doc || !win) return
     this.attached = true
-    const gesture = () => { void this.onGesture() }
-    for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) {
-      win.addEventListener(ev, gesture, { capture: true, passive: true })
-      this.cleanups.push(() => win.removeEventListener(ev, gesture, { capture: true } as EventListenerOptions))
-    }
     const onVis = () => this.onVisibility()
     doc.addEventListener('visibilitychange', onVis)
     this.cleanups.push(() => doc.removeEventListener('visibilitychange', onVis))
+    // Retry without requiring a click when the browser restores or focuses the page.
+    const onPageShow = () => { if (!doc.hidden) void this.autoStart() }
+    const onFocus = () => { if (!doc.hidden) void this.autoStart() }
+    win.addEventListener('pageshow', onPageShow)
+    win.addEventListener('focus', onFocus)
+    this.cleanups.push(() => {
+      win.removeEventListener('pageshow', onPageShow)
+      win.removeEventListener('focus', onFocus)
+    })
     const onUp = (e: Event) => this.onLabInteraction(e, 'pointerup')
     const onKey = (e: Event) => this.onLabInteraction(e, 'keyup')
     const onChange = (e: Event) => this.onLabInteraction(e, 'change')
@@ -394,15 +387,6 @@ export class AudioManager {
     this.attached = false
     this.cleanups.forEach(fn => fn())
     this.cleanups = []
-  }
-
-  private async onGesture() {
-    if (!this.prefs.enabled || this.prefs.muted || this.status === 'unavailable') return
-    if (!this.ctx || this.status === 'blocked' || this.status === 'idle' || this.status === 'starting') {
-      await this.start()
-      // A gesture that arrived while the engine was still loading may need one more resume attempt.
-      if (this.status === 'blocked' || this.status === 'idle') await this.start()
-    }
   }
 
   private onVisibility() {
