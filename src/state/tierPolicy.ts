@@ -8,8 +8,10 @@ export interface TierInput { query: string | null; saved: string | null; rendere
 export function pickTier(i: TierInput): Tier {
   if (isTier(i.query)) return i.query
   if (isTier(i.saved)) return i.saved
+  // Touch-first and genuinely constrained devices start in the light profile.
+  // This avoids asking mobile GPUs to sustain the desktop particle budget by default.
+  if (i.coarsePointer || i.cores <= 4 || i.memoryGb <= 4) return 'light'
   if (/swiftshader|llvmpipe|software|basic render/i.test(i.renderer)) return 'light'
   if (/intel|mali|adreno|powervr|apple gpu/i.test(i.renderer) && !/\barc\b|iris xe max/i.test(i.renderer)) return 'balanced'
-  if (i.cores <= 4 || i.memoryGb <= 4 || i.coarsePointer) return 'balanced'
   return 'high'
 }
