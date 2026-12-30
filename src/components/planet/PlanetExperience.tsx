@@ -8,6 +8,8 @@ import { probeFor } from '../../data/conceptProbes'
 import PlanetHero from './PlanetHero'
 import ConceptProbe from './ConceptProbe'
 import WorldSection from './WorldSection'
+import './float3d.css'
+import { bindTilt } from './tilt'
 import './planet.css'
 
 type Props = {
@@ -56,7 +58,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
     </section>
 
     <div className="pw-layout">
-      <div className="pw-content">
+      <div ref={bindTilt} className="pw-content">
         <section id="overview" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">01 / ORIENTATION</span><h2>Enter the subject</h2></div><span className="pw-section-tag">THE BIG PICTURE</span></div>
           <div className="pw-overview-grid">
