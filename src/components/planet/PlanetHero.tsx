@@ -7,13 +7,14 @@ import { hasWebGL, useReducedMotion } from '../../state/prefs'
 import { readDisplay } from '../../state/resolution'
 import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
 import PlanetSignature from '../../three/signatures'
+import HeroWeather from './HeroWeather'
 
 type PlanetInteraction = {
   rotation: React.MutableRefObject<{ x: number; y: number }>
   dragging: React.MutableRefObject<boolean>
 }
 
-function PlanetModel({ galaxy, planet, interaction, reduced }: { galaxy: Galaxy; planet: Planet; interaction: PlanetInteraction; reduced: boolean }) {
+function PlanetModel({ galaxy, planet, interaction, reduced, coarse }: { galaxy: Galaxy; planet: Planet; interaction: PlanetInteraction; reduced: boolean; coarse: boolean }) {
   const galaxyIndex = Math.max(0, GALAXIES.findIndex(item => item.id === galaxy.id))
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
@@ -63,6 +64,7 @@ function PlanetModel({ galaxy, planet, interaction, reduced }: { galaxy: Galaxy;
         {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, 128]} /></mesh>}
       </group>
       <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
+      <HeroWeather planetId={planet.id} material={material} cloud={cloud} halo={halo} reduced={reduced} coarse={coarse} />
       <PlanetSignature id={planet.id} radius={0.92} reduced={reduced} />
     </group>
   </group>
@@ -74,6 +76,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
   const lastPointer = useRef({ x: 0, y: 0 })
   const moved = useRef(false)
   const reduced = useReducedMotion()
+  const coarse = useMemo(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches, [])
   const [visible, setVisible] = useState(true), io = useRef<IntersectionObserver | null>(null)
   // Stop drawing the hero once it is scrolled away, so reading the guide is not competing with a 3D loop.
   const watch = useCallback((el: HTMLDivElement | null) => {
@@ -136,7 +139,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
     <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 5.0], fov: 38 }} frameloop={visible ? 'always' : 'never'} dpr={heroDpr} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
       <pointLight position={[3.2, 2.4, 4.5]} intensity={2.2} color="#fff1d8" />
-      <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} reduced={reduced} />
+      <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} reduced={reduced} coarse={coarse} />
     </Canvas>
     <span className="pw-planet-caption">DRAG / TOUCH TO ROTATE · {planet.id.toUpperCase()}</span>
     <span className="pw-planet-hint" aria-hidden="true">↔ DRAG TO EXPLORE</span>
