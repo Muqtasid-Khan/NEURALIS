@@ -6,8 +6,10 @@ A story is a list of scenes (equation, caption, camera) driven by one progress v
 | Pilot | Status |
 |---|---|
 | Gradient descent | Implemented; visual and mobile review pending |
-| Neural network | Not started |
+| Neural network and backpropagation | Implemented; visual and mobile review pending |
 | PCA | Implemented; visual and mobile review pending |
 
 Verified by tests: gradient (finite differences), first update, convergence at 16 steps, growth for eta > 2/L.
 Planet-by-planet coverage is documented in `docs/ANIMATION_COVERAGE.md`. The current patch adds PCA only; this is not complete universe-wide animation coverage.
+
+Neural lesson: 2-2-1 network, half squared error, single training example. Sigmoid output, except the learning-rate and training steps (linear output, so divergence is possible). Gradients checked by finite differences for all 9 parameters, 3 activations, both outputs. ReLU slope at 0 is taken as 0.
