@@ -1,18 +1,23 @@
 # Animation stories
 
-Each topic gets its own component in `src/components/story/`, with its maths in `src/ml/` under test.
-A story is a list of scenes (equation, caption, camera) driven by one progress value. SVG projection, no extra WebGL context.
+Each topic has a dedicated component in `src/components/story/`, with topic mathematics separated into `src/ml/` and covered by unit tests where appropriate. Storyboards use SVG/HTML and existing application styling; they do not create an additional WebGL context.
 
-| Pilot | Status |
+| Topic | Status |
 |---|---|
-| Gradient descent | Implemented; visual and mobile review pending |
-| Neural network and backpropagation | Implemented; visual and mobile review pending |
+| Gradient Descent | Implemented; visual and mobile review pending |
 | PCA | Implemented; visual and mobile review pending |
+| Neural Networks and Backpropagation | Implemented; visual and mobile review pending |
 | k-Nearest Neighbors | Implemented; visual and mobile review pending |
 
-Verified by tests: gradient (finite differences), first update, convergence at 16 steps, growth for eta > 2/L.
-Planet-by-planet coverage is documented in `docs/ANIMATION_COVERAGE.md`. The current patch adds PCA only; this is not complete universe-wide animation coverage.
+## Current coverage
 
-Neural lesson: 2-2-1 network, half squared error, single training example. Sigmoid output, except the learning-rate and training steps (linear output, so divergence is possible). Gradients checked by finite differences for all 9 parameters, 3 activations, both outputs. ReLU slope at 0 is taken as 0.
+Four of the 100 registered planets have dedicated storyboards. See `docs/ANIMATION_COVERAGE.md` for the galaxy-by-galaxy status and remaining work.
 
-The kNN lesson uses deterministic two-moons data and tests Euclidean/Manhattan ranking, majority voting and nearest-class tie-breaking.
+## Mathematical validation
+
+- Gradient Descent: finite-difference gradient checks, first update, convergence and large-step divergence.
+- PCA: rotation rigidity and alignment checks.
+- Neural Networks: finite-difference checks for all nine parameters across three hidden-layer activations and sigmoid/linear output modes.
+- k-Nearest Neighbors: Euclidean and Manhattan ranking, majority vote, deterministic tie-breaking and invalid-input checks.
+
+The storyboards are implemented but should not be considered fully reviewed until desktop and mobile visual checks are completed.
