@@ -73,6 +73,7 @@ export default function WorldSection({ biomeId, kind, weatherLabel, family, acce
         </dl>
         <p className="pw-world-link"><b>WHY THIS WORLD FOR THIS TOPIC</b>{biome.link}</p>
       </article>
+      <details className="pw-env"><summary>Explore this planet’s environment (an energy-balance climate model, separate from the lesson)</summary>
       <div className="pw-world-model" data-world-model={biomeId}>
         <div className="pw-visual-top"><span>CLIMATE RESPONSE MODEL</span><span>COMPUTED · ENERGY BALANCE</span></div>
         <svg viewBox="0 0 420 250" role="img" aria-label={`Climate model for ${biome.label}: mean surface temperature ${m.tSurface.toFixed(0)} kelvin`} className="pw-plot">
@@ -112,6 +113,7 @@ export default function WorldSection({ biomeId, kind, weatherLabel, family, acce
         </dl>
         <p className="pw-visual-note">An illustrative one-dimensional energy-balance model: T̄ = 278.5 · S<sup>1/4</sup> · (1 − A)<sup>1/4</sup> + ΔT<sub>greenhouse</sub> + ΔT<sub>internal</sub>, with a rotation-dependent pole-to-equator contrast. Colours map the latitude bands to temperature and arrows show the wind belts implied by the circulation cells. It is a teaching model, not a general-circulation simulation.{modified && <> <button type="button" className="pw-probe-reset" onClick={() => setParams(defaults)}>Restore {biome.label} defaults</button></>}</p>
       </div>
+      </details>
     </div>
   </section>
 }
