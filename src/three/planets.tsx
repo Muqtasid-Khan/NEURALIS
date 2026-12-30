@@ -154,7 +154,7 @@ void main(){ vP = normalize(position); vec4 w = modelMatrix * vec4(position, 1.0
 
 const FRAG = `precision highp float;
 varying vec3 vP; varying vec3 vWP; varying vec3 vWN;
-uniform float uKind, uBiome, uSeed, uTime, uBump, uAtm, uWeather; uniform vec3 uC1, uC2, uC3, uSun, uAtmC, uLightPosition;
+uniform float uKind, uBiome, uSeed, uTime, uBump, uAtm, uWeather, uFlash; uniform vec3 uC1, uC2, uC3, uSun, uAtmC, uLightPosition, uFlashColor;
 ${NOISE_GLSL}
 vec3 bumpN(vec3 N, vec3 P, float hh, float k){
   vec3 dpx = dFdx(P), dpy = dFdy(P); float dhx = dFdx(hh), dhy = dFdy(hh);
@@ -466,6 +466,8 @@ void main(){
   float fr = pow(1.0 - max(dot(N, V), 0.0), 3.0);
   float lit = smoothstep(-0.3, 0.5, ndl); float twi = smoothstep(0.5, 0.0, ndl) * smoothstep(-0.3, 0.05, ndl);
   col += mix(uAtmC, vec3(1.0, 0.48, 0.26), twi * 0.6) * fr * lit * uAtm * 1.15;
+  // Hero weather light: lightning flashes and lava heat glow illuminate the surface from the camera side.
+  col += uFlashColor * uFlash * (0.35 + 0.65 * max(dot(N, normalize(vec3(0.25, 0.35, 1.0))), 0.0));
   col = col / (1.0 + col * 0.42);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -485,7 +487,7 @@ export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: TH
   }
   return new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, defines: { OCT: oct }, uniforms: {
     uKind: { value: KIND_ID[kind] }, uBiome: { value: biome ? BIOMES[biome].index : 0 }, uSeed: { value: seed }, uTime: { value: 0 }, uBump: { value: fx ? s.bump : 0 }, uAtm: { value: s.atmK },
-    uWeather: { value: fx ? weatherIndex : -1 },
+    uWeather: { value: fx ? weatherIndex : -1 }, uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color('#ffffff') },
     uC1: { value: tint(s.c1) }, uC2: { value: tint(s.c2) }, uC3: { value: tint(s.c3, accent ? 0 : 0.02) }, uSun: { value: sun.clone() }, uAtmC: { value: new THREE.Color(s.atm) }, uLightPosition: { value: lightPosition.clone() },
   } })
 }
@@ -494,19 +496,20 @@ export function makePlanetMaterial(kind: PlanetKind, variant: number, galaxy: TH
 export function makeHalo(kind: PlanetKind, variant: number, scale: number, lightPosition = new THREE.Vector3(0, 0, 0), biome?: BiomeId) {
   const s = styleFor(kind, variant, biome)
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.BackSide, blending: THREE.AdditiveBlending,
-    uniforms: { uColor: { value: new THREE.Color(s.atm) }, uK: { value: s.atmK * 0.72 }, uInner: { value: Math.sqrt(1 - 1 / (scale * scale)) }, uLightPosition: { value: lightPosition.clone() } },
+    uniforms: { uColor: { value: new THREE.Color(s.atm) }, uK: { value: s.atmK * 0.72 }, uInner: { value: Math.sqrt(1 - 1 / (scale * scale)) }, uLightPosition: { value: lightPosition.clone() }, uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color('#ffffff') } },
     vertexShader: `varying vec3 vWN; varying vec3 vWP; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWP = w.xyz; vWN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `varying vec3 vWN; varying vec3 vWP; uniform vec3 uColor; uniform float uK, uInner;
+    fragmentShader: `varying vec3 vWN; varying vec3 vWP; uniform vec3 uColor, uFlashColor; uniform float uK, uInner, uFlash;
       void main(){ vec3 V = normalize(cameraPosition - vWP), L = normalize(-vWP); float q = clamp(-dot(vWN, V) / uInner, 0.0, 1.0);
-        float lit = smoothstep(-0.4, 0.6, dot(vWN, L)); float i = pow(q, 2.6) * lit * uK; gl_FragColor = vec4(uColor * i, i);
+        float lit = smoothstep(-0.4, 0.6, dot(vWN, L)); float i = pow(q, 2.6) * lit * uK; vec3 c = uColor * i + uFlashColor * uFlash * 0.45 * q * (0.3 + 0.7 * lit); float a = clamp(i + uFlash * 0.35 * q, 0.0, 1.0);
+        gl_FragColor = vec4(c, a);
         #include <colorspace_fragment>
       }` })
 }
 
 /** Cloud deck (terran and storm worlds): lit, drifting, with storm swirls on storm worlds. */
 export function makeCloudMaterial(seed: number, sun: THREE.Color, oct = 4, lightPosition = new THREE.Vector3(0, 0, 0), storm = 0) {
-  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: { OCT: oct }, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() }, uLightPosition: { value: lightPosition.clone() }, uStorm: { value: storm } },
-    vertexShader: VERT, fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vWP; varying vec3 vWN; uniform float uSeed, uTime, uStorm; uniform vec3 uSun, uLightPosition;
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, defines: { OCT: oct }, uniforms: { uSeed: { value: seed }, uTime: { value: 0 }, uSun: { value: sun.clone() }, uLightPosition: { value: lightPosition.clone() }, uStorm: { value: storm }, uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color('#ffffff') } },
+    vertexShader: VERT, fragmentShader: `precision highp float; varying vec3 vP; varying vec3 vWP; varying vec3 vWN; uniform float uSeed, uTime, uStorm, uFlash; uniform vec3 uSun, uLightPosition, uFlashColor;
       ${NOISE_GLSL}
       void main(){ vec3 N = normalize(vWN), L = normalize(uLightPosition - vWP); float lon = atan(vP.z, vP.x);
         float c = fbm(vP * 3.2 + uSeed * 1.3 + vec3(uTime * 0.005, 0.0, uTime * 0.003));
@@ -514,7 +517,8 @@ export function makeCloudMaterial(seed: number, sun: THREE.Color, oct = 4, light
         c = smoothstep(0.48, 0.72, c + uStorm * swirl * 0.12) * (0.68 + 0.32 * fbm(vP * 9.0));
         float diff = smoothstep(-0.12, 0.5, dot(N, L)); vec3 col = vec3(1.0) * uSun * (diff * 1.45 + 0.02);
         col = mix(col, vec3(0.62, 0.72, 0.84) * uSun, uStorm * 0.35 * (1.0 - diff));
-        gl_FragColor = vec4(col, c * (0.86 + 0.08 * uStorm));
+        col += uFlashColor * uFlash * 0.9;
+        gl_FragColor = vec4(col, c * (0.86 + 0.08 * uStorm) + uFlash * 0.12);
         #include <colorspace_fragment>
       }` })
 }
