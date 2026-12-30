@@ -382,7 +382,12 @@ export function Tree({ c, speed, tilt, variant, reduced }: MotifProps) {
   return <Spinner spin={speed} reduced={reduced} rotation={[tilt, 0, 0]}><Field spec={spec} reduced={reduced} /></Spinner>
 }
 
-/** Face detection: a landmark mask wrapped around the front hemisphere under a sweeping scan meridian. */
+/**
+ * Face detection: a dense landmark mesh over the front of the world — a grid of tracked surface
+ * points joined by thin edges, with the contour, brow, nose ridge and lip line picked out in the
+ * accent colours and a single scan arc sweeping across it. This is tracking geometry, not a drawn
+ * face: no eyes, no mouth, no character.
+ */
 export function Face({ c, speed, tilt, variant, reduced }: MotifProps) {
   const scan = useRef<THREE.Group>(null)
   useFrame(({ clock }) => {
@@ -391,37 +396,66 @@ export function Face({ c, speed, tilt, variant, reduced }: MotifProps) {
   })
   const spec = useMemo<FieldSpec>(() => {
     const s: FieldSpec = { pts: [], pcols: [], tubes: [], dots: [], markers: [] }
-    const R = 1.16
-    const proj = (u: number, v: number, r = R): V3 => { const l = Math.hypot(u, v, 1); return [(u / l) * r, (v / l) * r, r / l] }
-    const line = (pts: V3[], color: string, radius = 0.008) => s.tubes!.push({ pts, c: color, r: radius })
-    // Jaw + forehead outline.
-    const jaw: V3[] = Array.from({ length: 25 }, (_, i) => { const t = (i / 24) * Math.PI; return proj(0.55 * Math.cos(t), 0.24 - 0.8 * Math.sin(t)) })
-    line(jaw, c[0], 0.01)
-    line(Array.from({ length: 9 }, (_, i) => { const t = (i / 8) * Math.PI; return proj(0.55 * Math.cos(t), 0.3 + 0.28 * Math.sin(t) * 0.55) }), c[1], 0.006)
-    for (const sx of [-1, 1]) {
-      line(Array.from({ length: 15 }, (_, i) => { const t = (i / 14) * Math.PI * 2; return proj(sx * 0.22 + Math.cos(t) * 0.105, 0.16 + Math.sin(t) * 0.055) }), c[1], 0.007)
-      line([proj(sx * 0.33, 0.29), proj(sx * 0.2, 0.33), proj(sx * 0.1, 0.3)], c[1], 0.005)
-      s.dots!.push({ p: proj(sx * 0.22, 0.16, R + 0.012), c: c[2], r: 0.032 })
-      for (const [u, v] of [[0.1, 0.3], [0.2, 0.335], [0.33, 0.29], [0.1, 0.05], [0.34, 0.13]] as const) s.dots!.push({ p: proj(sx * u, v, R + 0.008), c: c[1], r: 0.022 })
+    const R = 1.13
+    // Depth relief of a face seen from the front: brow ridge, nose bridge and tip, cheeks, lips, chin.
+    const relief = (u: number, v: number) => {
+      const nose = Math.exp(-(u * u) / 0.006 - ((v + 0.02) * (v + 0.02)) / 0.085) * 0.16
+      const tip = Math.exp(-(u * u) / 0.004 - ((v + 0.13) * (v + 0.13)) / 0.006) * 0.07
+      const brow = Math.exp(-((v - 0.27) * (v - 0.27)) / 0.006) * Math.exp(-(u * u) / 0.2) * 0.04
+      const cheek = Math.exp(-((Math.abs(u) - 0.3) * (Math.abs(u) - 0.3)) / 0.03 - ((v + 0.02) * (v + 0.02)) / 0.05) * 0.035
+      const lips = Math.exp(-((v + 0.33) * (v + 0.33)) / 0.004) * Math.exp(-(u * u) / 0.03) * 0.045
+      const chin = Math.exp(-((v + 0.62) * (v + 0.62)) / 0.02) * Math.exp(-(u * u) / 0.06) * 0.04
+      return nose + tip + brow + cheek + lips + chin
     }
-    line([proj(0, 0.18), proj(0, 0.02), proj(0.06, -0.04), proj(-0.03, -0.05)], c[1], 0.006)
-    line(Array.from({ length: 11 }, (_, i) => { const t = (i / 10) * Math.PI; return proj(0.17 * Math.cos(t), -0.27 - 0.05 * Math.sin(t)) }), c[0], 0.007)
-    for (let i = 0; i <= 8; i++) { const t = (i / 8) * Math.PI; s.dots!.push({ p: proj(0.55 * Math.cos(t), 0.24 - 0.8 * Math.sin(t), R + 0.008), c: i % 2 ? c[2] : c[1], r: 0.024 }) }
-    for (let i = 0; i < 5; i++) s.dots!.push({ p: proj(-0.14 + i * 0.07, -0.3, R + 0.008), c: c[2], r: 0.02 })
-    if (variant === 1) {
-      // Demonstrator: detection brackets and confidence bars.
-      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
-        const u = sx * 0.62, v = sy * 0.62
-        line([proj(u - sx * 0.16, v), proj(u, v), proj(u, v - sy * 0.16)], c[2], 0.011)
+    const proj = (u: number, v: number, extra = 0): V3 => {
+      const w = Math.sqrt(Math.max(0.05, 1 - u * u - v * v * 0.8))
+      const r = R * (1 + relief(u, v) + extra)
+      return [u * r * 1.02, v * r * 1.12, w * r * 0.86]
+    }
+    const COLS = 13, ROWS = 15
+    const grid: V3[][] = []
+    for (let r = 0; r < ROWS; r++) {
+      const v = -0.78 + (1.56 * r) / (ROWS - 1)
+      const row: V3[] = []
+      for (let k = 0; k < COLS; k++) {
+        const uMax = 0.6 * Math.sqrt(Math.max(0.08, 1 - (v / 0.95) * (v / 0.95)))
+        const u = -uMax + (2 * uMax * k) / (COLS - 1)
+        row.push(proj(u, v))
       }
-      for (let i = 0; i < 4; i++) { const h = 0.1 + i * 0.08; line([proj(0.68 + i * 0.06, -0.5), proj(0.68 + i * 0.06, -0.5 + h)], i === 3 ? c[2] : c[0], 0.008) }
+      grid.push(row)
+    }
+    // Mesh edges: thin rows and columns read as a tracked surface, not as a wireframe cage.
+    for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS - 1; k++) {
+      pushLine(s.pts!, grid[r][k], grid[r][k + 1]); const col = r % 4 === 0 ? c[0] : c[1]; pushColor(s.pcols!, col); pushColor(s.pcols!, col)
+    }
+    for (let k = 0; k < COLS; k++) for (let r = 0; r < ROWS - 1; r++) {
+      pushLine(s.pts!, grid[r][k], grid[r + 1][k]); const col = k === (COLS - 1) / 2 ? c[2] : c[1]; pushColor(s.pcols!, col); pushColor(s.pcols!, col)
+    }
+    // Jaw contour, brow line and lip line highlighted on the mesh.
+    const jaw: V3[] = Array.from({ length: 21 }, (_, i) => { const t = (i / 20) * Math.PI; return proj(0.58 * Math.cos(t), 0.3 - 1.06 * Math.sin(t)) })
+    s.tubes!.push({ pts: jaw, c: c[0], r: 0.009 })
+    const brow: V3[] = Array.from({ length: 13 }, (_, i) => { const u = -0.5 + (1.0 * i) / 12; return proj(u, 0.28 - 0.05 * Math.abs(u) * 2) })
+    s.tubes!.push({ pts: brow, c: c[2], r: 0.006 })
+    const lips: V3[] = Array.from({ length: 11 }, (_, i) => { const u = -0.2 + (0.4 * i) / 10; return proj(u, -0.33 - 0.025 * Math.cos((u / 0.2) * Math.PI * 0.5)) })
+    s.tubes!.push({ pts: lips, c: c[2], r: 0.005 })
+    // Tracked landmarks: every mesh node small, key points larger.
+    for (let r = 0; r < ROWS; r += 2) for (let k = 0; k < COLS; k += 2) s.dots!.push({ p: grid[r][k], c: (r + k) % 4 === 0 ? c[2] : c[1], r: 0.016 })
+    for (const [u, v] of [[0, 0.28], [-0.3, 0.28], [0.3, 0.28], [0, -0.13], [-0.3, 0.02], [0.3, 0.02], [0, -0.33], [-0.36, -0.6], [0.36, -0.6], [0, -0.78]] as const) s.dots!.push({ p: proj(u, v, 0.01), c: c[2], r: 0.03 })
+    if (variant === 1) {
+      // Demonstrator: candidate-window brackets and confidence bars beside the mesh.
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) {
+        const u = sx * 0.7, v = sy * 0.86
+        s.tubes!.push({ pts: [[u - sx * 0.16, v * 1.1, 0.72], [u, v * 1.1, 0.72], [u, v * 1.1 - sy * 0.2, 0.72]], c: c[2], r: 0.01 })
+      }
+      for (let i = 0; i < 4; i++) { const h = 0.1 + i * 0.08; s.tubes!.push({ pts: [[0.82 + i * 0.07, -0.6, 0.6], [0.82 + i * 0.07, -0.6 + h, 0.6]], c: i === 3 ? c[2] : c[0], r: 0.008 }) }
     }
     if (variant === 2) {
-      // Pipeline: three stage rings around the head with markers moving through them.
+      // Pipeline: three aligned stage planes in front of the face with markers crossing them.
       for (let k = 0; k < 3; k++) {
-        const r = 1.32 + k * 0.16, ring: V3[] = Array.from({ length: 36 }, (_, i) => { const a = (i / 36) * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r * 0.82, Math.sin(a) * r * 0.3] })
-        s.tubes!.push({ pts: ring, c: k === 2 ? c[2] : c[1], r: 0.006, closed: true })
-        s.markers!.push({ c: k === 2 ? c[2] : c[0], r: 0.045, path: ring, speed: 0.12 + k * 0.04, closed: true })
+        const z = 1.22 + k * 0.16, half = 0.62 - k * 0.07
+        const frame: V3[] = [[-half, -half, z], [half, -half, z], [half, half, z], [-half, half, z], [-half, -half, z]]
+        s.tubes!.push({ pts: frame, c: k === 2 ? c[2] : c[1], r: 0.006 })
+        s.markers!.push({ c: k === 2 ? c[2] : c[0], r: 0.04, path: frame, speed: 0.14 + k * 0.04, closed: false })
       }
     }
     return s
@@ -429,7 +463,13 @@ export function Face({ c, speed, tilt, variant, reduced }: MotifProps) {
   return (
     <group rotation={[tilt, 0, 0]}>
       <group ref={scan}>
-        <Ring r={1.2} tube={0.006} color={c[2]} opacity={0.42} rotation={[0, 0, 0]} />
+        {/* one partial meridian arc sweeping across the mesh (never a closed ring) */}
+        <group rotation={[0, -Math.PI / 2, 0]}>
+          <mesh rotation={[0, 0, -0.7]}>
+            <torusGeometry args={[1.21, 0.006, 6, 40, 1.4]} />
+            <meshBasicMaterial color={c[2]} transparent opacity={0.55} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        </group>
       </group>
       <Field spec={spec} reduced={reduced} />
     </group>

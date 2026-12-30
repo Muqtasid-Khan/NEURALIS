@@ -1,5 +1,5 @@
 import type { AtmosphereFamily } from '../../data/planetAtmospheres'
-export type Material = 'snow' | 'leaves' | 'water' | 'sand' | 'stardust'
+export type Material = 'snow' | 'leaves' | 'water' | 'sand' | 'stardust' | 'ash'
 export const materialFor = (f: AtmosphereFamily): Material => (f === 's' ? 'snow' : f === 'l' ? 'leaves' : f === 'r' ? 'water' : f === 'd' ? 'sand' : 'stardust')
 export const COL = 8
 export const bank = (width: number) => new Float32Array(Math.max(1, Math.ceil(width / COL)))

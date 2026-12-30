@@ -2,6 +2,7 @@
 export const PLANET_SECTIONS = [
   { id: 'overview', label: 'Overview' },
   { id: 'visual', label: 'Visual laboratory' },
+  { id: 'environment', label: 'World & atmosphere' },
   { id: 'foundations', label: 'Mathematical foundations' },
   { id: 'investigation', label: 'Worked investigation' },
   { id: 'pathway', label: 'Learning pathway' },

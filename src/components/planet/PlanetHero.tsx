@@ -17,18 +17,18 @@ function PlanetModel({ galaxy, planet, interaction, reduced }: { galaxy: Galaxy;
   const galaxyIndex = Math.max(0, GALAXIES.findIndex(item => item.id === galaxy.id))
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
-  const surface = useMemo(() => makePlanetGeometry(1, 96, profile.shape, profile.seed), [profile])
+  const surface = useMemo(() => makePlanetGeometry(1, 96, profile.shape, profile.seed, profile.kind), [profile])
   // Match the GalaxyScene shader palette and lighting while keeping the hero self-contained.
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color])
   const sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color])
   const light = useMemo(() => new THREE.Vector3(3.2, 2.4, 4.5), [])
-  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, color, profile.seed, sun, 4, true, light, profile.weatherIndex), [profile, color, sun, light])
-  const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.28, light), [profile, light])
+  const material = useMemo(() => makePlanetMaterial(profile.kind, profile.variant, color, profile.seed, sun, 4, true, light, profile.weatherIndex, profile.biomeId), [profile, color, sun, light])
+  const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.28, light, profile.biomeId), [profile, light])
   const cloud = useMemo(() => (profile.kind === 'terran' || profile.kind === 'storm') ? makeCloudMaterial(profile.seed, sun, 4, light, profile.kind === 'storm' ? 1 : 0) : null, [profile, sun, light])
   const ring = useMemo(() => {
     if (!profile.ringed) return null
     const [inner, outer] = ringBounds(1)
-    return makeRingMaterial(new THREE.Color(styleFor(profile.kind, profile.variant).c3).lerp(color, 0.15), profile.seed, inner, outer, 1, light)
+    return makeRingMaterial(new THREE.Color(styleFor(profile.kind, profile.variant, profile.biomeId).c3).lerp(color, 0.15), profile.seed, inner, outer, 1, light)
   }, [profile, color, light])
   const [ringInner, ringOuter] = ringBounds(1)
   const hue = orbitFor(planetIndex, galaxy.planets.length).hue

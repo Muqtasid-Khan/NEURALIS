@@ -1,39 +1,31 @@
 import { useEffect, useRef } from 'react'
-import type { AtmosphereFamily } from '../../data/planetAtmospheres'
-import { COL, bank, deposit, sweep, materialFor, type Material } from './settle'
+import type { BiomeId } from '../../data/biomes'
+import { COL, bank, deposit, sweep, type Material } from './settle'
+import { settledMaterialFor } from './weather'
 import './settle.css'
 
-const CARDS = '.pw-hero,.pw-feature-card,.pw-math-card,.pw-path-card,.pw-practical-card,.pw-resource-card'
+const CARDS = '.pw-hero,.pw-feature-card,.pw-math-card,.pw-path-card,.pw-practical-card,.pw-resource-card,.pw-world-card'
 const CONTROLS = 'a,button,input,select,textarea,label,summary,[role=button]'
-const FILL: Record<Material, string> = { snow: 'rgba(232,243,255,.92)', water: 'rgba(110,180,230,.45)', sand: 'rgba(214,180,120,.75)', stardust: 'rgba(170,190,255,.45)', leaves: '' }
+const FILL: Record<Material, string> = { snow: 'rgba(232,243,255,.92)', water: 'rgba(110,180,230,.45)', sand: 'rgba(214,180,120,.75)', stardust: 'rgba(170,190,255,.45)', leaves: '', ash: 'rgba(96,88,84,.62)' }
 const LEAF = ['#c64b2c', '#e18a36', '#b93229', '#d9a341', '#7f8f3a']
 type Bit = { x: number; y: number; vx: number; vy: number; life: number; color: string }
-type Snowman = { x: number; born: number }
 
 function leaf(ctx: CanvasRenderingContext2D, x: number, y: number, n: number) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(n * 12.9) * 1.6); ctx.fillStyle = LEAF[Math.abs(n * 7) % LEAF.length]
   ctx.beginPath(); ctx.ellipse(0, 0, 8, 4, 0, 0, 6.3); ctx.fill()
   ctx.strokeStyle = 'rgba(70,35,15,.7)'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(7, 0); ctx.stroke(); ctx.restore()
 }
-function snowman(ctx: CanvasRenderingContext2D, x: number, base: number, k: number) {
-  ctx.save(); ctx.translate(x, base); ctx.scale(k, k)
-  ctx.fillStyle = '#eef6ff'; for (const [y, r] of [[-15, 17], [-38, 12], [-56, 8]]) { ctx.beginPath(); ctx.arc(0, y, r, 0, 6.3); ctx.fill() }
-  ctx.fillStyle = '#152330'; for (const [px, py] of [[-3, -58], [3, -58], [0, -41], [0, -35]]) { ctx.beginPath(); ctx.arc(px, py, 1.4, 0, 6.3); ctx.fill() }
-  ctx.fillStyle = '#e8852f'; ctx.beginPath(); ctx.moveTo(0, -55); ctx.lineTo(10, -53); ctx.lineTo(0, -52); ctx.fill()
-  ctx.fillStyle = '#b93229'; ctx.fillRect(-8, -50, 16, 4); ctx.fillStyle = '#152330'; ctx.fillRect(-9, -65, 18, 3); ctx.fillRect(-6, -75, 12, 11)
-  ctx.strokeStyle = '#8a6440'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-10, -40); ctx.lineTo(-24, -52); ctx.moveTo(10, -40); ctx.lineTo(24, -52); ctx.stroke()
-  ctx.restore()
-}
 
 /** Weather that settles on cards and along the bottom of the screen; the pointer sweeps it away. */
-export default function SettledWeather({ family }: { family: AtmosphereFamily }) {
+export default function SettledWeather({ biome }: { biome: BiomeId }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const material = settledMaterialFor(biome)
   useEffect(() => {
     const el = canvas.current, ctx = el?.getContext('2d')
     if (!el || !ctx) return
-    const material = materialFor(family), banks = new Map<Element | 'ground', Float32Array>(), bits: Bit[] = [], men: Snowman[] = []
+    const banks = new Map<Element | 'ground', Float32Array>(), bits: Bit[] = []
     let w = 0, h = 0, frame = 0, last = 0, cards: Element[] = [], scanned = -1e9
-    const resize = () => { w = innerWidth; h = innerHeight; el.width = w; el.height = h; banks.clear(); men.length = 0 }
+    const resize = () => { w = innerWidth; h = innerHeight; el.width = w; el.height = h; banks.clear() }
     const surfaces = () => {
       const head = document.querySelector("header")?.getBoundingClientRect().bottom ?? 60
       const list = cards.flatMap(c => { const r = c.getBoundingClientRect(); return r.top > Math.max(60, head + 8) && r.top < h - 20 && r.width > 80 ? [{ key: c as Element | 'ground', left: r.left, top: r.top, width: r.width, cap: 11 }] : [] })
@@ -53,13 +45,7 @@ export default function SettledWeather({ family }: { family: AtmosphereFamily })
       }
     }
     const move = (e: PointerEvent) => brush(e.clientX, e.clientY)
-    const down = (e: PointerEvent) => {
-      if (material !== 'snow' || (e.target as Element).closest?.(CONTROLS)) return
-      const hit = men.findIndex(m => Math.abs(m.x - e.clientX) < 24 && e.clientY > h - 110)
-      if (hit >= 0) men.splice(hit, 1)
-      else if (e.clientY > h - 80) { men.push({ x: e.clientX, born: performance.now() }); if (men.length > 3) men.shift() }
-      else brush(e.clientX, e.clientY)
-    }
+    const down = (e: PointerEvent) => { if (!(e.target as Element).closest?.(CONTROLS)) brush(e.clientX, e.clientY) }
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw)
       if (now - last < 33) return
@@ -78,7 +64,6 @@ export default function SettledWeather({ family }: { family: AtmosphereFamily })
           ctx.lineTo(s.left + s.width, s.top); ctx.closePath(); ctx.fill()
         }
       }
-      for (const m of men) snowman(ctx, m.x, h - 4, Math.min(1, (now - m.born) / 600))
       for (let i = bits.length - 1; i >= 0; i--) {
         const p = bits[i]; p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt
         if (p.life <= 0) { bits.splice(i, 1); continue }
@@ -89,6 +74,6 @@ export default function SettledWeather({ family }: { family: AtmosphereFamily })
     resize(); visibility()
     addEventListener('resize', resize); addEventListener('pointermove', move, { passive: true }); addEventListener('pointerdown', down, { passive: true }); document.addEventListener('visibilitychange', visibility)
     return () => { cancelAnimationFrame(frame); removeEventListener('resize', resize); removeEventListener('pointermove', move); removeEventListener('pointerdown', down); document.removeEventListener('visibilitychange', visibility) }
-  }, [family])
-  return <canvas ref={canvas} className="planet-settled" data-material={materialFor(family)} aria-hidden="true" />
+  }, [material])
+  return <canvas ref={canvas} className="planet-settled" data-material={material} data-biome={biome} aria-hidden="true" />
 }

@@ -148,6 +148,9 @@ export const GALAXIES: Galaxy[] = [
     ] },
 ]
 
+export const GALAXY_COUNT = GALAXIES.length
+export const PLANET_COUNT = GALAXIES.reduce((total, galaxy) => total + galaxy.planets.length, 0)
+
 export const galaxyById = (id: string) => GALAXIES.find(g => g.id === id)
 export const planetOf = (gid: string, pid: string) => galaxyById(gid)?.planets.find(p => p.id === pid)
 export const planetPath = (gid: string, pid: string) => `/galaxy/${gid}/${pid}`

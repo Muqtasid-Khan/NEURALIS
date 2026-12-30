@@ -1,18 +1,15 @@
 import { ATMOSPHERES, type AtmosphereFamily } from '../data/planetAtmospheres'
 import { GALAXIES } from '../data/universe'
+import { biomeFor, PLANET_KINDS, type BiomeId, type PlanetKind } from '../data/biomes'
 
 /**
  * The eleven physical surface models used by the galaxy view. Each is a genuinely
  * different fragment-shader model (not a recoloured sphere): rock, ocean world, gas
- * giant, ice, lava, desert, crystal, storm, aurora, forge and data world.
+ * giant, ice, lava, desert, crystal, storm, aurora, forge and data world. Within each
+ * model, a named biome (see `src/data/biomes.ts`) selects the surface structure.
  */
-export type PlanetKind =
-  | 'rocky' | 'terran' | 'gas' | 'ice' | 'lava' | 'desert'
-  | 'crystal' | 'storm' | 'aurora' | 'forge' | 'data'
-
-export const PLANET_KINDS: readonly PlanetKind[] = [
-  'rocky', 'terran', 'gas', 'ice', 'lava', 'desert', 'crystal', 'storm', 'aurora', 'forge', 'data',
-]
+export type { PlanetKind } from '../data/biomes'
+export { PLANET_KINDS } from '../data/biomes'
 
 /** Shader index for each atmosphere family (must match the branches in planets.tsx). */
 export const WEATHER_INDEX: Record<AtmosphereFamily, number> = {
@@ -30,6 +27,11 @@ export const WEATHER_INDEX: Record<AtmosphereFamily, number> = {
 
 export interface PlanetEnvironment {
   kind: PlanetKind
+  /** Named biome of this world (structure, weather, scientific explanation). */
+  biome: BiomeId
+  /** Shader branch index of the biome inside its kind. */
+  biomeIndex: number
+  biomeLabel: string
   /** The planet's own atmosphere family from the curriculum-wide atmosphere registry. */
   weather: AtmosphereFamily
   weatherLabel: string
@@ -109,12 +111,16 @@ export function environmentFor(id: string, galaxyIndex: number, index: number): 
   const galaxyId = GALAXIES[galaxyIndex]?.id ?? ''
   const bias = GALAXY_BIAS[galaxyId] ?? PLANET_KINDS
   const kind = SEMANTIC[id] ?? bias[(mix >>> 5) % bias.length]
+  const biome = biomeFor(id, kind)
   const profile = ATMOSPHERES[id]
-  const weather: AtmosphereFamily = profile?.family ?? 'w'
+  const weather: AtmosphereFamily = profile?.family ?? biome.weather
   return {
     kind,
+    biome: biome.id,
+    biomeIndex: biome.index,
+    biomeLabel: biome.label,
     weather,
-    weatherLabel: profile?.label ?? 'Orbital Drift',
+    weatherLabel: profile?.label ?? biome.label,
     weatherIndex: WEATHER_INDEX[weather],
   }
 }

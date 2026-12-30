@@ -331,23 +331,28 @@ export function Surface({ c, count, speed, tilt, variant, reduced }: MotifProps)
       return s
     }
     if (variant === 1 || variant === 4) {
-      // Optimisation: contour rings of a bowl and a marker descending to the minimum.
-      // Gradient descent (variant 4) adds the visible zig-zag trail of steps taken down the bowl.
-      for (let k = 0; k < 4; k++) {
-        const r = 1.45 - k * 0.32, y = 1.16 + k * 0.17
-        s.tubes!.push({ pts: arc(r, 0, Math.PI * 2, y, 44), c: k === 0 ? c[0] : k === 3 ? c[2] : c[1], r: k === 3 ? 0.012 : variant === 4 ? 0.005 : 0.007, closed: true })
+      // Optimisation: the loss bowl itself, drawn as a surface mesh (concentric contours that follow
+      // the paraboloid plus radial spokes), with a marker rolling down to the minimum.
+      const y0 = 1.12, bowl = (r: number) => y0 + 0.2 * r * r
+      for (let k = 0; k < 5; k++) {
+        const r = 1.45 - k * 0.3, y = bowl(r)
+        s.tubes!.push({ pts: arc(r, 0, Math.PI * 2, y, 44), c: k === 0 ? c[0] : k === 4 ? c[2] : c[1], r: k === 4 ? 0.012 : variant === 4 ? 0.005 : 0.006, closed: true })
+      }
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2, spoke: V3[] = Array.from({ length: 10 }, (_, i) => { const r = 0.12 + (1.33 * i) / 9; return [Math.cos(a) * r, bowl(r), Math.sin(a) * r] })
+        s.tubes!.push({ pts: spoke, c: c[1], r: 0.004 })
       }
       const path: V3[] = Array.from({ length: 48 }, (_, i) => {
-        const f = i / 47, t = f * Math.PI * 3.2, r = 1.45 - f * 1.3
-        const wob = variant === 4 ? Math.cos(f * Math.PI * 9) * 0.12 * (1 - f * 0.5) : 0
-        return [Math.cos(t) * (r + wob), 1.16 + ((1.45 - r) / 1.45) * 0.51, Math.sin(t) * (r + wob)]
+        const f = i / 47, t = f * Math.PI * 3.2, r = 1.45 - f * 1.35
+        const wob = variant === 4 ? Math.cos(f * Math.PI * 9) * 0.14 * (1 - f * 0.5) : 0
+        return [Math.cos(t) * (r + wob), bowl(r) + 0.02, Math.sin(t) * (r + wob)]
       })
       if (variant === 4) {
         s.tubes!.push({ pts: path, c: c[2], r: 0.012 })
-        for (let i = 4; i < path.length; i += 6) s.dots!.push({ p: path[i], c: c[0], r: 0.032 })
+        for (let i = 4; i < path.length; i += 6) s.dots!.push({ p: path[i], c: c[0], r: 0.03 })
       }
-      s.markers!.push({ c: c[2], r: 0.06, path, speed: variant === 4 ? 0.16 : 0.11, closed: false })
-      s.dots!.push({ p: [0, 1.68, 0], c: c[2], r: 0.055 })
+      s.markers!.push({ c: c[2], r: 0.055, path, speed: variant === 4 ? 0.16 : 0.11, closed: false })
+      s.dots!.push({ p: [0, y0 + 0.02, 0], c: c[2], r: 0.055 })
       return s
     }
     if (variant === 2) {

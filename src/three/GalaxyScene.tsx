@@ -29,9 +29,9 @@ const PlanetBody = memo(function PlanetBody({ planet, index, gIndex, orbit, gala
   const kind = visual.kind, variant = visual.variant, st = styleFor(kind, variant)
   const size = Math.min(0.82, orbit.size * SIZE_FACTOR[kind] * 1.22), seed = visual.seed
   const seg = lowPower ? 32 : 64
-  const geometry = useDisposable(() => makePlanetGeometry(size, seg, visual.shape, seed), [size, seg, visual.shape, seed])
-  const mat = useDisposable(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, oct, fx, undefined, visual.weatherIndex), [kind, variant, galaxyColor, seed, sun, oct, fx, visual.weatherIndex])
-  const halo = useDisposable(() => makeHalo(kind, variant, 1.27), [kind, variant])
+  const geometry = useDisposable(() => makePlanetGeometry(size, seg, visual.shape, seed, kind), [size, seg, visual.shape, seed])
+  const mat = useDisposable(() => makePlanetMaterial(kind, variant, galaxyColor, seed, sun, oct, fx, undefined, visual.weatherIndex, visual.biomeId), [kind, variant, galaxyColor, seed, sun, oct, fx, visual.weatherIndex])
+  const halo = useDisposable(() => makeHalo(kind, variant, 1.27, undefined, visual.biomeId), [kind, variant])
   const hasClouds = kind === 'terran' || kind === 'storm'
   const cloud = useDisposable(() => hasClouds && fx ? makeCloudMaterial(seed, sun, oct, undefined, kind === 'storm' ? 1 : 0) : null, [hasClouds, kind, seed, sun, oct, fx])
   const ringed = visual.ringed, [ringInner, ringOuter] = ringBounds(size)
