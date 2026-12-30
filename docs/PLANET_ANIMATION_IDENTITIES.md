@@ -103,7 +103,7 @@ DactyloVox's gesture-signal identity (its recipe, palette, title and role as the
 | 8 | Algorithms | k-Means Clustering (`k-means`) | Centroid Orbits | `centroids` | Three groups of points huddle around their centroids; spokes tie each centroid to its members while a marker tours them. | Rendered · route OK |
 | 9 | Algorithms | Principal Component Analysis (`pca`) | Principal Ellipse | `ellipse` | A scatter of samples projects onto the first principal axis with residual stems, both axes and the variance ellipse around the world. | Rendered · route OK |
 | 10 | Algorithms | Manifold Learning (`manifold-learning`) | Swiss Roll | `manifold` | A rolled sheet of points curls around the planet, its two boundary ribbons tracing the intrinsic manifold. | Rendered · route OK |
-| 11 | Algorithms | Face Detection (`face-detection`) | Landmark Mask | `landmark` | A facial contour and landmark points wrap the front hemisphere while a scanning meridian sweeps across the face. | Rendered · route OK |
+| 11 | Algorithms | Face Detection (`face-detection`) | Landmark Mesh | `landmark` | A dense 13×15 landmark mesh with depth relief (nose, brow, cheeks, lips, chin) wraps the front hemisphere; mesh edges, highlighted jaw/brow/lip contours and landmark dots are traced over it while a partial scanning arc sweeps across the face. | Rendered · route OK |
 | 12 | Digital Artifacts | Student Performance Predictor (`student-performance`) | Forecast Bars | `bars` | A rising row of forecast bars follows the learner around the limb, with a trend line and a lit final prediction. | Rendered · route OK |
 | 13 | Digital Artifacts | Customer Segmentation Studio (`customer-segmentation`) | Segment Mosaic | `mosaic` | Coloured customer segments form a broken mosaic ring; a marker tours the segments as they breathe apart. | Rendered · route OK |
 | 14 | Digital Artifacts | House Price / Demand Estimator (`house-price`) | Market Candles | `candle` | Candlestick bodies and wicks ring the planet, rising and falling with an orbiting market pulse. | Rendered · route OK |
@@ -111,19 +111,19 @@ DactyloVox's gesture-signal identity (its recipe, palette, title and role as the
 | 16 | Digital Artifacts | Preprocessing and Model Evaluation Workbench (`eval-workbench`) | Evaluation Tiles | `checklist` | A grid of check tiles circles the planet; passing cells carry a tick while a scanner sweeps across the rows. | Rendered · route OK |
 | 17 | Digital Artifacts | Customer Churn Demonstrator (`churn`) | Retention Funnel | `funnel` | Four narrowing rings form a funnel around the limb; one pulse falls through to the retained core while others drift away. | Rendered · route OK |
 | 18 | Digital Artifacts | Dimensionality Reduction Studio (`dimred-studio`) | Collapsing Cloud | `collapse` | A spherical cloud of high-dimensional points breathes flat into its projection rings, then unfolds again. | Rendered · route OK |
-| 19 | Digital Artifacts | Face Detection Demonstrator (`face-demo`) | Detector Brackets | `detector` | The landmark face is framed by detection brackets and confidence bars while the scan meridian checks it. | Rendered · route OK |
+| 19 | Digital Artifacts | Face Detection Demonstrator (`face-demo`) | Detector Brackets | `detector` | The landmark mesh is framed by detection brackets and confidence bars while the scanning arc checks it. | Rendered · route OK |
 | 20 | Digital Artifacts | DactyloVox — Gesture-to-Speech Communication (`dactylovox`) | Gesture Signal Network | `gesture` | Three 21-landmark hand-tracking skeletons, a front speech equalizer, acoustic wavefront arcs and signal nodes with travelling pulses orbit the Earth-like globe; no cartoon palms or solid orbit rings (§8.1). | Visually inspected (high-res, 100-planet pass) |
 | 21 | Digital Artifacts | FMCG Demand Intelligence & Replenishment (`fmcg-demand`) | Demand & Replenishment Flow | `supply` | A weekly demand signal with promotion spikes runs across the upper limb while parcels stream left to right along two wavy supply lanes and three depots stack and drain their crates in a reorder cycle. | Visually inspected (high-res, 100-planet pass) |
 | 22 | Mathematics | Linear Algebra (`linear-algebra`) | Basis Lattice | `lattice` | A lattice of points on the faces of an enclosing cube visualises the vector space spanned by the basis. | Rendered · route OK |
 | 23 | Mathematics | Probability Theory (`probability`) | Three Densities | `densities` | Three bell curves of different spread share the band, with sample points and a pulse riding the middle one. | Rendered · route OK |
 | 24 | Mathematics | Statistics (`statistics`) | Sample Histogram | `histogram` | A histogram of samples stands around the limb under a fitted bell curve, with the mean marked by a bright pulse. | Rendered · route OK |
 | 25 | Mathematics | Differential Calculus (`calculus`) | Tangent Sheet | `tangent` | A curved sheet floats above the pole with a tangent plane resting at one point and a pulse tracing the slope. | Rendered · route OK |
-| 26 | Mathematics | Optimization (`optimization`) | Descent Bowl | `bowl` | Contour rings mark the walls of a bowl above the world; a bright marker spirals down to the minimum. | Rendered · route OK |
+| 26 | Mathematics | Optimization (`optimization`) | Descent Bowl | `bowl` | A shaded bowl surface with five contour rings and eight radial spokes sits above the world; a bright marker descends the surface to the minimum. | Rendered · route OK |
 | 27 | Mathematics | Vectors and Matrices (`vectors-matrices`) | Matrix Slice | `tensor` | A four-by-four-by-four lattice of vectors encloses the world, its top face highlighted, showing rows and columns at once. | Rendered · route OK |
 | 28 | Mathematics | Eigenvalues and Eigenvectors (`eigen`) | Eigen Ellipses | `eigen` | Two ellipses of different eccentricity share their centre, with eigenvector tips glowing at the axes. | Rendered · route OK |
 | 29 | Mathematics | Distance and Similarity (`distance`) | Calibrated Arc | `metric` | Two worlds are joined by a tick-marked metric arc inside concentric neighbourhood rings; a pulse measures the gap. | Rendered · route OK |
 | 30 | Mathematics | Loss Functions (`loss-functions`) | Loss Valley | `valley` | A U-shaped valley floats above the planet with its minimum lit and a marker sliding along the curve. | Rendered · route OK |
-| 31 | Mathematics | Gradient Descent (`gradient-descent`) | Descent Spiral | `descent` | A trail spirals down the contour rings of a bowl, with a bright marker following the path to the minimum. | Rendered · route OK |
+| 31 | Mathematics | Gradient Descent (`gradient-descent`) | Descent Path | `descent` | A zig-zag trail descends the bowl surface between its contour rings, with a bright marker and step dots following the path to the minimum. | Rendered · route OK |
 | 32 | Mathematics | Bayes' Theorem (`bayes`) | Posterior Exchange | `bayes` | Two overlapping hypotheses trade weight around the limb while prior and posterior bars update on opposite meridians. | Rendered · route OK |
 | 33 | Mathematics | Regularization (`regularization`) | Penalty Pull | `shrink` | Coefficient bars around the ring repeatedly shrink toward zero as the penalty ring pulses around them. | Rendered · route OK |
 | 34 | Data Science | Data Acquisition (`acquisition`) | Acquisition Streams | `stream` | Three streams of records arc inward from the outer ring and converge on a glowing collector. | Rendered · route OK |
@@ -149,7 +149,7 @@ DactyloVox's gesture-signal identity (its recipe, palette, title and role as the
 | 54 | Visualization | Mathematical Geometry Lab (`geometry-lab`) | Nested Polyhedra | `polyhedra` | A wireframe icosahedron and octahedron nest around the world with vertex lights and an orbiting pulse. | Rendered · route OK |
 | 55 | Visualization | Scientific Plot Gallery (`plot-gallery`) | Gallery of Plots | `gallery` | Three miniature plots orbit together, each with its own frame, line and glowing data points. | Rendered · route OK |
 | 56 | Simulation | Model Training Simulator (`training-sim`) | Training Loop | `training` | The layered network runs beside an equator loss curve whose marker slides down as training proceeds. | Rendered · route OK |
-| 57 | Simulation | Gradient Descent Simulator (`gd-sim`) | Descent Trail | `descent` | A bright trail spirals down a bowl of contour rings above the world, marking each optimisation step. | Rendered · route OK |
+| 57 | Simulation | Gradient Descent Simulator (`gd-sim`) | Descent Trail | `descent` | A bright trail descends the bowl surface between contour rings above the world, marking each optimisation step. | Rendered · route OK |
 | 58 | Simulation | Classification Simulator (`classification-sim`) | Class Frontier | `boundary` | Two populations share the band; a living contour and a second frontier show the classifier separating them. | Rendered · route OK |
 | 59 | Simulation | Regression Simulator (`regression-sim`) | Fitted Lines | `regression` | Observations ring the planet while a fitted line and a second candidate line compete for them. | Rendered · route OK |
 | 60 | Simulation | Clustering Simulator (`clustering-sim`) | Cluster Migration | `centroids` | Three clusters orbit the band, their spokes pulsing as points are reassigned to the nearest centroid. | Rendered · route OK |
@@ -173,7 +173,7 @@ DactyloVox's gesture-signal identity (its recipe, palette, title and role as the
 | 78 | Applications | Education Applications (`education`) | Learning Stairs | `stairs` | An ascending staircase climbs around the limb inside a full orbit ring, with a pulse walking upward. | Rendered · route OK |
 | 79 | Applications | Business Intelligence (`business`) | Business Gauges | `rings` | A circular bar chart of varying heights wraps the planet inside a glowing donut gauge. | Rendered · route OK |
 | 80 | Applications | Image Recognition (`image-recognition`) | Detector Pixels | `pixels` | A pixel field floats above the pole with a detector box locked onto a patch and a pulse touring the box. | Rendered · route OK |
-| 81 | Applications | Face Detection Pipeline (`face-pipeline`) | Detection Pipeline | `facepipeline` | The landmark face is encircled by three stage rings whose markers move from detection to evaluation. | Rendered · route OK |
+| 81 | Applications | Face Detection Pipeline (`face-pipeline`) | Detection Pipeline | `facepipeline` | The landmark mesh is framed by three stage brackets whose markers move from detection to evaluation. | Rendered · route OK |
 | 82 | Applications | Real-world ML Case Studies (`case-studies`) | Case Web | `constellation` | Nine real-world cases form a web around the planet; each links to its two closest neighbours with pulses on the links. | Rendered · route OK |
 | 83 | Applications | Complete Semester Project (`semester-project`) | Milestone Chain | `milestones` | Six project milestones sit along a bright arc; a pulse advances from the first stage to the finished one. | Rendered · route OK |
 | 84 | Applications | Predictive Maintenance Intelligence (`predictive-maintenance`) | Degrading Turbine | `turbine` | A two-stage turbine rotor spins beside the world while a vibration trace runs along the lower limb and a degradation curve climbs toward the dashed failure threshold. | Visually inspected (high-res, 100-planet pass) |
@@ -462,3 +462,31 @@ The audio system was reviewed separately from visuals: one `AudioManager` owns a
 - Browser checks ran under software WebGL (SwiftShader) in headless Chrome; they verify rendering, layout, HD backing-store sizes and interaction logic, not frame rates on physical mobile GPUs.
 - Audio was verified by automated Web Audio instrumentation (context count, active voices, state transitions) in headless Chrome, not by listening on physical speakers or iOS Safari; subjective mix quality on real devices remains for the owner to judge.
 - Audio diagnostics (`window.__noesitaraAudio`) exist only in development builds, so the audio script must run against the dev server; the production preview was verified for absence of errors and layout, not for internal audio counters.
+
+
+---
+
+## 11. Environment, biome and weather pass (branch `feat/planet-environment-audit`)
+
+This pass followed the 100-planet expansion. It did not add or rename planets; it made every world's environment match its subject and removed the remaining placeholder sections.
+
+### 11.1 What changed
+
+- **Biomes** — `src/data/biomes.ts` defines 32 biomes grouped under the 11 surface kinds and assigns one explicitly to each of the 100 planets. Each biome carries its own atmosphere, climate, signature phenomenon, topic link and weather family; `ATMOSPHERES` and the weather labels were regenerated from it.
+- **Surface shaders** — the planet fragment shader now takes a `uBiome` uniform and branches inside each kind on the biome (e.g. terran ocean / forest / savanna / tundra / volcanic arc; ice glacier / snowball / cryo; desert dunes / mesa; gas banded / ice giant / hot Jupiter / ringed; storm cyclone / supercell / hurricane; crystal geode / glass / prism; aurora magnetic / ice / sea; forge foundry / magma / slag; data circuit / server / fibre; lava rivers; rocky cratered / canyon). Fluid worlds (gas, storm, aurora) use a smooth silhouette instead of the lumpy rock displacement. `BIOME_STYLE` gives each biome its own palette, roughness, metalness and halo.
+- **Weather** — `src/components/planet/weather.ts` paints the overlay per biome and kind: diamond dust vs blowing snow, storm rain with sheet lightning and ripples, aurora curtains and rays, freezing fog banks, biome-tinted sand sheets, pollen/fireflies/leaves, jet-stream streaks or fibre light pulses, scanning beams or refracted shafts, embers with ash and heat shimmer, ring-plane ice grains. Settled material now includes ash; the cartoon snowman was removed.
+- **World & Atmosphere section** — new `#environment` section on every planet page with a biome dossier and a computed one-dimensional energy-balance climate model (stellar flux, albedo, greenhouse, internal heat and rotation → mean temperature, pole–equator contrast, ice line, circulation cells, wind belts) drawn on a latitude-band globe.
+- **Concept workbench** — the 46 planets without a full lab now show a genuinely computed, topic-aware workbench (`ConceptProbe`, eleven numerical engines in `probes.ts`, assigned in `data/conceptProbes.ts`) instead of a seeded random schematic and "being developed" copy. The "LAB MODULE — planned" card was replaced by a practical protocol derived from the planet's knowledge record.
+- **Motif corrections** — `Face` in `src/three/signatures/motifs-b.tsx` was rebuilt as a landmark mesh (it previously read as a cartoon smiley face); `Surface` in `motifs-a.tsx` variants 1 and 4 were rebuilt as a bowl surface with contours and spokes (they previously read as floating orbit rings).
+- **Audio** — `PlanetPlayer.stop()` in `src/audio/cosmic.ts` now releases oscillators that were already scheduled for the next bar when the planet is muted or switched away, so a muted page leaves no sources running (fixes the `audio_verify.mjs` mute check). The audio engine, scores and mixer behaviour are otherwise unchanged.
+- **Mobile** — long KaTeX display formulas inside laboratories scroll inside their own box instead of widening the page at 360 px.
+
+### 11.2 Verification (environment pass)
+
+- `npx tsc --noEmit`: clean.
+- `npx vitest run --testTimeout=30000 --pool=forks --poolOptions.forks.singleFork`: **73 files, 810 tests passed** (adds `biomes.test.ts`, `probes.test.ts` for the 11 workbench engines and the climate model).
+- Production build: `npx vite build --outDir dist-sig --emptyOutDir false` succeeded.
+- `SWEEP_ONLY=1 node scripts/signature_verify.mjs`: all 100 planet routes loaded with 0 route errors.
+- `AUDIO_BASE=http://127.0.0.1:5173 node scripts/audio_verify.mjs`: 43/43 checks pass after the `PlanetPlayer.stop()` fix (one AudioContext, mute leaves 0 active oscillators, unmute restarts on the same context).
+- Headless Chrome (SwiftShader) hero captures of all 11 kinds and interactive checks of the workbench and world model on desktop and mobile; 360 px overflow re-checked on the production build.
+- Per-planet audit table: `docs/ENVIRONMENT_AUDIT_100.md`.
