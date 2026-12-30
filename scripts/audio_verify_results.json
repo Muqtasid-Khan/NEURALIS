@@ -1,15 +1,15 @@
 {
  "base": "http://127.0.0.1:5173",
- "startedAt": "2026-12-29T16:01:28.155Z",
+ "startedAt": "2026-12-30T13:23:19.999Z",
  "checks": [
   {
    "name": "soundscape starts by itself on visit (one context, voices active, no click)",
    "pass": true,
    "detail": {
     "contexts": 1,
-    "oscillatorsCreated": 47,
-    "oscillatorsActive": 47,
-    "buffersCreated": 4,
+    "oscillatorsCreated": 61,
+    "oscillatorsActive": 60,
+    "buffersCreated": 5,
     "state": "running"
    }
   },
@@ -36,9 +36,9 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "oscillatorsCreated": 49,
-    "oscillatorsActive": 29,
-    "buffersCreated": 6,
+    "oscillatorsCreated": 63,
+    "oscillatorsActive": 57,
+    "buffersCreated": 7,
     "state": "running"
    }
   },
@@ -46,8 +46,8 @@
    "name": "music fades in after the gesture (voices active)",
    "pass": true,
    "detail": {
-    "active": 29,
-    "created": 49
+    "active": 57,
+    "created": 63
    }
   },
   {
@@ -62,15 +62,15 @@
     "contexts": 1,
     "state": "running",
     "active": 21,
-    "firstActive": 29
+    "firstActive": 57
    }
   },
   {
    "name": "moving into a galaxy starts the camera-driven travel layer on the same context",
    "pass": true,
    "detail": {
-    "createdBefore": 56,
-    "createdAfter": 96,
+    "createdBefore": 98,
+    "createdAfter": 119,
     "contexts": 1,
     "state": "running"
    }
@@ -79,8 +79,8 @@
    "name": "entering a planet starts the atmospheric-arrival travel layer on the same context",
    "pass": true,
    "detail": {
-    "createdBefore": 97,
-    "createdAfter": 145,
+    "createdBefore": 120,
+    "createdAfter": 170,
     "contexts": 1,
     "state": "running"
    }
@@ -150,7 +150,7 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "active": 26,
+    "active": 29,
     "state": "running"
    }
   },
@@ -164,8 +164,8 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "oscillatorsCreated": 26,
-    "oscillatorsActive": 26,
+    "oscillatorsCreated": 31,
+    "oscillatorsActive": 29,
     "buffersCreated": 3,
     "state": "running"
    }
@@ -194,7 +194,7 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "active": 46
+    "active": 29
    }
   },
   {
@@ -480,5 +480,5 @@
   ".artifacts/audio/desktop-1440-mixer-light.png",
   ".artifacts/audio/desktop-1920-landing-header.png"
  ],
- "finishedAt": "2026-12-29T16:04:11.760Z"
+ "finishedAt": "2026-12-30T13:26:26.437Z"
 }
