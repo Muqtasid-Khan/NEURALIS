@@ -12,7 +12,7 @@ export default function KnnStory(){
  return <section className="mb-6" aria-label="k-nearest neighbors animated lesson">
   <h3 className="text-lg font-semibold">{scene+1}. {SCENES[scene][0]}</h3><p className="my-2">{SCENES[scene][1]}</p>
   <svg viewBox="0 0 600 350" className="w-full rounded border" style={{background:'var(--panel)',borderColor:'var(--line)'}} role="img" aria-label="Two-moons training data with query and nearest neighbors">
-   {data.X.map((p,i)=>{const chosen=visible.some(n=>n.index===i);return <g key={i}>{scene>=1&&chosen&&<line x1={sx(qx)} y1={sy(qy)} x2={sx(p[0])} y2={sy(p[1])} stroke={COLORS[data.y[i]]} opacity=".7" strokeWidth="1.5" strokeDasharray="4 3"/>}<circle cx={sx(p[0])} cy={sy(p[1])} r={chosen?7:4.5} fill={COLORS[data.y[i]]} opacity={scene>=2&&!chosen?.32:.9} stroke={chosen?'#F5F3EC':'none'} strokeWidth="2"/></g>})}
+   {data.X.map((p,i)=>{const chosen=visible.some(n=>n.index===i);return <g key={i}>{scene>=1&&chosen&&<line x1={sx(qx)} y1={sy(qy)} x2={sx(p[0])} y2={sy(p[1])} stroke={COLORS[data.y[i]]} opacity=".7" strokeWidth="1.5" strokeDasharray="4 3"/>}<circle cx={sx(p[0])} cy={sy(p[1])} r={chosen?7:4.5} fill={COLORS[data.y[i]]} opacity={scene>=2&&!chosen ? .32 : .9} stroke={chosen?'#F5F3EC':'none'} strokeWidth="2"/></g>})}
    <circle cx={sx(qx)} cy={sy(qy)} r="11" fill="none" stroke="#e07a8f" strokeWidth="3"/><path d={`M ${sx(qx)-6} ${sy(qy)} L ${sx(qx)+6} ${sy(qy)} M ${sx(qx)} ${sy(qy)-6} L ${sx(qx)} ${sy(qy)+6}`} stroke="#e07a8f" strokeWidth="2"/>
    {scene>=3&&<text x={sx(qx)+15} y={sy(qy)-12} fill={COLORS[result.prediction]} fontSize="14">predicted class {result.prediction}</text>}
   </svg>
