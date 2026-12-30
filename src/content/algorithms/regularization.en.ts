@@ -89,9 +89,9 @@ const chapters = [
   { id: 'lab', title: 'Interactive Lab: Shrinking a Cubic Fit', kind: 'lab' as const, blocks: [
     p(r`The laboratory fits a cubic polynomial to nine synthetic points with ridge regression (solved in closed form) or with a forward stagewise L1-style path. Change the penalty strength and watch the fitted curve, the coefficients and the coefficient path.`),
     list([
-      'With ridge λ = 0 the fit follows the noisy points closely; increase λ to 1, 5 and watch every coefficient shrink and the curve flatten. On this sample the cubic coefficient starts negative, crosses zero near λ ≈ 0.3 and then decays with the others.',
+      'With ridge λ = 0 the fit follows the noisy points closely; increase λ to 1 and 5 and watch the linear and cubic coefficients shrink and the curve flatten. The quadratic coefficient stays close to 0.015 (it rises slightly before decaying at much larger λ), so not every coefficient shrinks monotonically. On this sample the cubic coefficient starts negative, crosses zero near λ ≈ 0.13 and then decays with the others.',
       'Compare the training MSE across λ: it rises as λ grows, yet the curve becomes smoother. Which λ would you select by cross-validation on a separate sample?',
-      'Switch to stagewise with ε = 0.05: the cubic term is selected first, the linear term starts growing after six steps, and the quadratic term stays at zero on this sample because it adds little once the other two are present.',
+      'Switch to stagewise with ε = 0.05: the cubic term is selected first, the linear term starts growing after six steps, and the quadratic term enters only after forty-two steps. After 120 steps the coefficients are about (2.15, 0.15, −0.20), so the fit is dominated by the cubic and linear terms.',
       'Read the coefficient path plot: at λ → ∞ the ridge coefficients are proportional to 1/λ.',
     ], true),
     lab(),
