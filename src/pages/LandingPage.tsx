@@ -5,6 +5,7 @@ import { hasWebGL, useReducedMotion } from '../state/prefs'
 import { useQuality } from '../state/quality'
 import SplashScreen from '../components/SplashScreen'
 import AudioControl from '../audio/AudioControl'
+import { PLANET_COUNT } from '../data/universe'
 
 const UniverseScene = lazy(() => import('../three/UniverseScene'))
 const noLandingNavigation = () => {}
@@ -13,6 +14,7 @@ export default function LandingPage() {
   const reduced = useReducedMotion()
   const { tier, failed } = useQuality()
   const canRenderScene = hasWebGL() && !failed
+  const planetCount = PLANET_COUNT
 
   return (
     <>
@@ -45,6 +47,7 @@ export default function LandingPage() {
           <p className="landing-eyebrow mb-5 text-[10px] font-semibold uppercase tracking-[.28em] text-[#a9c9c1] sm:mb-6 sm:text-xs sm:tracking-[.32em]">
             A universe of machine learning
           </p>
+          <p className="mb-3 font-mono text-[10px] tracking-[.22em] text-[#c6a875] sm:text-[11px]">10 GALAXIES · {planetCount} PLANETS</p>
           <h1 className="landing-heading max-w-[13ch] font-display text-[clamp(3rem,6.4vw,6.1rem)] font-medium leading-[.99] tracking-[-.052em]">
             <span className="block">Machine learning</span>
             <span className="landing-title-accent mt-1 block font-normal italic">in orbit.</span>

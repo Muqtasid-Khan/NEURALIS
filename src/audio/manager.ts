@@ -56,6 +56,7 @@ export class AudioManager {
   private route: { galaxyId: string | null; planetId: string | null; seen: boolean } = { galaxyId: null, planetId: null, seen: false }
   private environment: string | null = null
   private environmentPlanetId: string | null = null
+  private planet: string | null = null
   private attached = false
   private hidden = false
   private readonly lastSfx = new Map<SfxName, number>()
@@ -199,6 +200,7 @@ export class AudioManager {
       engine.setSfxVolume(this.prefs.sfxVolume)
       if (this.route.galaxyId) engine.setGalaxy(this.route.galaxyId)
       engine.setEnvironment?.(this.environment, this.environmentPlanetId)
+      engine.setPlanet?.(this.planet ?? this.route.planetId)
     } catch {
       this.ctx = null
       this.engine = null
@@ -323,6 +325,13 @@ export class AudioManager {
     if (!this.transitionActive) return
     this.transitionActive = false
     this.engine?.stopTransition?.()
+  }
+
+  /** Selects a planet's own musical identity, or null for the open-space score. */
+  setPlanet(planetId: string | null): void {
+    if (this.planet === planetId) return
+    this.planet = planetId
+    this.engine?.setPlanet?.(planetId)
   }
 
   /** Selects the weather layer (atmosphere family) for the soundtrack; null returns to open space. */

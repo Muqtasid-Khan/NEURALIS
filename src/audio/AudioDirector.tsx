@@ -18,9 +18,10 @@ export default function AudioDirector() {
     return () => audio.detach()
   }, [])
   useEffect(() => {
-    audio.setRoute(pathname)
     const parts = pathname.split('/').filter(Boolean)
-    const planetId = parts[0] === 'galaxy' ? parts[2] : null
+    const planetId = parts[0] === 'galaxy' ? (parts[2] ?? null) : null
+    audio.setPlanet(planetId)
+    audio.setRoute(pathname)
     audio.setEnvironment(
       planetId ? (ATMOSPHERES[planetId]?.family ?? null) : null,
       planetId ?? null,

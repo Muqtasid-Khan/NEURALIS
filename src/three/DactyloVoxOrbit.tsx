@@ -3,95 +3,61 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 
 /**
- * DactyloVox's signature visual: a calm signal-translation network around an
- * Earth-like world. All geometry is created once; frame work only updates transforms.
+ * DactyloVox identity: a scientific hand-landmark rig and communication traces.
+ * No pictogram hands or decorative orbital rings; the geometry represents tracked joints.
  */
 export default function DactyloVoxOrbit({ radius, reduced }: { radius: number; reduced: boolean }) {
   const root = useRef<THREE.Group>(null)
-  const waveBars = useRef<(THREE.Mesh | null)[]>([])
-  const signalNodes = useRef<(THREE.Mesh | null)[]>([])
-  const handGroups = useRef<(THREE.Group | null)[]>([])
-
-  const arcs = useMemo(() => {
-    const pairs = [
-      [[-0.48, 0.34, 0.82], [0.18, 0.72, 0.58], [0.76, 0.22, 0.48]],
-      [[0.76, 0.22, 0.48], [0.44, -0.38, 0.82], [-0.35, -0.54, 0.72]],
-      [[-0.35, -0.54, 0.72], [-0.78, -0.12, 0.48], [-0.48, 0.34, 0.82]],
+  const joints = useRef<(THREE.Mesh | null)[]>([])
+  const tips = useRef<(THREE.Mesh | null)[]>([])
+  const bars = useRef<(THREE.Mesh | null)[]>([])
+  const points = useMemo(() => {
+    const raw: [number, number, number][] = [
+      [0, -0.28, 0], [-0.12, -0.16, 0.02], [-0.22, -0.04, 0.04], [-0.29, 0.07, 0.06], [-0.35, 0.17, 0.08],
+      [-0.12, 0.02, 0.02], [-0.13, 0.18, 0.05], [-0.14, 0.32, 0.08], [-0.15, 0.44, 0.1],
+      [-0.02, 0.03, 0.03], [-0.01, 0.22, 0.06], [0, 0.39, 0.09], [0.01, 0.52, 0.11],
+      [0.08, 0.01, 0.02], [0.10, 0.18, 0.05], [0.12, 0.33, 0.08], [0.14, 0.44, 0.1],
+      [0.17, -0.04, 0.01], [0.22, 0.09, 0.04], [0.26, 0.20, 0.07], [0.29, 0.29, 0.09],
     ]
-    return pairs.map(points => {
-      const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p).normalize().multiplyScalar(radius * 1.035)))
-      return new THREE.TubeGeometry(curve, 48, radius * 0.0045, 5, false)
-    })
+    return raw.map(([x, y, z]) => new THREE.Vector3(x * radius * 1.55, y * radius * 1.55, z * radius * 1.55 + radius * 1.035))
   }, [radius])
-
-  const handGeometry = useMemo(() => {
-    const s = new THREE.Shape()
-    // Minimal open-palm pictogram silhouette, deliberately abstract rather than a realistic hand.
-    s.moveTo(-0.16, -0.22); s.lineTo(-0.18, 0.10); s.quadraticCurveTo(-0.18, 0.18, -0.12, 0.18)
-    s.quadraticCurveTo(-0.06, 0.18, -0.06, 0.10); s.lineTo(-0.055, 0.31)
-    s.quadraticCurveTo(-0.05, 0.39, 0.015, 0.39); s.quadraticCurveTo(0.075, 0.39, 0.075, 0.31)
-    s.lineTo(0.08, 0.13); s.lineTo(0.105, 0.27); s.quadraticCurveTo(0.12, 0.34, 0.18, 0.32)
-    s.quadraticCurveTo(0.23, 0.30, 0.21, 0.23); s.lineTo(0.18, 0.02)
-    s.quadraticCurveTo(0.30, 0.17, 0.34, 0.09); s.quadraticCurveTo(0.37, 0.04, 0.32, -0.02)
-    s.lineTo(0.16, -0.25); s.quadraticCurveTo(0.02, -0.37, -0.13, -0.29); s.closePath()
-    return new THREE.ShapeGeometry(s, 12)
-  }, [])
-
+  const bones = useMemo(() => {
+    const links: [number, number][] = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]]
+    return links.map(([a,b]) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([points[a], points[b]]), 8, radius * 0.007, 5, false))
+  }, [points, radius])
   useFrame(({ clock }, dt) => {
     const t = reduced ? 0 : clock.elapsedTime
-    if (root.current && !reduced) root.current.rotation.y += dt * 0.035
-    waveBars.current.forEach((bar, i) => {
-      if (!bar) return
-      const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(t * 1.55 - i * 0.58)
-      bar.scale.y = 0.45 + pulse * 1.2
+    if (root.current && !reduced) root.current.rotation.y += dt * 0.025
+    joints.current.forEach((joint, i) => {
+      if (!joint) return
+      const pulse = reduced ? 0.8 : 0.72 + 0.28 * Math.sin(t * 1.6 + i * 0.41)
+      joint.scale.setScalar(pulse)
     })
-    signalNodes.current.forEach((node, i) => {
-      if (!node) return
-      const pulse = reduced ? 0.75 : 0.62 + 0.38 * Math.sin(t * 1.3 + i * 1.7)
-      node.scale.setScalar(pulse)
+    tips.current.forEach((tip, i) => {
+      if (!tip) return
+      tip.scale.setScalar(reduced ? 1 : 0.75 + 0.25 * Math.sin(t * 2 + i))
     })
-    handGroups.current.forEach((hand, i) => {
-      if (!hand) return
-      hand.position.y = Math.sin(t * 0.55 + i * 2.1) * radius * 0.035
-      hand.rotation.z = Math.sin(t * 0.35 + i) * 0.045
+    bars.current.forEach((bar, i) => {
+      if (bar) bar.scale.y = reduced ? 0.7 : 0.45 + 0.65 * (0.5 + 0.5 * Math.sin(t * 2.1 - i * 0.55))
     })
   })
-
-  const nodePositions = [[-0.48, 0.34, 0.82], [0.76, 0.22, 0.48], [-0.35, -0.54, 0.72], [0.12, 0.78, -0.58]] as const
-  const handPositions = [[-1.12, 0.68, 0.25], [1.06, -0.48, 0.22], [0.05, 1.12, -0.35]] as const
-  return (
-    <group ref={root}>
-      <mesh rotation={[Math.PI / 2.35, 0.18, 0.12]} scale={[radius * 1.42, radius * 1.42, 1]}>
-        <torusGeometry args={[1, radius * 0.006, 6, 160]} />
-        <meshBasicMaterial color="#48c9ed" transparent opacity={0.38} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2.8, -0.35, 0.4]} scale={[radius * 1.58, radius * 1.58, 1]}>
-        <torusGeometry args={[1, radius * 0.0035, 5, 160]} />
-        <meshBasicMaterial color="#9a8cff" transparent opacity={0.24} />
-      </mesh>
-      {arcs.map((geometry, i) => <mesh key={i} geometry={geometry}>
-        <meshBasicMaterial color={i === 1 ? '#9c8cff' : '#55d9ef'} transparent opacity={0.56} />
+  return <group ref={root}>
+    <group position={[-radius * 0.16, 0, 0]}>
+      {bones.map((geometry, i) => <mesh key={'bone'+i} geometry={geometry}><meshStandardMaterial color="#75cbd5" emissive="#1b5664" emissiveIntensity={0.45} roughness={0.48} metalness={0.32} transparent opacity={0.76} /></mesh>)}
+      {points.map((p, i) => <mesh key={'joint'+i} ref={el => { joints.current[i] = el }} position={p}>
+        <sphereGeometry args={[radius * (i === 0 ? 0.025 : 0.018), 14, 10]} />
+        <meshStandardMaterial color={i === 0 ? '#e5c28e' : '#a8e5e7'} emissive="#287f8a" emissiveIntensity={0.45} roughness={0.3} metalness={0.28} />
       </mesh>)}
-      {nodePositions.map((p, i) => <mesh key={i} ref={el => { signalNodes.current[i] = el }} position={new THREE.Vector3(...p).normalize().multiplyScalar(radius * 1.045)}>
-        <sphereGeometry args={[radius * 0.027, 12, 10]} />
-        <meshBasicMaterial color="#72e5f5" />
+      {[4,8,12,16,20].map((i,k) => <mesh key={'tip'+i} ref={el => { tips.current[k] = el }} position={points[i]}>
+        <sphereGeometry args={[radius * 0.032, 16, 12]} />
+        <meshBasicMaterial color={k % 2 ? '#e7c18c' : '#9de6e8'} transparent opacity={0.88} />
       </mesh>)}
-      {handPositions.map((p, i) => <group key={i} ref={el => { handGroups.current[i] = el }} position={new THREE.Vector3(...p).normalize().multiplyScalar(radius * 1.72)}>
-        <mesh geometry={handGeometry} scale={radius * 0.55}>
-          <meshBasicMaterial color={i === 1 ? '#ffb49c' : '#7bdcf2'} transparent opacity={0.72} side={THREE.DoubleSide} />
-        </mesh>
-        <mesh position={[radius * 0.18, -radius * 0.29, -radius * 0.008]}>
-          <circleGeometry args={[radius * 0.035, 20]} />
-          <meshBasicMaterial color="#d8a8ff" transparent opacity={0.8} />
-        </mesh>
-      </group>)}
-      {Array.from({ length: 18 }, (_, i) => {
-        const a = (i / 18) * Math.PI * 2
-        return <mesh key={i} ref={el => { waveBars.current[i] = el }} position={[Math.cos(a) * radius * 1.38, Math.sin(a) * radius * 0.66, radius * 0.12]} rotation={[0, 0, a]}>
-          <boxGeometry args={[radius * 0.026, radius * 0.15, radius * 0.018]} />
-          <meshBasicMaterial color={i % 5 === 0 ? '#ffad9b' : i % 3 === 0 ? '#b69bff' : '#55d9ef'} transparent opacity={0.78} />
-        </mesh>
-      })}
     </group>
-  )
+    <group position={[0, -radius * 0.64, radius * 1.14]}>
+      {Array.from({length:17},(_,i)=><mesh key={i} ref={el=>{bars.current[i]=el}} position={[(i-8)*radius*0.075,0,0]}>
+        <boxGeometry args={[radius*0.022,radius*0.15,radius*0.018]}/>
+        <meshBasicMaterial color={i%4===0?'#d7b17a':'#69c7d2'} transparent opacity={0.72}/>
+      </mesh>)}
+    </group>
+  </group>
 }

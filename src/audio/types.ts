@@ -35,6 +35,8 @@ export interface EngineLike {
   setGalaxy(galaxyId: string): void
   /** Selects the planetary weather layer (atmosphere family) or null for open space. */
   setEnvironment?(family: string | null, planetId?: string | null): void
+  /** Selects a planet-specific score, or returns to the open-space score. */
+  setPlanet?(planetId: string | null): void
   sfx(name: SfxName, delaySeconds?: number): void
   startTransition?(kind: 'galaxy' | 'planet'): void
   stopTransition?(): void

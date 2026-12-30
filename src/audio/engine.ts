@@ -1,4 +1,7 @@
 import type { EngineLike, SfxName } from './types'
+import { planetScore } from './score'
+import { PlanetPlayer, arrival, galaxyEntry, planetEntry } from './cosmic'
+import { GALAXIES } from '../data/universe'
 
 /**
  * NOESITARA soundscape engine — an original, fully synthesized cinematic space score.
@@ -178,6 +181,10 @@ export class SoundscapeEngine implements EngineLike {
   private nextStepAt = 0
   private step = 0
   private nextPhraseAt = 0
+  private planetId: string | null = null
+  private player: PlanetPlayer | null = null
+  private galaxyIndex = 0
+  private arrived = false
 
   private sub: OscillatorNode | null = null
   private subFifth: OscillatorNode | null = null
@@ -391,7 +398,25 @@ export class SoundscapeEngine implements EngineLike {
     }
   }
 
+  setPlanet(planetId: string | null): void {
+    if (planetId === this.planetId) return
+    this.planetId = planetId
+    this.player?.stop()
+    this.player = null
+    if (!this.running || this.ctx.state !== 'running') return
+    const now = this.ctx.currentTime
+    if (planetId) this.releaseClusters(2)
+    else { this.nextChordAt = now + 0.6; this.nextPhraseAt = now + 3; this.nextStepAt = now + 2 }
+    this.startPlanet(now + 1.2)
+  }
+
+  private startPlanet(at: number): void {
+    const score = this.planetId ? planetScore(this.planetId) : null
+    if (score && !this.player) this.player = new PlanetPlayer(this.ctx, this.musicBus, score, at)
+  }
+
   setGalaxy(galaxyId: string): void {
+    this.galaxyIndex = Math.max(0, GALAXIES.findIndex(g => g.id === galaxyId))
     const next = galaxyTone(galaxyId)
     this.current = next
     const now = this.ctx.currentTime
@@ -447,7 +472,7 @@ export class SoundscapeEngine implements EngineLike {
    * Give each planet a repeatable sonic fingerprint within its atmosphere family.
    * The family supplies the broad environmental character; the planet ID selects
    * its own resonance, filter colour, tonal interval and modulation rate. This is
-   * procedural, so no collection of 97 audio files is downloaded or kept in memory.
+   * procedural, so no per-planet audio files are downloaded or kept in memory; scores are generated from the 100-planet registry.
    */
   private planetTone(base: WeatherTone, planetId: string | null): WeatherTone {
     if (!planetId) return base
@@ -561,6 +586,9 @@ export class SoundscapeEngine implements EngineLike {
     this.step = 0
     this.nextStepAt = now + 2.4
     this.nextPhraseAt = now + 2.2
+    if (this.planetId) this.startPlanet(now + 0.4)
+    else if (!this.arrived) arrival(this.ctx, this.musicBus, now + 0.1)
+    this.arrived = true
     this.tick()
     // Run the lightweight scheduler twice as often and keep a larger audio look-ahead buffer.
     // Mobile browsers can pause or delay main-thread timers during rendering; scheduling
@@ -571,6 +599,8 @@ export class SoundscapeEngine implements EngineLike {
   stopMusic(fadeSeconds = 1.2): void {
     if (!this.running) return
     this.running = false
+    this.player?.stop(fadeSeconds)
+    this.player = null
     if (this.timer !== null) { clearInterval(this.timer); this.timer = null }
     const now = this.ctx.currentTime
     const fade = Math.max(0.05, fadeSeconds)
@@ -587,6 +617,8 @@ export class SoundscapeEngine implements EngineLike {
 
   dispose(): void {
     this.disposed = true
+    this.player?.stop(0.1)
+    this.player = null
     this.running = false
     if (this.timer !== null) { clearInterval(this.timer); this.timer = null }
     for (const id of this.timers) clearTimeout(id)
@@ -718,6 +750,11 @@ export class SoundscapeEngine implements EngineLike {
   private tick(): void {
     if (!this.running || this.ctx.state !== 'running') return
     const now = this.ctx.currentTime
+    if (this.planetId) {
+      this.startPlanet(now + 0.2)
+      this.player?.schedule(now + 0.8)
+      return
+    }
     // After the tab was hidden the scheduler is behind: re-enter smoothly instead of firing a burst.
     if (this.nextStepAt < now - 0.4) this.nextStepAt = now + 0.05
     if (this.nextPhraseAt < now - 0.6) this.nextPhraseAt = now + 0.8
@@ -1105,25 +1142,10 @@ export class SoundscapeEngine implements EngineLike {
       this.softTone('sfx', at + 0.045, 91 + root, 'sine', 0.013, 0.01, 0.22, 0.12)
       return
     }
-    if (name === 'galaxy') {
-      // Warp jump into a galaxy: a deep sub drop, a rising pressure sweep crossing the stereo field,
-      // a harmonic glissando and a burst of high shimmer.
-      this.glide('sfx', at, 104, 33, 1.9, 0.36, 'sine', 0.04, 0)
-      this.sweepNoise('sfx', at, 0.18, 0.75, 0.12, 1.15, 170, 2600, -0.7, 0.7, 'bandpass', 1.15)
-      this.glide('sfx', at + 0.12, midiToHz(62 + root), midiToHz(74 + root), 1.35, 0.07, 'triangle', 0.5, 0.15)
-      this.softTone('sfx', at + 0.95, 86 + root, 'sine', 0.026, 0.35, 2.4, -0.25)
-      this.softTone('sfx', at + 1.05, 93 + root, 'sine', 0.017, 0.4, 2.6, 0.25)
-      return
-    }
+    if (name === 'galaxy') { galaxyEntry(this.ctx, this.sfxBus, at, this.galaxyIndex); return }
     if (name === 'planet') {
-      // Atmospheric entry: a soft pressure swell that opens into a warm organ bloom and a low sub pulse.
-      this.sweepNoise('sfx', at, 0.12, 0.6, 0.06, 0.95, 170, 820, 0, undefined, 'lowpass', 0.6)
-      this.glide('sfx', at + 0.48, 88, 46, 0.95, 0.28, 'sine', 0.03, 0)
-      this.softTone('sfx', at + 0.5, 48 + root, 'triangle', 0.115, 0.32, 3.0, -0.1)
-      this.softTone('sfx', at + 0.54, 55 + root, 'sine', 0.085, 0.34, 3.2, 0.15)
-      this.softTone('sfx', at + 0.58, 60 + root, 'sine', 0.065, 0.38, 3.4, 0)
-      this.softTone('sfx', at + 0.62, 67 + root, 'sine', 0.038, 0.42, 3.0, -0.2)
-      this.softTone('sfx', at + 0.72, 79 + root, 'sine', 0.024, 0.25, 2.6, 0.25)
+      const score = this.planetId ? planetScore(this.planetId) : null
+      if (score) planetEntry(this.ctx, this.sfxBus, at, score)
       return
     }
     if (name === 'result') {

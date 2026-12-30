@@ -30,7 +30,7 @@ function makeCtx(initial: 'suspended' | 'running' = 'suspended') {
 function makeEngine() {
   return {
     startMusic: vi.fn(), stopMusic: vi.fn(), setMusicVolume: vi.fn(), setSfxVolume: vi.fn(),
-    setGalaxy: vi.fn(), sfx: vi.fn(), startTransition: vi.fn(), stopTransition: vi.fn(), dispose: vi.fn(),
+    setGalaxy: vi.fn(), setPlanet: vi.fn(), sfx: vi.fn(), startTransition: vi.fn(), stopTransition: vi.fn(), dispose: vi.fn(),
   }
 }
 
@@ -351,6 +351,16 @@ describe('AudioManager', () => {
     fire('pointerup', target('BUTTON', 'button'))
     fire('pointerup', target('INPUT', 'range', null)) // outside a laboratory
     expect(engine.sfx).not.toHaveBeenCalled()
+    manager.dispose()
+  })
+})
+
+describe('planet score routing', () => {
+  it('restores the selected planet when the audio engine boots', async () => {
+    const { manager, engine } = setup()
+    manager.setPlanet('dactylovox')
+    await manager.start()
+    expect(engine.setPlanet).toHaveBeenCalledWith('dactylovox')
     manager.dispose()
   })
 })

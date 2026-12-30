@@ -1,11 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { GALAXIES, orbitFor, planetPath, galaxyById } from './universe'
+import { GALAXIES, PLANET_COUNT, orbitFor, planetPath, galaxyById } from './universe'
 import { LABS } from '../pages/labs'
 import { heartbeat, HOVER_SCALE } from '../three/heartbeat'
 
 describe('universe data', () => {
   it('has the ten galaxies with the planet counts in the specification', () => {
-    expect(GALAXIES.map(g => g.planets.length)).toEqual([11, 9, 12, 12, 10, 10, 10, 8, 8, 8])
+    expect(GALAXIES.map(g => g.planets.length)).toEqual([11, 11, 12, 12, 10, 10, 10, 8, 8, 8])
+    expect(PLANET_COUNT).toBe(100)
     expect(new Set(GALAXIES.map(g => g.id)).size).toBe(10)
   })
   it('has unique planet ids per galaxy, hence unique routes', () => {
@@ -16,7 +17,7 @@ describe('universe data', () => {
     for (const g of GALAXIES) for (const p of g.planets) {
       if (p.lab) { expect(LABS[p.lab], p.id).toBeTruthy(); expect(p.status).toBe('partial') } else expect(p.status).toBe('planned')
     }
-    expect(Object.keys(LABS).length).toBe(52)
+    expect(Object.keys(LABS).length).toBe(54)
   })
   it('covers every existing lab exactly once across the universe', () => {
     const used = GALAXIES.flatMap(g => g.planets).map(p => p.lab).filter(Boolean).sort()
