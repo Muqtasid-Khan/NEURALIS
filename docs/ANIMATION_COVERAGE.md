@@ -1,36 +1,35 @@
 # Animation coverage audit
 
-**Audit scope:** 100 registered planets in the repository snapshot represented by this feature branch.
+**Registry scope:** 100 planets across 10 galaxies in `src/data/universe.ts`.
 
-**Important status:** this is a coverage baseline, not a completion report. Gradient Descent, PCA, Neural Networks and k-Nearest Neighbors now have storyboarded lessons. Only **4 of 100 planets** have a storyboarded lesson; the other **96 are not implemented**.
+**Storyboard status:** 4 of 100 planets have dedicated storyboarded lessons: Gradient Descent, PCA, Neural Networks and k-Nearest Neighbors. The other 96 planets do not yet have dedicated storyboards. This is not a claim that the remaining planets have no working labs; existing labs and storyboards are tracked separately.
 
-| Coverage group | Current status |
-|---|---|
-| Algorithm Galaxy | PCA and kNN stories added; remaining algorithm stories not built |
-| Mathematical Foundations Galaxy | Gradient Descent story exists; remaining stories not built |
-| Digital Artifacts Galaxy | No storyboarded lessons |
-| Data Science Galaxy | No storyboarded lessons |
-| Visualization & Animation Galaxy | Neural Network story added; remaining stories not built |
-| Simulation & Experimentation Galaxy | No storyboarded lessons |
-| What-If & Model Comparison Galaxy | No storyboarded lessons |
-| Applications & Semester Project Galaxy | No storyboarded lessons |
-| Python & Scientific Computing Galaxy | No storyboarded lessons |
-| Assessment & Knowledge Galaxy | No storyboarded lessons |
+| Galaxy | Storyboarded topics | Remaining scope |
+|---|---|---|
+| Algorithm Galaxy | k-Nearest Neighbors, PCA | Other algorithms and applied methods |
+| Digital Artifacts Galaxy | None | All 11 artifact planets |
+| Mathematical Foundations Galaxy | Gradient Descent | Other mathematical foundations |
+| Data Science Galaxy | None | All data-science planets |
+| Visualization & Animation Galaxy | Neural Networks | Other visualization topics |
+| Simulation & Experimentation Galaxy | None | All simulation topics |
+| What-If & Model Comparison Galaxy | None | All comparison and sensitivity topics |
+| Applications & Semester Project Galaxy | None | All application topics |
+| Python & Scientific Computing Galaxy | None | All programming topics |
+| Assessment & Knowledge Galaxy | None | All assessment topics |
 
-## Implemented in this patch
+## Implemented storyboards
 
-- PCA: storyboarded 3D data-cloud lesson covering the mean, centring, directional variance, covariance eigenvectors/eigenvalues, coordinate rotation and projection.
-- PCA mathematical rotation helper and a unit test for rigidity and alignment.
-- PCA story mounted above the existing PCA lab.
-- Playback guard: the story does not auto-advance while paused.
+- **Gradient Descent:** loss surface, gradient, parameter update, learning-rate behaviour and convergence.
+- **PCA:** data cloud, mean, centring, variance direction, eigenvectors/eigenvalues, rotation and projection.
+- **Neural Networks:** 2-2-1 forward pass, activation functions, loss, chain-rule backpropagation, parameter updates and training behaviour.
+- **k-Nearest Neighbors:** distance metrics, ranking, neighborhood selection, majority voting, tie-breaking and the effect of k.
 
-## Not implemented
+## Remaining work
 
-- Neural Networks and Backpropagation.
-- The remaining 98 registered planets.
-- Visual/mobile review of either existing story.
-- Complete universe-wide animation coverage.
+- 96 registered planets still need topic-specific storyboard or interactive visual experiences.
+- All four existing stories still require visual and mobile review.
+- Coverage must be audited against the live registry as implementation proceeds.
 
 ## Completion criteria
 
-A planet may be marked complete only after its topic-specific story or interactive visual experience is implemented, mathematically validated, integrated into the correct planet, and reviewed on desktop and mobile. Existing labs alone do not count as storyboarded lessons.
+A planet may be marked storyboard-complete only after its topic-specific experience is implemented, mathematically validated, integrated into the correct planet, and reviewed on desktop and mobile. An existing lab alone does not count as a storyboarded lesson.
