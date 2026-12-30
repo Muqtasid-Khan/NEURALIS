@@ -585,9 +585,9 @@ export class SoundscapeEngine implements EngineLike {
     this.stepDur = 60 / (54 + this.current.pulse * 24) / 2
     this.step = 0
     // Bring the first musical phrase in early; the bus fade supplies the gentle attack.
-    this.nextStepAt = now + 0.55
-    this.nextPhraseAt = now + 0.85
-    if (this.planetId) this.startPlanet(now + 0.4)
+    this.nextStepAt = now + 0.08
+    this.nextPhraseAt = now + 0.12
+    if (this.planetId) this.startPlanet(now + 0.08)
     else if (!this.arrived) arrival(this.ctx, this.musicBus, now + 0.1)
     this.arrived = true
     this.tick()
