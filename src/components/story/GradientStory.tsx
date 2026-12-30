@@ -18,13 +18,13 @@ const btn = 'px-3 py-2 rounded border disabled:opacity-40'
 export default function GradientStory() {
   const reduced = useReducedMotion()
   const [i, setI] = useState(0), [t, setT] = useState(0), [play, setPlay] = useState(false), [speed, setSpeed] = useState(1), [rate, setRate] = useState(0.3)
-  const go = (n: number) => { setI(n); setT(0) }
+  const go = (n: number) => { setPlay(false); setI(n); setT(0) }
   useEffect(() => {
     if (reduced && t < 1) { setT(1); return }
-    if (t >= 1 && !play) return
+    if (!play) return
     const id = window.setTimeout(() => {
       if (t < 1) setT(Math.min(1, t + 0.008 * speed))
-      else if (i < S.length - 1) go(i + 1)
+      else if (i < S.length - 1) { setI(i + 1); setT(0) }
       else setPlay(false)
     }, t < 1 ? 30 : 2500 / speed)
     return () => clearTimeout(id)
@@ -77,7 +77,7 @@ export default function GradientStory() {
       <button className={btn} disabled={i === 0} onClick={() => go(i - 1)}>Previous</button>
       <button className={btn} onClick={() => { if (!play && i === S.length - 1 && t >= 1) go(0); setPlay(!play) }}>{play ? 'Pause' : 'Play lesson'}</button>
       <button className={btn} disabled={i === S.length - 1} onClick={() => go(i + 1)}>Next</button>
-      <button className={btn} onClick={() => setT(0)}>Replay scene</button>
+      <button className={btn} onClick={() => { setPlay(false); setT(0) }}>Replay scene</button>
       <label className="self-center">Speed <select value={speed} onChange={ev => setSpeed(+ev.target.value)}>{[0.5, 1, 2].map(v => <option key={v} value={v}>{v}×</option>)}</select></label>
     </div>
     <div className="flex gap-1 mt-2">{S.map((x, j) => <button key={x.title} aria-label={`Scene ${j + 1}: ${x.title}`} aria-current={j === i} onClick={() => go(j)} className="flex-1 h-2 rounded" style={{ background: j <= i ? '#13B8A6' : 'var(--line)' }} />)}</div>
