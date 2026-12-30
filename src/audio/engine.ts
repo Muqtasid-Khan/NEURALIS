@@ -28,8 +28,8 @@ const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.ma
 /** Overall mix headroom: keeps the whole score quiet enough for an unexpected first visit. */
 const MASTER_TRIM = 0.55
 /** Mobile-friendly startup: reach half level quickly, then settle smoothly at the full level. */
-const FADE_HALF = 0.3
-const FADE_FULL = 0.9
+const FADE_HALF = 0.06
+const FADE_FULL = 0.24
 /** Effects bus trim, relative to the master. */
 const SFX_TRIM = 1.2
 
