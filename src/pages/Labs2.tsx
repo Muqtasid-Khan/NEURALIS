@@ -1,5 +1,6 @@
 import { formatNumber, formatPercent, formatProbability } from '../lib/format'
 import { useMemo, useState } from 'react'
+import DecisionTreeStory from '../components/story/DecisionTreeStory'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
 import { Tex } from '../components/edu/Rich'
@@ -48,7 +49,7 @@ export function NaiveBayesLab() {
       <Stat k="Predicted class" v={predictedClass === undefined ? '—' : `Class ${predictedClass}`} />
       <Stat k="Posterior of selected class" v={post.length ? formatProbability(Math.max(...post)) : '—'} />
       <Stat k="Held-out test accuracy" v={pc(r.acc)} />
-    </div></Lab>
+    </div></Lab></>
 }
 export function LinRegLab() {
   const [noise, setNoise] = useState(1.5), [lr, setLr] = useState(0.02), [steps, setSteps] = useState(100), [seed, setSeed] = useState(3)
@@ -130,7 +131,7 @@ export function TreeLab() {
   const [depth, setDepth] = useState(3), [noise, setNoise] = useState(0.25), [seed, setSeed] = useState(7)
   const r = useMemo(() => { const { train, test } = split(moons(240, noise, seed), 0.3, seed); const sw = [1, 2, 3, 4, 6, 8, 12].map(d => { const t = treeFit(train.X, train.y, d); return [d, accuracy(train.X.map(x => treePredict(t, x)), train.y), accuracy(test.X.map(x => treePredict(t, x)), test.y)] }); const t = treeFit(train.X, train.y, depth)
     return { train, test, t, sw } }, [depth, noise, seed])
-  return <Lab title="Decision tree" intro="The tree greedily picks the axis-aligned split that most reduces Gini impurity, then recurses. Deeper trees fit training data better and eventually memorize noise."
+  return <><DecisionTreeStory /><Lab title="Decision tree" intro="The tree greedily picks the axis-aligned split that most reduces Gini impurity, then recurses. Deeper trees fit training data better and eventually memorize noise."
     math={<><div>Gini(S) = 1 − Σ_c p_c²</div><div>choose split minimizing (|L|/|S|)·Gini(L) + (|R|/|S|)·Gini(R)</div></>} note={SYN}
     controls={<><Slider label="Max depth" v={depth} set={setDepth} min={1} max={12} /><Slider label="Noise σ" v={noise} set={setNoise} min={0} max={0.6} step={0.05} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
     <Plot pts={[...r.train.X, ...r.test.X]} lab={[...r.train.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => treePredict(r.t, [x, y])} />
