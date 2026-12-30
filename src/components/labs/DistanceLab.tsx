@@ -154,7 +154,7 @@ export default function DistanceLab() {
     <div className="edu-lab-grid2 mt-4">
       <div>
         <Scatter aria="Minkowski distance as a function of the order p" series={family.series} xLabel="order p" yLabel="distance" width={440} height={230} />
-        <p className="edu-caption" style={{ textAlign: 'left' }}>d_p(A, B) falls from 2.7 at p = 1 toward the Chebyshev value 2.5; d_p(A, C) with C = (0, 0) falls from 3.0 toward 2.0 and crosses it near p ≈ 1.36. The nearest candidate to A therefore swaps from B to C as p grows: rankings depend on the choice of norm.</p>
+        <p className="edu-caption" style={{ textAlign: 'left' }}>d_p(A, B) falls from 2.7 at p = 1 toward the Chebyshev value 2.5; d_p(A, C) with C = (0, 0) falls from 3.0 toward 2.0 and crosses it near p ≈ 1.34. The nearest candidate to A therefore swaps from B to C as p grows: rankings depend on the choice of norm.</p>
       </div>
       <div>
         <div className="edu-tablewrap">
