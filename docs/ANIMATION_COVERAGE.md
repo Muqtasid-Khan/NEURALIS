@@ -2,7 +2,7 @@
 
 **Audit scope:** 100 registered planets in the repository snapshot represented by this feature branch.
 
-**Important status:** this is a coverage baseline, not a completion report. The submitted PCA patch adds one PCA storyboard. Together with the existing Gradient Descent storyboard, only **2 of 100 planets** have a storyboarded lesson. The other **98 are not implemented**.
+**Important status:** this is a coverage baseline, not a completion report. Gradient Descent, PCA and Neural Networks now have storyboarded lessons. Only **3 of 100 planets** have a storyboarded lesson; the other **97 are not implemented**.
 
 | Coverage group | Current status |
 |---|---|
@@ -10,7 +10,7 @@
 | Mathematical Foundations Galaxy | Gradient Descent story exists; remaining stories not built |
 | Digital Artifacts Galaxy | No storyboarded lessons |
 | Data Science Galaxy | No storyboarded lessons |
-| Visualization & Animation Galaxy | No storyboarded lessons |
+| Visualization & Animation Galaxy | Neural Network story added; remaining stories not built |
 | Simulation & Experimentation Galaxy | No storyboarded lessons |
 | What-If & Model Comparison Galaxy | No storyboarded lessons |
 | Applications & Semester Project Galaxy | No storyboarded lessons |
