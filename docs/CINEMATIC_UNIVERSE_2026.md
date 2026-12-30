@@ -1,5 +1,7 @@
 # NOESITARA — Cinematic Interstellar Universe (2026)
 
+> **Historical snapshot.** This document records an earlier 97-planet pass (before `dactylovox`, `fmcg-demand` and `predictive-maintenance` were added). The universe now contains **100** planets; current counts live in [README.md](../README.md) and [PLANET_ANIMATION_IDENTITIES.md](./PLANET_ANIMATION_IDENTITIES.md). Numbers below are kept as the historical record.
+
 Branch: `feature/interstellar-universe` (stacked on `feature/cinematic-audio`, i.e. PR #72 — no PR was merged or pushed to `main`).
 
 This document records how the 10-galaxy / 97-planet 3D layer was rebuilt into a deep-space environment and what was verified.

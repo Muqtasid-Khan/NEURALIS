@@ -1,6 +1,6 @@
-# NOESITARA: 97-planet content and visualisation standard
+# NOESITARA: 100-planet content and visualisation standard
 
-This standard governs the learning data and interactive experiences for all 97 planets in the 10-galaxy catalogue. It is an implementation and review contract, not a claim that all planets are already complete.
+This standard governs the learning data and interactive experiences for all 100 planets in the 10-galaxy catalogue. It is an implementation and review contract, not a claim that all planets are already complete.
 
 ## 1. Planet identity and non-overlap
 

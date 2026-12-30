@@ -24,6 +24,8 @@
   <url><loc>https://noesitara.vercel.app/galaxy/artifacts/churn</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/artifacts/dimred-studio</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/artifacts/face-demo</loc></url>
+  <url><loc>https://noesitara.vercel.app/galaxy/artifacts/dactylovox</loc></url>
+  <url><loc>https://noesitara.vercel.app/galaxy/artifacts/fmcg-demand</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/mathematics</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/mathematics/linear-algebra</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/mathematics/probability</loc></url>
@@ -92,6 +94,7 @@
   <url><loc>https://noesitara.vercel.app/galaxy/applications/face-pipeline</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/applications/case-studies</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/applications/semester-project</loc></url>
+  <url><loc>https://noesitara.vercel.app/galaxy/applications/predictive-maintenance</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/python</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/python/python-basics</loc></url>
   <url><loc>https://noesitara.vercel.app/galaxy/python/numpy</loc></url>

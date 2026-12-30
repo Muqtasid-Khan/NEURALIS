@@ -1,5 +1,8 @@
 # NOESITARA — Cinematic Audio & Immersive Soundscape
 
+> **Note on the count.** This document was written for the 97-planet snapshot (98 after `dactylovox`); the universe now holds **100** planets. The audio design and findings below still apply — the score is synthesised and per-planet, so adding planets needs no new audio files.
+
+
 Branches: `feature/cinematic-audio` (original audio PR #72, based on `main` at `5dea478`) and `feature/interstellar-universe` (stacked on it), where the score was re-voiced into a cinematic space-film score with automatic, gentle playback.
 
 ## 1. Existing audio resources: audit result
@@ -24,7 +27,7 @@ Because the project had no audio library and no licensed music could be redistri
 
 ## 2. Sonic identity — a space-film score, not a nature ambience
 
-One coherent score runs across the whole site (never 97 separate songs):
+One coherent score runs across the whole site (never one separate song per planet — 97 at the time of writing, 100 today):
 
 * **Key & harmony** — D-based modal palette with one six-chord progression (Imaj9 → vi11 → IVmaj7♯11 → V6/9 → iii11 → ii9). A full turn takes 96 seconds.
 * **Layers**

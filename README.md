@@ -14,22 +14,9 @@ npm run build
 ```
 
 ## Learning universe
-NOESITARA contains **100 registered learning planets across 10 galaxies**. The universe registry is distinct from the English study-guide registry: a planet can have a topic dossier, structured curriculum and interactive laboratory while its full authored guide is still in progress. The learning experience is English-only, and completion status remains conservative.
+NOESITARA contains 100 planned learning planets across 10 galaxies. **The learning experience is English-only.** A planet's presence in the universe does not mean its academic guide is complete. The registry lists only planets with an available English guide, and completion status remains conservative.
 
-## Current status
-
-Counts below reflect the current source registries: `src/data/universe.ts`, `src/content/registry.ts` and `src/pages/labs.ts`.
-
-| Category | Count | Meaning |
-|---|---:|---|
-| Registered planets | 100 | 10 galaxies in the universe |
-| English guides registered | 99 | Lazy-loaded authored guide modules |
-| Planets with an interactive lab | 54 | Working lab components registered in `LABS` |
-| Registered guides without a dedicated lab | 62 | Guide modules with no matching `LABS` key |
-| Planets without an authored guide | 1 | `regression-sim` |
-| Academically verified guides | 0 | No guide has passed independent human academic review |
-
-The two new applied-artifact planets include topic dossiers, structured learning pathways, interactive experiments and chapter-based English guides. The remaining guide gap is `regression-sim`. A registered planet is not automatically a completed planet; structural presence does not certify mathematical correctness, pedagogical quality, empirical validity or reference accuracy.
+Requirement-level readiness counts are not published in the app; evidence-based status counts are given below.
 
 ## Content architecture
 - `src/content/types.ts`: lesson and block types.
@@ -40,17 +27,17 @@ The two new applied-artifact planets include topic dossiers, structured learning
 
 ## Current status
 
-Counts below were derived from `src/content/registry.ts` and `src/data/universe.ts` after integrating Batch 11 (planets 48–56) onto `1280051c` (26 December 2026).
+Counts below were derived from `src/content/registry.ts` and `src/data/universe.ts` after the 100-planet expansion of 27 December 2026, which added `fmcg-demand` (Digital Artifacts) and `predictive-maintenance` (Applications) on branch `feat/planet-animation-identities`.
 
 | Category | Count | Meaning |
 |---|---:|---|
-| Planned planets | 97 | 10 galaxies in the catalogue |
-| English guides registered | 56 | Planets 1–56; all marked `partial` |
-| Planets with an interactive lab | 49 | 40 pre-Batch-11 labs plus 9 lazy-loaded Batch 11 `ExploreLab` labs |
-| Registered guides without a lab | 7 | `manifold-learning`, `linear-algebra`, `probability`, `statistics`, `calculus`, `optimization`, `vectors-matrices` |
-| Planets without a guide | 41 | Planets 57–97 |
+| Planned planets | 100 | 10 galaxies in the catalogue |
+| English guides registered | 100 | Every planet has a registered guide; all marked `partial` |
+| Planets with an interactive lab | 54 | Every registered lab is attached to exactly one planet |
+| Registered guides without a lab | 46 | Guides whose planet has no interactive lab |
+| Planets without a guide | 0 | Every registered planet has an English guide |
 | Academically verified guides | 0 | No guide has passed human academic review |
-| Structurally tested guides | 56 | Every registered guide is loaded and checked by the test suite; this is not academic verification |
-| Guides passing all numeric audit thresholds | 13 | Structural only: kNN plus 12 Batch 8 guides; status remains `partial` |
+| Structurally tested guides | 100 | Every registered guide is loaded and checked by the test suite; this is not academic verification |
+| Guides passing all numeric audit thresholds | Not re-measured | Earlier passes reported 13; structural audit only, status remains `partial` |
 
-The nine Batch 11 guides (planets 48–56) are very concise and remain `partial`; they need expansion and academic review. The structural audit checks content shape and minimum components; it cannot certify mathematical correctness, pedagogical quality, empirical validity, or reference accuracy. A registered planet is not automatically a completed planet. See `docs/reviews/ACADEMIC_REVIEW.md` for the focused academic review and `docs/reviews/VIVA_NOTES.md` for an implementation-grounded viva guide.
+All registered guides, including the two new planets, remain `partial`; they still need human academic review. The structural audit checks content shape and minimum components; it cannot certify mathematical correctness, pedagogical quality, empirical validity, or reference accuracy. A registered planet is not automatically a completed planet. See `docs/reviews/ACADEMIC_REVIEW.md` for the focused academic review and `docs/reviews/VIVA_NOTES.md` for an implementation-grounded viva guide.

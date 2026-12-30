@@ -32,7 +32,7 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
     const mobile = window.matchMedia('(pointer: coarse)').matches
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
       el.width = Math.round(w * dpr); el.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       const count = mobile ? 28 + variant % 9 : 60 + variant % 17

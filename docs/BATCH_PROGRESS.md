@@ -1,5 +1,7 @@
 # NOESITARA batch progress
 
+> **Historical snapshot.** This document records an earlier 97-planet pass (before `dactylovox`, `fmcg-demand` and `predictive-maintenance` were added). The universe now contains **100** planets; current counts live in [README.md](../README.md) and [PLANET_ANIMATION_IDENTITIES.md](./PLANET_ANIMATION_IDENTITIES.md). Numbers below are kept as the historical record.
+
 Persistent checkpoint for the 97-planet educational build. The planet-by-planet status lives in
 [`CONTENT_STATUS.md`](./CONTENT_STATUS.md); this file records the batch history, the verification
 evidence and the continuation point.

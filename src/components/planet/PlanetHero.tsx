@@ -4,20 +4,16 @@ import * as THREE from 'three'
 import type { Galaxy, Planet } from '../../data/universe'
 import { GALAXIES, orbitFor } from '../../data/universe'
 import { hasWebGL, useReducedMotion } from '../../state/prefs'
-import { useQuality } from '../../state/quality'
 import { readDisplay } from '../../state/resolution'
 import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
-import DactyloVoxOrbit from '../../three/DactyloVoxOrbit'
-import FmcgDemandField from '../../three/FmcgDemandField'
-import PredictiveMaintenanceField from '../../three/PredictiveMaintenanceField'
+import PlanetSignature from '../../three/signatures'
 
 type PlanetInteraction = {
   rotation: React.MutableRefObject<{ x: number; y: number }>
   dragging: React.MutableRefObject<boolean>
 }
 
-function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: Planet; interaction: PlanetInteraction }) {
-  const reduced = useReducedMotion()
+function PlanetModel({ galaxy, planet, interaction, reduced }: { galaxy: Galaxy; planet: Planet; interaction: PlanetInteraction; reduced: boolean }) {
   const galaxyIndex = Math.max(0, GALAXIES.findIndex(item => item.id === galaxy.id))
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
@@ -30,7 +26,7 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
   const halo = useMemo(() => makeHalo(profile.kind, profile.variant, 1.28, light), [profile, light])
   const cloud = useMemo(() => (profile.kind === 'terran' || profile.kind === 'storm') ? makeCloudMaterial(profile.seed, sun, 4, light, profile.kind === 'storm' ? 1 : 0) : null, [profile, sun, light])
   const ring = useMemo(() => {
-    if (!profile.ringed || planet.id === 'fmcg-demand' || planet.id === 'predictive-maintenance') return null
+    if (!profile.ringed) return null
     const [inner, outer] = ringBounds(1)
     return makeRingMaterial(new THREE.Color(styleFor(profile.kind, profile.variant).c3).lerp(color, 0.15), profile.seed, inner, outer, 1, light)
   }, [profile, color, light])
@@ -67,9 +63,7 @@ function PlanetModel({ galaxy, planet, interaction }: { galaxy: Galaxy; planet: 
         {ring && <mesh rotation={[Math.PI / 2 + profile.ringTilt, profile.phase, profile.ringTilt * 0.35]} material={ring}><ringGeometry args={[ringInner, ringOuter, 128]} /></mesh>}
       </group>
       <mesh scale={1.28}><sphereGeometry args={[1, 48, 32]} /><primitive object={halo} attach="material" /></mesh>
-      {planet.id === 'dactylovox' && <DactyloVoxOrbit radius={1} reduced={reduced} />}
-      {planet.id === 'fmcg-demand' && <FmcgDemandField radius={1} reduced={false} />}
-      {planet.id === 'predictive-maintenance' && <PredictiveMaintenanceField radius={1} reduced={false} />}
+      <PlanetSignature id={planet.id} radius={0.92} reduced={reduced} />
     </group>
   </group>
 }
@@ -79,7 +73,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
   const dragging = useRef(false)
   const lastPointer = useRef({ x: 0, y: 0 })
   const moved = useRef(false)
-  const { tier } = useQuality()
+  const reduced = useReducedMotion()
   const [visible, setVisible] = useState(true), io = useRef<IntersectionObserver | null>(null)
   // Stop drawing the hero once it is scrolled away, so reading the guide is not competing with a 3D loop.
   const watch = useCallback((el: HTMLDivElement | null) => {
@@ -88,7 +82,10 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
     io.current = new IntersectionObserver(([e]) => setVisible(e.isIntersecting)); io.current.observe(el)
   }, [])
   const display = readDisplay()
-  const heroDpr: number | [number, number] = display.touch ? Math.min(display.deviceDpr, tier === 'light' ? 1.25 : 2) : [1, 1.35]
+  // HD on every screen: the hero is one small canvas (~550×330 CSS px), so it always renders at the
+  // device's full pixel ratio up to 2x — desktop, laptop, tablet and mobile alike — with no
+  // low-quality mobile fallback. The performance tier still governs galaxy-wide effect density.
+  const heroDpr: number | [number, number] = [1, Math.min(display.deviceDpr, 2)]
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -136,10 +133,10 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
       event.preventDefault()
     }}
   >
-    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 4.25], fov: 38 }} frameloop={visible ? 'always' : 'never'} dpr={heroDpr} gl={{ alpha: true, antialias: false, powerPreference: 'low-power' }}>
+    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 5.0], fov: 38 }} frameloop={visible ? 'always' : 'never'} dpr={heroDpr} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
       <pointLight position={[3.2, 2.4, 4.5]} intensity={2.2} color="#fff1d8" />
-      <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} />
+      <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} reduced={reduced} />
     </Canvas>
     <span className="pw-planet-caption">DRAG / TOUCH TO ROTATE · {planet.id.toUpperCase()}</span>
     <span className="pw-planet-hint" aria-hidden="true">↔ DRAG TO EXPLORE</span>

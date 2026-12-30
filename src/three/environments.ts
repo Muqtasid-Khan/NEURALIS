@@ -50,7 +50,7 @@ const SEMANTIC: Record<string, PlanetKind> = {
   // Artifacts
   'student-performance': 'terran', 'customer-segmentation': 'data', 'house-price': 'desert',
   'text-classifier': 'data', 'eval-workbench': 'data', 'churn': 'storm', 'dimred-studio': 'aurora', 'face-demo': 'data',
-  'dactylovox': 'terran',
+  'dactylovox': 'terran', 'fmcg-demand': 'terran',
   // Mathematical foundations
   'linear-algebra': 'crystal', 'probability': 'storm', 'statistics': 'desert', 'calculus': 'ice',
   'optimization': 'forge', 'vectors-matrices': 'crystal', 'eigen': 'crystal', 'distance': 'rocky',
@@ -73,7 +73,7 @@ const SEMANTIC: Record<string, PlanetKind> = {
   'noise-experiments': 'storm', 'complexity-experiments': 'gas', 'initialization': 'aurora', 'sensitivity': 'forge',
   // Applications
   'healthcare': 'terran', 'finance': 'data', 'education': 'terran', 'business': 'data',
-  'image-recognition': 'data', 'face-pipeline': 'data', 'case-studies': 'rocky', 'semester-project': 'forge',
+  'image-recognition': 'data', 'face-pipeline': 'data', 'case-studies': 'rocky', 'semester-project': 'forge', 'predictive-maintenance': 'forge',
   // Python & scientific computing
   'python-basics': 'data', 'numpy': 'crystal', 'pandas': 'desert', 'matplotlib': 'aurora',
   'sklearn': 'forge', 'model-implementation': 'crystal', 'code-examples': 'data', 'python-lab': 'data',

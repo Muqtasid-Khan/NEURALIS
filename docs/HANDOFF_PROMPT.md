@@ -1,5 +1,7 @@
 # NEURALIS — Learning-content implementation handoff
 
+> **Historical snapshot.** This document records an earlier 97-planet pass (before `dactylovox`, `fmcg-demand` and `predictive-maintenance` were added). The universe now contains **100** planets; current counts live in [README.md](../README.md) and [PLANET_ANIMATION_IDENTITIES.md](./PLANET_ANIMATION_IDENTITIES.md). Numbers below are kept as the historical record.
+
 Working branch: `feature/urdu-knowledge-integration`. Keep `main` untouched until the owner reviews and merges the pull request.
 
 ## Current verified repository state
