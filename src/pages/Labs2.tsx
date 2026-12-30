@@ -1,5 +1,6 @@
 import { formatNumber, formatPercent, formatProbability } from '../lib/format'
 import { useMemo, useState } from 'react'
+import DecisionTreeStory from '../components/story/DecisionTreeStory'
 import Plot from '../components/Plot'
 import { Lab, Slider, Stat } from '../components/ui'
 import { Tex } from '../components/edu/Rich'
@@ -130,10 +131,10 @@ export function TreeLab() {
   const [depth, setDepth] = useState(3), [noise, setNoise] = useState(0.25), [seed, setSeed] = useState(7)
   const r = useMemo(() => { const { train, test } = split(moons(240, noise, seed), 0.3, seed); const sw = [1, 2, 3, 4, 6, 8, 12].map(d => { const t = treeFit(train.X, train.y, d); return [d, accuracy(train.X.map(x => treePredict(t, x)), train.y), accuracy(test.X.map(x => treePredict(t, x)), test.y)] }); const t = treeFit(train.X, train.y, depth)
     return { train, test, t, sw } }, [depth, noise, seed])
-  return <Lab title="Decision tree" intro="The tree greedily picks the axis-aligned split that most reduces Gini impurity, then recurses. Deeper trees fit training data better and eventually memorize noise."
+  return <><DecisionTreeStory /><Lab title="Decision tree" intro="The tree greedily picks the axis-aligned split that most reduces Gini impurity, then recurses. Deeper trees fit training data better and eventually memorize noise."
     math={<><div>Gini(S) = 1 − Σ_c p_c²</div><div>choose split minimizing (|L|/|S|)·Gini(L) + (|R|/|S|)·Gini(R)</div></>} note={SYN}
     controls={<><Slider label="Max depth" v={depth} set={setDepth} min={1} max={12} /><Slider label="Noise σ" v={noise} set={setNoise} min={0} max={0.6} step={0.05} /><Slider label="Seed" v={seed} set={setSeed} min={1} max={30} /></>}>
     <Plot pts={[...r.train.X, ...r.test.X]} lab={[...r.train.y, ...r.test.y]} hollow={r.test.X} region={(x, y) => treePredict(r.t, [x, y])} />
     <div className="grid grid-cols-3 gap-3 mt-4"><Stat k="Train accuracy" v={pc(accuracy(r.train.X.map(x => treePredict(r.t, x)), r.train.y))} /><Stat k="Test accuracy" v={pc(accuracy(r.test.X.map(x => treePredict(r.t, x)), r.test.y))} /><Stat k="Leaves" v={leaves(r.t)} /></div>
-    <div className="flex gap-2 flex-wrap font-mono text-sm mt-4">{r.sw.map(s => <span key={s[0]} className="border rounded px-2 py-1" style={{ borderColor: 'var(--line)' }}>d={s[0]}: train {pc(s[1])}, test {pc(s[2])}</span>)}</div></Lab>
+    <div className="flex gap-2 flex-wrap font-mono text-sm mt-4">{r.sw.map(s => <span key={s[0]} className="border rounded px-2 py-1" style={{ borderColor: 'var(--line)' }}>d={s[0]}: train {pc(s[1])}, test {pc(s[2])}</span>)}</div></Lab></>
 }

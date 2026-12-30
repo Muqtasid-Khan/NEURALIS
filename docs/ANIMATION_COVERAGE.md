@@ -2,11 +2,11 @@
 
 **Registry scope:** 100 planets across 10 galaxies in `src/data/universe.ts`.
 
-**Storyboard status:** 4 of 100 planets have dedicated storyboarded lessons: Gradient Descent, PCA, Neural Networks and k-Nearest Neighbors. The other 96 planets do not yet have dedicated storyboards. This is not a claim that the remaining planets have no working labs; existing labs and storyboards are tracked separately.
+**Storyboard status:** 5 of 100 planets have dedicated storyboarded lessons: Gradient Descent, PCA, Neural Networks, k-Nearest Neighbors and Decision Trees. The other 95 planets do not yet have dedicated storyboards. This is not a claim that the remaining planets have no working labs; existing labs and storyboards are tracked separately.
 
 | Galaxy | Storyboarded topics | Remaining scope |
 |---|---|---|
-| Algorithm Galaxy | k-Nearest Neighbors, PCA | Other algorithms and applied methods |
+| Algorithm Galaxy | k-Nearest Neighbors, PCA, Decision Trees | Naive Bayes, regression, SVM, Random Forests, k-Means and other methods |
 | Digital Artifacts Galaxy | None | All 11 artifact planets |
 | Mathematical Foundations Galaxy | Gradient Descent | Other mathematical foundations |
 | Data Science Galaxy | None | All data-science planets |
@@ -23,11 +23,12 @@
 - **PCA:** data cloud, mean, centring, variance direction, eigenvectors/eigenvalues, rotation and projection.
 - **Neural Networks:** 2-2-1 forward pass, activation functions, loss, chain-rule backpropagation, parameter updates and training behaviour.
 - **k-Nearest Neighbors:** distance metrics, ranking, neighborhood selection, majority voting, tie-breaking and the effect of k.
+- **Decision Trees:** Gini impurity, candidate thresholds, weighted child impurity, impurity reduction, recursive partitioning and depth-controlled generalisation.
 
 ## Remaining work
 
-- 96 registered planets still need topic-specific storyboard or interactive visual experiences.
-- All four existing stories still require visual and mobile review.
+- 95 registered planets still need topic-specific storyboard or interactive visual experiences.
+- All five existing stories still require visual and mobile review.
 - Coverage must be audited against the live registry as implementation proceeds.
 
 ## Completion criteria
