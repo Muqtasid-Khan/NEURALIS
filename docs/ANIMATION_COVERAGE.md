@@ -22,12 +22,13 @@
 - **Gradient Descent:** loss surface, gradient, parameter update, learning-rate behaviour and convergence.
 - **PCA:** data cloud, mean, centring, variance direction, eigenvectors/eigenvalues, rotation and projection.
 - **Neural Networks:** 2-2-1 forward pass, activation functions, loss, chain-rule backpropagation, parameter updates and training behaviour.
-- **k-Nearest Neighbors:** distance metrics, ranking, neighborhood selection, majority voting, tie-breaking and the effect of k.\n- **Decision Trees:** Gini impurity, candidate thresholds, weighted child impurity, impurity reduction, recursive partitioning and depth-controlled generalisation.
+- **k-Nearest Neighbors:** distance metrics, ranking, neighborhood selection, majority voting, tie-breaking and the effect of k.
+- **Decision Trees:** Gini impurity, candidate thresholds, weighted child impurity, impurity reduction, recursive partitioning and depth-controlled generalisation.
 
 ## Remaining work
 
 - 95 registered planets still need topic-specific storyboard or interactive visual experiences.
-- All four existing stories still require visual and mobile review.
+- All five existing stories still require visual and mobile review.
 - Coverage must be audited against the live registry as implementation proceeds.
 
 ## Completion criteria
