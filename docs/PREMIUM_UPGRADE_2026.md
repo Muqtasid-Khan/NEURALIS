@@ -1,5 +1,7 @@
 # NOESITARA — Academic Audit & Premium Experience Upgrade
 
+> **Historical snapshot.** This document records an earlier 97-planet pass (before `dactylovox`, `fmcg-demand` and `predictive-maintenance` were added). The universe now contains **100** planets; current counts live in [README.md](../README.md) and [PLANET_ANIMATION_IDENTITIES.md](./PLANET_ANIMATION_IDENTITIES.md). Numbers below are kept as the historical record.
+
 Branch: `feature/premium-academic-universe` (created from `origin/feature/applications-guides` at `26057c4`, which already contains merged PR #53).
 Audit date: 2026-12-27. Scope: 97 planets, 10 galaxies, 51 interactive labs, 97 guides.
 

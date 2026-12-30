@@ -1,4 +1,6 @@
 # Universal academic guides: ledger
+
+> **Historical snapshot.** This document records an earlier 97-planet pass (before `dactylovox`, `fmcg-demand` and `predictive-maintenance` were added). The universe now contains **100** planets; current counts live in [README.md](../README.md) and [PLANET_ANIMATION_IDENTITIES.md](./PLANET_ANIMATION_IDENTITIES.md). Numbers below are kept as the historical record.
 Branch `feature/universal-academic-guides`, from main 5dae455. Registry: 97 planets.
 - Baseline: 59 guided, 38 missing (all 12 Mathematics planets already guided).
 - Added (partial, academic review pending): threshold, learning-rate, probability-sim.

@@ -1,15 +1,15 @@
 {
- "base": "http://127.0.0.1:5174",
- "startedAt": "2026-12-28T17:19:41.212Z",
+ "base": "http://127.0.0.1:5173",
+ "startedAt": "2026-12-30T13:23:19.999Z",
  "checks": [
   {
    "name": "soundscape starts by itself on visit (one context, voices active, no click)",
    "pass": true,
    "detail": {
     "contexts": 1,
-    "oscillatorsCreated": 42,
-    "oscillatorsActive": 42,
-    "buffersCreated": 4,
+    "oscillatorsCreated": 61,
+    "oscillatorsActive": 60,
+    "buffersCreated": 5,
     "state": "running"
    }
   },
@@ -36,9 +36,9 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "oscillatorsCreated": 44,
-    "oscillatorsActive": 21,
-    "buffersCreated": 6,
+    "oscillatorsCreated": 63,
+    "oscillatorsActive": 57,
+    "buffersCreated": 7,
     "state": "running"
    }
   },
@@ -46,8 +46,8 @@
    "name": "music fades in after the gesture (voices active)",
    "pass": true,
    "detail": {
-    "active": 21,
-    "created": 44
+    "active": 57,
+    "created": 63
    }
   },
   {
@@ -61,37 +61,28 @@
    "detail": {
     "contexts": 1,
     "state": "running",
-    "active": 22,
-    "firstActive": 21
+    "active": 21,
+    "firstActive": 57
    }
   },
   {
-   "name": "moving into a galaxy triggers the warp-jump effect",
+   "name": "moving into a galaxy starts the camera-driven travel layer on the same context",
    "pass": true,
    "detail": {
-    "before": {
-     "sfxPlayed": 0
-    },
-    "after": {
-     "sfxPlayed": 1
-    },
-    "createdBefore": 49,
-    "createdAfter": 97
+    "createdBefore": 98,
+    "createdAfter": 119,
+    "contexts": 1,
+    "state": "running"
    }
   },
   {
-   "name": "entering a planet plays the atmospheric-arrival bloom",
+   "name": "entering a planet starts the atmospheric-arrival travel layer on the same context",
    "pass": true,
    "detail": {
-    "statsBeforePlanet": {
-     "sfxPlayed": 1
-    },
-    "statsAfterPlanet": {
-     "sfxPlayed": 2
-    },
-    "createdBefore": 99,
-    "createdAfter": 129,
-    "contexts": 1
+    "createdBefore": 120,
+    "createdAfter": 170,
+    "contexts": 1,
+    "state": "running"
    }
   },
   {
@@ -133,10 +124,10 @@
    "pass": true,
    "detail": {
     "before": {
-     "sfxPlayed": 2
+     "sfxPlayed": 0
     },
     "after": {
-     "sfxPlayed": 2
+     "sfxPlayed": 0
     },
     "contexts": 1
    }
@@ -159,7 +150,7 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "active": 26,
+    "active": 29,
     "state": "running"
    }
   },
@@ -173,8 +164,8 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "oscillatorsCreated": 26,
-    "oscillatorsActive": 26,
+    "oscillatorsCreated": 31,
+    "oscillatorsActive": 29,
     "buffersCreated": 3,
     "state": "running"
    }
@@ -203,7 +194,7 @@
    "pass": true,
    "detail": {
     "contexts": 1,
-    "active": 45
+    "active": 29
    }
   },
   {
@@ -293,15 +284,15 @@
     },
     "crumbs": {
      "x": 12,
-     "y": 40,
-     "width": 131.25,
+     "y": 44,
+     "width": 118.703125,
      "height": 21.03125
     },
     "logo": {
      "x": 12,
      "y": 16,
-     "width": 131.25,
-     "height": 20
+     "width": 94.46875,
+     "height": 24
     }
    }
   },
@@ -321,7 +312,7 @@
    "detail": {
     "navBox": {
      "x": 233,
-     "y": 2.5,
+     "y": 5.5,
      "width": 65,
      "height": 34
     },
@@ -343,15 +334,15 @@
    "pass": true,
    "detail": {
     "splashBox": {
-     "x": 142.4375,
+     "x": 158.21875,
      "y": 16,
      "width": 69,
      "height": 44
     },
     "skipBox": {
-     "x": 221.4375,
+     "x": 237.21875,
      "y": 16,
-     "width": 122.5625,
+     "width": 106.78125,
      "height": 44
     },
     "overflowSplash": 0
@@ -385,15 +376,15 @@
     },
     "crumbs": {
      "x": 12,
-     "y": 40,
-     "width": 131.25,
+     "y": 44,
+     "width": 118.703125,
      "height": 21.03125
     },
     "logo": {
      "x": 12,
      "y": 16,
-     "width": 131.25,
-     "height": 20
+     "width": 94.46875,
+     "height": 24
     }
    }
   },
@@ -413,7 +404,7 @@
    "detail": {
     "navBox": {
      "x": 203,
-     "y": 2.5,
+     "y": 5.5,
      "width": 65,
      "height": 34
     },
@@ -434,9 +425,9 @@
    "name": "[1440] landing header holds the sound pill beside Admin login",
    "pass": true,
    "detail": {
-    "x": 1127.40625,
-    "y": 33,
-    "width": 256.59375,
+    "x": 1125.40625,
+    "y": 32,
+    "width": 258.59375,
     "height": 38
    }
   },
@@ -449,9 +440,9 @@
    "name": "[1920] landing header holds the sound pill beside Admin login",
    "pass": true,
    "detail": {
-    "x": 1607.40625,
-    "y": 33,
-    "width": 256.59375,
+    "x": 1605.40625,
+    "y": 32,
+    "width": 258.59375,
     "height": 38
    }
   },
@@ -489,5 +480,5 @@
   ".artifacts/audio/desktop-1440-mixer-light.png",
   ".artifacts/audio/desktop-1920-landing-header.png"
  ],
- "finishedAt": "2026-12-28T17:22:26.489Z"
+ "finishedAt": "2026-12-30T13:26:26.437Z"
 }

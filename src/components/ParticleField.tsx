@@ -29,7 +29,7 @@ export default function ParticleField({ shape, moving }: { shape: number; moving
       const { shape: s, moving: m } = live.current, goal = shapes[s % shapes.length]
       if (m) angle += dt * 0.22
       const k = m ? 1 - Math.exp(-dt * 3) : 1
-      const dpr = Math.min(devicePixelRatio, coarse ? 1.25 : 1.75), w = c.clientWidth, h = c.clientHeight
+      const dpr = Math.min(devicePixelRatio, coarse ? 1.5 : 2), w = c.clientWidth, h = c.clientHeight
       if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr) }
       x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); x.globalCompositeOperation = 'lighter'
       const ca = Math.cos(angle), sa = Math.sin(angle), cb = Math.cos(0.45), sb = Math.sin(0.45), R = Math.min(w, h) * 0.34, step = coarse ? 2 : 1

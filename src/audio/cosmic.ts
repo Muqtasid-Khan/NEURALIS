@@ -4,7 +4,7 @@ const VOICES: Record<Lead, [OscillatorType, number, number, number, number, numb
   piano: ['triangle', 2, 0.25, 0.012, 1.8, 0.1], bell: ['sine', 2.76, 0.3, 0.008, 2.6, 0.075], harp: ['triangle', 3, 0.12, 0.006, 1.2, 0.095], flute: ['sine', 2, 0.1, 0.18, 0.7, 0.09],
   strings: ['sawtooth', 1.005, 0.8, 0.5, 1.6, 0.035], glass: ['sine', 4, 0.14, 0.03, 2.2, 0.075], mallet: ['sine', 3.93, 0.22, 0.004, 0.8, 0.11], horn: ['sawtooth', 0.5, 0.5, 0.22, 1.1, 0.035],
 }
-function voice(ctx: BaseAudioContext, out: AudioNode, at: number, midi: number, wave: OscillatorType, ratio: number, partial: number, attack: number, release: number, level: number, cutoff: number, pan = 0, hold = 0) {
+function voice(ctx: BaseAudioContext, out: AudioNode, at: number, midi: number, wave: OscillatorType, ratio: number, partial: number, attack: number, release: number, level: number, cutoff: number, pan = 0, hold = 0, track?: Set<AudioScheduledSourceNode>) {
   const env = ctx.createGain(), filter = ctx.createBiquadFilter(), stereo = ctx.createStereoPanner(), end = at + attack + hold + release
   filter.type = 'lowpass'; filter.frequency.value = cutoff; stereo.pan.value = pan
   env.gain.setValueAtTime(0.0001, at); env.gain.exponentialRampToValueAtTime(level, at + attack); env.gain.setValueAtTime(level, at + attack + hold); env.gain.exponentialRampToValueAtTime(0.0001, end)
@@ -13,7 +13,8 @@ function voice(ctx: BaseAudioContext, out: AudioNode, at: number, midi: number, 
     const osc = ctx.createOscillator(), g = ctx.createGain()
     osc.type = wave; osc.frequency.value = hz(midi) * mult; g.gain.value = amount
     osc.connect(g).connect(env); osc.start(at); osc.stop(end + 0.05)
-    osc.onended = () => { osc.disconnect(); g.disconnect(); if (mult !== 1) { env.disconnect(); filter.disconnect(); stereo.disconnect() } }
+    track?.add(osc)
+    osc.onended = () => { track?.delete(osc); osc.disconnect(); g.disconnect(); if (mult !== 1) { env.disconnect(); filter.disconnect(); stereo.disconnect() } }
   }
 }
 function noise(ctx: BaseAudioContext, out: AudioNode, at: number, seconds: number, from: number, to: number, level: number, q = 0.8) {
@@ -56,6 +57,7 @@ export class PlanetPlayer {
   private next: number
   private bar = 0
   private stopped = false
+  private readonly sources = new Set<AudioScheduledSourceNode>()
   constructor(ctx: BaseAudioContext, out: AudioNode, score: Score, at: number, fade = 2.5) {
     this.ctx = ctx; this.score = score; this.next = at
     this.gain = ctx.createGain(); this.input = ctx.createGain(); this.echo = ctx.createDelay(2); this.feedback = ctx.createGain()
@@ -69,10 +71,10 @@ export class PlanetPlayer {
     if (this.next < this.ctx.currentTime - 1) this.next = this.ctx.currentTime + 0.1
     while (this.next < until) {
       const i = this.bar % 4, cycle = Math.floor(this.bar / 4), chord = s.chords[i], length = step * 16
-      chord.forEach((m, k) => voice(this.ctx, this.input, this.next, m, s.pad, 1.004, 0.7, length * 0.35, length * 0.5, s.pad === 'sawtooth' ? 0.012 : 0.028, s.cutoff, (k - 1.5) / 2.5, length * 0.3))
-      voice(this.ctx, this.input, this.next, chord[0] - 12, 'sine', 2, 0.12, 0.3, length * 0.5, 0.06, 500, 0, length * 0.4)
-      s.arp.forEach((p, k) => voice(this.ctx, this.input, this.next + p * step, chord[(k + cycle) % chord.length] + 12, 'sine', 3, 0.08, 0.01, 0.7, 0.028, 2600, k % 2 ? 0.45 : -0.45))
-      if (cycle % 3 !== 2) s.melody[i].forEach(n => voice(this.ctx, this.input, this.next + n.step * step, n.midi + (cycle % 2 ? 12 : 0) - (n.midi > 84 ? 12 : 0), wave, ratio, partial, attack, release, level, 4200, 0.12, Math.max(0, n.length * step * 0.5 - attack)))
+      chord.forEach((m, k) => voice(this.ctx, this.input, this.next, m, s.pad, 1.004, 0.7, length * 0.35, length * 0.5, s.pad === 'sawtooth' ? 0.012 : 0.028, s.cutoff, (k - 1.5) / 2.5, length * 0.3, this.sources))
+      voice(this.ctx, this.input, this.next, chord[0] - 12, 'sine', 2, 0.12, 0.3, length * 0.5, 0.06, 500, 0, length * 0.4, this.sources)
+      s.arp.forEach((p, k) => voice(this.ctx, this.input, this.next + p * step, chord[(k + cycle) % chord.length] + 12, 'sine', 3, 0.08, 0.01, 0.7, 0.028, 2600, k % 2 ? 0.45 : -0.45, 0, this.sources))
+      if (cycle % 3 !== 2) s.melody[i].forEach(n => voice(this.ctx, this.input, this.next + n.step * step, n.midi + (cycle % 2 ? 12 : 0) - (n.midi > 84 ? 12 : 0), wave, ratio, partial, attack, release, level, 4200, 0.12, Math.max(0, n.length * step * 0.5 - attack), this.sources))
       this.next += length; this.bar++
     }
   }
@@ -81,6 +83,14 @@ export class PlanetPlayer {
     this.stopped = true
     const now = this.ctx.currentTime, g = this.gain.gain
     g.cancelScheduledValues(now); g.setValueAtTime(Math.max(0.0001, g.value), now); g.exponentialRampToValueAtTime(0.0001, now + fade)
-    setTimeout(() => { this.feedback.gain.value = 0; this.gain.disconnect(); this.echo.disconnect(); this.feedback.disconnect(); this.input.disconnect() }, (fade + 0.3) * 1000)
+    // Scheduled notes can extend a whole bar (several seconds) past this moment. Release the
+    // oscillators with the fade so a muted or switched-away planet leaves no sources running.
+    const release = now + fade + 0.05
+    for (const src of this.sources) { try { src.stop(release) } catch { /* already stopped */ } }
+    setTimeout(() => {
+      for (const src of this.sources) { try { src.stop() } catch { /* already stopped */ } }
+      this.sources.clear()
+      this.feedback.gain.value = 0; this.gain.disconnect(); this.echo.disconnect(); this.feedback.disconnect(); this.input.disconnect()
+    }, (fade + 0.3) * 1000)
   }
 }

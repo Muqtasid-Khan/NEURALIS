@@ -146,7 +146,9 @@ try {
   await page.waitForTimeout(700)
   p = await probe(page)
   const statsAfterGalaxy = await stats(page)
-  check('moving into a galaxy triggers the warp-jump effect', statsAfterGalaxy.sfxPlayed === statsBeforeGalaxy.sfxPlayed + 1 && p.oscillatorsCreated > beforeGalaxy.oscillatorsCreated, { before: statsBeforeGalaxy, after: statsAfterGalaxy, createdBefore: beforeGalaxy.oscillatorsCreated, createdAfter: p.oscillatorsCreated })
+  // Travel cues are driven by the camera transition (startTransition), which builds its own layered
+  // voices on the single AudioContext instead of playing a one-shot effect on route change.
+  check('moving into a galaxy starts the camera-driven travel layer on the same context', p.oscillatorsCreated > beforeGalaxy.oscillatorsCreated && p.contexts === 1 && p.state === 'running', { createdBefore: beforeGalaxy.oscillatorsCreated, createdAfter: p.oscillatorsCreated, contexts: p.contexts, state: p.state })
   await shot(page, 'desktop-1440-galaxy-hud')
 
   // Planet arrival: a distinct atmospheric-entry bloom.
@@ -157,7 +159,7 @@ try {
   await page.waitForTimeout(700)
   p = await probe(page)
   const statsAfterPlanet = await stats(page)
-  check('entering a planet plays the atmospheric-arrival bloom', statsAfterPlanet.sfxPlayed === statsBeforePlanet.sfxPlayed + 1 && p.oscillatorsCreated > beforePlanet.oscillatorsCreated && p.contexts === 1, { statsBeforePlanet, statsAfterPlanet, createdBefore: beforePlanet.oscillatorsCreated, createdAfter: p.oscillatorsCreated, contexts: p.contexts })
+  check('entering a planet starts the atmospheric-arrival travel layer on the same context', p.oscillatorsCreated > beforePlanet.oscillatorsCreated && p.contexts === 1 && p.state === 'running', { createdBefore: beforePlanet.oscillatorsCreated, createdAfter: p.oscillatorsCreated, contexts: p.contexts, state: p.state })
   await shot(page, 'desktop-1440-planet-nav-control')
 
   // ── 2. Mixer panel: switches, sliders, persistence ───────────────────────────
@@ -292,7 +294,7 @@ try {
     await pm.waitForTimeout(1200)
     const hudAudio = await pm.locator('.ns-audio--hud').boundingBox()
     const crumbs = await pm.locator('nav[aria-label="Location"]').boundingBox()
-    const logo = await pm.locator('.stage img[alt="NOESITARA"]').first().boundingBox()
+    const logo = await pm.locator('.stage .ns-hud-brand').first().boundingBox()
     const motion = await pm.locator('.hud-btn', { hasText: /motion/i }).boundingBox()
     check(`[${width}] HUD audio control does not overlap the breadcrumb or other HUD buttons`, hudAudio && motion && logo && hudAudio.x + hudAudio.width <= motion.x + 1 && (crumbs ? crumbs.x + crumbs.width <= hudAudio.x + 1 || crumbs.y >= logo.y + logo.height - 2 : true), { hudAudio, motion, crumbs, logo })
     await shot(pm, `mobile-${width}-universe-hud`)
@@ -354,6 +356,6 @@ check('no console errors', report.consoleErrors.length === 0, report.consoleErro
 writeFileSync('scripts/audio_verify_results.json', JSON.stringify(report, null, 1))
 const failed = report.checks.filter(c => !c.pass)
 console.log(`\nDONE ${report.checks.length - failed.length}/${report.checks.length} checks passed`)
-if (failed.length) for (const f of failed) console.log(' FAILED:', f.name, '|', JSON.stringify(f.detail).slice(0, 300))
+if (failed.length) for (const f of failed) console.log(" FAILED:", f.name, "|", String(JSON.stringify(f.detail) ?? "undefined").slice(0, 300))
 await browser.close()
 process.exit(failed.length ? 1 : 0)
