@@ -27,9 +27,9 @@ const clamp01 = (value: number) => (Number.isFinite(value) ? Math.min(1, Math.ma
 
 /** Overall mix headroom: keeps the whole score quiet enough for an unexpected first visit. */
 const MASTER_TRIM = 0.55
-/** Music bus fade-in: first reach half level, then settle at the full (already gentle) level. */
-const FADE_HALF = 3.5
-const FADE_FULL = 8.5
+/** Mobile-friendly startup: reach half level quickly, then settle smoothly at the full level. */
+const FADE_HALF = 0.3
+const FADE_FULL = 0.9
 /** Effects bus trim, relative to the master. */
 const SFX_TRIM = 1.2
 
@@ -584,8 +584,9 @@ export class SoundscapeEngine implements EngineLike {
     this.nextChordAt = now + 0.35
     this.stepDur = 60 / (54 + this.current.pulse * 24) / 2
     this.step = 0
-    this.nextStepAt = now + 2.4
-    this.nextPhraseAt = now + 2.2
+    // Bring the first musical phrase in early; the bus fade supplies the gentle attack.
+    this.nextStepAt = now + 0.55
+    this.nextPhraseAt = now + 0.85
     if (this.planetId) this.startPlanet(now + 0.4)
     else if (!this.arrived) arrival(this.ctx, this.musicBus, now + 0.1)
     this.arrived = true
