@@ -2,11 +2,11 @@
 
 **Audit scope:** 100 registered planets in the repository snapshot represented by this feature branch.
 
-**Important status:** this is a coverage baseline, not a completion report. Gradient Descent, PCA and Neural Networks now have storyboarded lessons. Only **3 of 100 planets** have a storyboarded lesson; the other **97 are not implemented**.
+**Important status:** this is a coverage baseline, not a completion report. Gradient Descent, PCA, Neural Networks and k-Nearest Neighbors now have storyboarded lessons. Only **4 of 100 planets** have a storyboarded lesson; the other **96 are not implemented**.
 
 | Coverage group | Current status |
 |---|---|
-| Algorithm Galaxy | PCA story added; remaining algorithm stories not built |
+| Algorithm Galaxy | PCA and kNN stories added; remaining algorithm stories not built |
 | Mathematical Foundations Galaxy | Gradient Descent story exists; remaining stories not built |
 | Digital Artifacts Galaxy | No storyboarded lessons |
 | Data Science Galaxy | No storyboarded lessons |
