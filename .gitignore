@@ -7,3 +7,7 @@ dist-audit/
 
 # local verification build output
 dist-verify/
+
+# local verification build outputs
+dist-sig/
+dist-perf/

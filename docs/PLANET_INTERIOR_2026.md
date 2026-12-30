@@ -1,5 +1,7 @@
 # NOESITARA — Planet Interior Professionalisation (branch `feature/planet-interior-premium`)
 
+> **Historical snapshot.** This document records an earlier 97-planet pass (before `dactylovox`, `fmcg-demand` and `predictive-maintenance` were added). The universe now contains **100** planets; current counts live in [README.md](../README.md) and [PLANET_ANIMATION_IDENTITIES.md](./PLANET_ANIMATION_IDENTITIES.md). Numbers below are kept as the historical record.
+
 Scope: the interior of all 97 planets (reader, section navigation, assessment, checkpoint quiz, footer, responsive behaviour, motion). The outer universe, landing page, galaxies, labs, routes, content and grading logic were not redesigned. Nothing in this branch is pushed, merged or deployed.
 
 ## 1. Design direction

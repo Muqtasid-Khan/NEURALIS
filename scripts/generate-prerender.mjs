@@ -21,7 +21,7 @@ const pages = [
   {
     path: '/',
     title: 'NOESITARA — A Universe of Knowledge',
-    description: 'Explore an immersive universe of machine learning: ten galaxies, 97 learning planets, and interactive laboratories.',
+    description: 'Explore an immersive universe of machine learning: ten galaxies, 100 learning planets, and interactive laboratories.',
     heading: 'NOESITARA: A Universe of Knowledge',
     body: 'Explore machine learning through mathematical foundations, algorithms, data science, visualization, simulation and practical applications.',
     links: [{ path: '/universe', label: 'Explore the learning universe' }]

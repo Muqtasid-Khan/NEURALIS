@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode, CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import type { Galaxy, Planet } from '../../data/universe'
+import { GALAXIES, type Galaxy, type Planet } from '../../data/universe'
 import type { PlanetKnowledge } from '../../data/planetKnowledge'
 import type { PlanetUnit } from '../../data/planetCurriculum'
 import PlanetHero from './PlanetHero'
@@ -82,7 +82,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         <h1>{planet.title}</h1>
         <p className="pw-subtitle">{planet.blurb}</p>
         <p className="pw-promise">A dedicated learning world: theory, mathematical structure, visual intuition, experiments, applications and a curated research trail.</p>
-        <div className="pw-hero-meta"><span>97 knowledge worlds</span><span>{units.length} learning stages</span><span>{sourceList.length} curated references</span></div>
+        <div className="pw-hero-meta"><span>{GALAXIES.reduce((n, g) => n + g.planets.length, 0)} knowledge worlds</span><span>{units.length} learning stages</span><span>{sourceList.length} curated references</span></div>
         <div className="pw-hero-actions"><button type="button" className="pw-primary" onClick={() => scrollToSection('overview')}>Explore this planet <span>↘</span></button><button type="button" className="pw-secondary" onClick={() => scrollToSection('resources')}>Research library ↗</button></div>
       </div>
       <PlanetHero galaxy={galaxy} planet={planet} />

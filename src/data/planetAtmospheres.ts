@@ -23,6 +23,7 @@ export const ATMOSPHERES: Record<string, AtmosphereProfile> = {
   'dimred-studio': { label: 'Projection Aurora', family: 'a', variant: 17 },
   'face-demo': { label: 'Detection Sweep', family: 'b', variant: 18 },
   'dactylovox': { label: 'Signal Aurora', family: 'a', variant: 97 },
+  'fmcg-demand': { label: 'Supply Drift', family: 'w', variant: 98 },
   'linear-algebra': { label: 'Vector Stream', family: 'w', variant: 19 },
   'probability': { label: 'Probability Rain', family: 'r', variant: 20 },
   'statistics': { label: 'Statistical Snow', family: 's', variant: 21 },
@@ -101,4 +102,5 @@ export const ATMOSPHERES: Record<string, AtmosphereProfile> = {
   'feedback': { label: 'Feedback Rings', family: 'o', variant: 94 },
   'viva': { label: 'Viva Mist', family: 'm', variant: 95 },
   'progress': { label: 'Progress Pollen', family: 'l', variant: 96 },
+  'predictive-maintenance': { label: 'Turbine Haze', family: 'm', variant: 99 },
 }
