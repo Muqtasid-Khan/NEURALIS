@@ -368,10 +368,16 @@ export class AudioManager {
     this.attached = true
 
     // A real visitor gesture anywhere on the page is the fallback unlock for browsers
-    // that rejected audible autoplay. Capture at window level so it is not tied to a
-    // particular button, route, canvas, or the Enter Universe control.
-    const gesture = () => { void this.onGesture() }
-    for (const ev of ['pointerdown', 'keydown', 'touchend'] as const) {
+    // that rejected audible autoplay. The explicit sound button is intentionally excluded:
+    // its own click handler must perform the first start, otherwise this capture listener can
+    // resume the context before the click handler runs and make that same click look like a
+    // second toggle (immediately muting the sound on touch devices).
+    const gesture = (event: Event) => {
+      const target = event.target as Element | null
+      if (target?.closest?.('.ns-audio-main')) return
+      void this.onGesture()
+    }
+    for (const ev of ['pointerdown', 'touchstart', 'touchend', 'keydown'] as const) {
       win.addEventListener(ev, gesture, { capture: true, passive: true })
       this.cleanups.push(() => win.removeEventListener(ev, gesture, { capture: true } as EventListenerOptions))
     }
