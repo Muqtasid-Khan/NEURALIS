@@ -7,7 +7,7 @@ A story is a list of scenes (equation, caption, camera) driven by one progress v
 |---|---|
 | Gradient descent | Implemented; visual and mobile review pending |
 | Neural network | Not started |
-| PCA | Not started |
+| PCA | Implemented; visual and mobile review pending |
 
 Verified by tests: gradient (finite differences), first update, convergence at 16 steps, growth for eta > 2/L.
-Planet-by-planet animation coverage report: not yet done (`PHASE2_AUDIT.csv` lists which planets have labs).
+Planet-by-planet coverage is documented in `docs/ANIMATION_COVERAGE.md`. The current patch adds PCA only; this is not complete universe-wide animation coverage.
