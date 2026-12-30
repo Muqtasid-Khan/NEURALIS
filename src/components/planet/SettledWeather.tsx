@@ -32,7 +32,7 @@ export default function SettledWeather({ family }: { family: AtmosphereFamily })
     const el = canvas.current, ctx = el?.getContext('2d')
     if (!el || !ctx) return
     const material = materialFor(family), banks = new Map<Element | 'ground', Float32Array>(), bits: Bit[] = [], men: Snowman[] = []
-    let w = 0, h = 0, frame = 0, last = 0, cards: Element[] = [], scanned = -1e9
+    let w = 0, h = 0, frame = 0, last = 0, cards: Element[] = [], scanned = -1e9, laid: ReturnType<typeof surfaces> = []
     const resize = () => { w = innerWidth; h = innerHeight; el.width = w; el.height = h; banks.clear(); men.length = 0 }
     const surfaces = () => {
       const head = document.querySelector("header")?.getBoundingClientRect().bottom ?? 60
@@ -45,7 +45,7 @@ export default function SettledWeather({ family }: { family: AtmosphereFamily })
       return b
     }
     const brush = (x: number, y: number) => {
-      for (const s of surfaces()) {
+      for (const s of laid) {                       // positions from the last frame: no forced layout on every touch move
         const b = banks.get(s.key)
         if (!b || y < s.top - s.cap - 28 || y > s.top + 14 || x < s.left || x > s.left + s.width) continue
         const removed = sweep(b, x - s.left, 38)
@@ -66,7 +66,8 @@ export default function SettledWeather({ family }: { family: AtmosphereFamily })
       const dt = last ? Math.min((now - last) / 1000, 0.08) : 0.033; last = now
       if (now - scanned > 1500) { scanned = now; cards = [...document.querySelectorAll(CARDS)] }
       ctx.clearRect(0, 0, w, h)
-      for (const s of surfaces()) {
+      laid = surfaces()
+      for (const s of laid) {
         const b = heights(s.key, s.width)
         const drops = s.width * dt * 0.05
         for (let n = Math.floor(drops + Math.random()); n > 0; n--) deposit(b, Math.floor(Math.random() * b.length), s.cap > 20 ? 2.2 : 1.1, s.cap)
