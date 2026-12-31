@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useReducedMotion } from '../../state/prefs'
+import { getQuality } from '../../state/quality'
+import { MAX_PIXELS } from '../../state/resolution'
 import './atmosphere.css'
 import SettledWeather from './SettledWeather'
 import { createWeatherState, paintWeather, weatherSpec, type WeatherState } from './weather'
@@ -31,11 +33,13 @@ export default function PlanetAtmosphere({ planetId, children }: { planetId: str
     let pointer = { x: -1000, y: -1000, time: 0 }
     const mobile = window.matchMedia('(pointer: coarse)').matches
     const resize = () => {
+      const widthChanged = window.innerWidth !== w
       w = window.innerWidth; h = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = getQuality().tier === 'light' ? 1 : Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(MAX_PIXELS / Math.max(1, w * h)))
       el.width = Math.round(w * dpr); el.height = Math.round(h * dpr)
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      state = createWeatherState(spec, w, h, mobile)
+      // A phone's address bar changes only the height while scrolling: keep the particles instead of rebuilding them.
+      if (widthChanged) state = createWeatherState(spec, w, h, mobile)
     }
     const move = (e: PointerEvent) => {
       pointer = { x: e.clientX, y: e.clientY, time: performance.now() }

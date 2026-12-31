@@ -5,6 +5,7 @@ import type { Galaxy, Planet } from '../../data/universe'
 import { GALAXIES, orbitFor } from '../../data/universe'
 import { hasWebGL, useReducedMotion } from '../../state/prefs'
 import { readDisplay } from '../../state/resolution'
+import { getQuality } from '../../state/quality'
 import { makeCloudMaterial, makeHalo, makePlanetGeometry, makePlanetMaterial, makeRingMaterial, ringBounds, styleFor, visualFor } from '../../three/planets'
 import PlanetSignature from '../../three/signatures'
 import HeroWeather from './HeroWeather'
@@ -18,7 +19,7 @@ function PlanetModel({ galaxy, planet, interaction, reduced, coarse }: { galaxy:
   const galaxyIndex = Math.max(0, GALAXIES.findIndex(item => item.id === galaxy.id))
   const planetIndex = Math.max(0, galaxy.planets.findIndex(item => item.id === planet.id))
   const profile = useMemo(() => visualFor(planet.id, galaxyIndex, planetIndex), [planet.id, galaxyIndex, planetIndex])
-  const surface = useMemo(() => makePlanetGeometry(1, 96, profile.shape, profile.seed, profile.kind), [profile])
+  const surface = useMemo(() => makePlanetGeometry(1, getQuality().tier === 'light' ? 64 : 96, profile.shape, profile.seed, profile.kind), [profile])
   // Match the GalaxyScene shader palette and lighting while keeping the hero self-contained.
   const color = useMemo(() => new THREE.Color(galaxy.color), [galaxy.color])
   const sun = useMemo(() => color.clone().lerp(new THREE.Color('#fff4e4'), 0.7), [color])
@@ -85,10 +86,10 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
     io.current = new IntersectionObserver(([e]) => setVisible(e.isIntersecting)); io.current.observe(el)
   }, [])
   const display = readDisplay()
-  // HD on every screen: the hero is one small canvas (~550×330 CSS px), so it always renders at the
-  // device's full pixel ratio up to 2x — desktop, laptop, tablet and mobile alike — with no
-  // low-quality mobile fallback. The performance tier still governs galaxy-wide effect density.
-  const heroDpr: number | [number, number] = [1, Math.min(display.deviceDpr, 2)]
+  // The hero is one small canvas, so it renders at the device's pixel ratio up to 2x.
+  // Devices on the Light tier stop at 1.5x (about 44% fewer pixels than 2x) without antialiasing.
+  const light = getQuality().tier === 'light'
+  const heroDpr: number | [number, number] = [1, Math.min(display.deviceDpr, light ? 1.5 : 2)]
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
@@ -136,7 +137,7 @@ export default function PlanetHero({ galaxy, planet }: { galaxy: Galaxy; planet:
       event.preventDefault()
     }}
   >
-    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 5.0], fov: 38 }} frameloop={visible ? 'always' : 'never'} dpr={heroDpr} gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}>
+    <Canvas key={planet.id} camera={{ position: [0, 0, visualFor(planet.id, Math.max(0, GALAXIES.findIndex(g => g.id === galaxy.id)), Math.max(0, galaxy.planets.findIndex(p => p.id === planet.id))).ringed ? 8 : 5.0], fov: 38 }} frameloop={visible ? 'always' : 'never'} dpr={heroDpr} gl={{ alpha: true, antialias: !light, powerPreference: 'low-power' }}>
       <ambientLight intensity={0.2} />
       <pointLight position={[3.2, 2.4, 4.5]} intensity={2.2} color="#fff1d8" />
       <PlanetModel galaxy={galaxy} planet={planet} interaction={{ rotation, dragging }} reduced={reduced} coarse={coarse} />

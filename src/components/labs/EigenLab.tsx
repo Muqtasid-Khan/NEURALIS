@@ -65,7 +65,7 @@ function PowerTrace({ A, start }: { A: Mat; start: Vec }) {
   const conv = res.convergence.slice(0, 40)
   const pts = conv.map((v, i) => ({ x: i, y: Math.log10(Math.max(v, 1e-16)) }))
   return <div>
-    <Scatter series={[{ name: 'log10 ‖Ax − λx‖₂', color: LIN[0], pts, kind: 'line' }]} xLabel="iteration k" yLabel="log10 residual" width={520} height={190} aria="Power iteration residual on a logarithmic scale" />
+    <Scatter series={[{ name: 'log10 ‖Ax − λx‖₂', color: LIN[0], pts, kind: 'line' }]} xMin={0} xLabel="iteration k" yLabel="log10 residual" width={520} height={190} aria="Power iteration residual on a logarithmic scale" />
     <p className="edu-caption" style={{ textAlign: 'left' }}>Residual after {res.iterations} iterations: {res.residual.toExponential(3)}; Rayleigh quotient {num(res.lambda, 6)}. When the two eigenvalues have equal modulus the iterates do not settle on one eigenvector and the residual stalls.</p>
   </div>
 }

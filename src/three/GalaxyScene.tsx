@@ -181,7 +181,7 @@ const CANVAS = { camera: { position: [0, 4.5, 28] as [number, number, number], f
 export interface GalaxySceneProps { onOpenAdmin: () => void; galaxy: Galaxy; index: number; selected: string | null; onSelect: (id: string | null) => void; onHover: (id: string | null) => void; onEnter: (id: string) => void; reduced: boolean; entering: boolean; tier: Tier }
 export default function GalaxyScene({ onOpenAdmin, galaxy, index, selected, onSelect, onHover, onEnter, reduced, entering, tier }: GalaxySceneProps) {
   const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(dprRange(tier, T.dpr, readDisplay()))
-  useLayoutEffect(() => { spriteCap.value = T.sprite * Math.max(1, dpr / T.dpr); spriteNear.value = T.near; dof.max.value = T.dof }, [T, dpr])      // tier-wide render budget (shared uniforms)
+  useLayoutEffect(() => { spriteCap.value = T.sprite * dpr / T.dpr; spriteNear.value = T.near; dof.max.value = T.dof }, [T, dpr])      // tier-wide render budget (shared uniforms)
   // Hovering / selecting a world previews its weather layer in the adaptive soundtrack.
   useEffect(() => { audio.setEnvironment(selected ? (ATMOSPHERES[selected]?.family ?? null) : null) }, [selected])
   useEffect(() => { if (entering && !reduced) audio.startTransition('planet'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])

@@ -57,7 +57,7 @@ export interface UniverseSceneProps { selected: string | null; onSelect: (id: st
 export default function UniverseScene({ selected, onSelect, onHover, onEnter, reduced, entering, tier }: UniverseSceneProps) {
   const T = TIERS[tier], lowPower = tier !== 'high', dpr = useGovernedDpr(dprRange(tier, T.dpr, readDisplay()))
   useEffect(() => { if (entering && !reduced) audio.startTransition('galaxy'); else audio.stopTransition(); return () => audio.stopTransition() }, [entering, reduced])
-  useLayoutEffect(() => { spriteCap.value = T.sprite * Math.max(1, dpr / T.dpr); spriteNear.value = T.near; dof.max.value = T.dof }, [T, dpr])      // tier-wide render budget (shared uniforms)
+  useLayoutEffect(() => { spriteCap.value = T.sprite * dpr / T.dpr; spriteNear.value = T.near; dof.max.value = T.dof }, [T, dpr])      // tier-wide render budget (shared uniforms)
   // Bake the destination galaxy's sky during the dive, so it is ready when that scene mounts.
   useEffect(() => { const i = GALAXIES.findIndex(g => g.id === selected); if (!entering || i < 0) return; const s = galaxySky(GALAXIES[i].color, i); prebakeNebula(s.a, s.b, s.seed, s.amount, skyWidth(tier)) }, [entering, selected, tier])
   const targets = useRef(new Map<string, THREE.Object3D>()), colors = useMemo(() => GALAXIES.map(g => g.color), [])
