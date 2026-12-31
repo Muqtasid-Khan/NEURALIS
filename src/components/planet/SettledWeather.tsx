@@ -25,6 +25,7 @@ export default function SettledWeather({ biome }: { biome: BiomeId }) {
     if (!el || !ctx) return
     const banks = new Map<Element | 'ground', Float32Array>(), bits: Bit[] = []
     let w = 0, h = 0, frame = 0, last = 0, cards: Element[] = [], scanned = -1e9
+    let drawn: ReturnType<typeof surfaces> = []      // measured once per frame; pointer events reuse it instead of forcing layout
     const resize = () => { w = innerWidth; h = innerHeight; el.width = w; el.height = h; banks.clear() }
     const surfaces = () => {
       const head = document.querySelector("header")?.getBoundingClientRect().bottom ?? 60
@@ -37,7 +38,7 @@ export default function SettledWeather({ biome }: { biome: BiomeId }) {
       return b
     }
     const brush = (x: number, y: number) => {
-      for (const s of surfaces()) {
+      for (const s of drawn) {
         const b = banks.get(s.key)
         if (!b || y < s.top - s.cap - 28 || y > s.top + 14 || x < s.left || x > s.left + s.width) continue
         const removed = sweep(b, x - s.left, 38)
@@ -52,7 +53,8 @@ export default function SettledWeather({ biome }: { biome: BiomeId }) {
       const dt = last ? Math.min((now - last) / 1000, 0.08) : 0.033; last = now
       if (now - scanned > 1500) { scanned = now; cards = [...document.querySelectorAll(CARDS)] }
       ctx.clearRect(0, 0, w, h)
-      for (const s of surfaces()) {
+      drawn = surfaces()
+      for (const s of drawn) {
         const b = heights(s.key, s.width)
         const drops = s.width * dt * 0.05
         for (let n = Math.floor(drops + Math.random()); n > 0; n--) deposit(b, Math.floor(Math.random() * b.length), s.cap > 20 ? 2.2 : 1.1, s.cap)

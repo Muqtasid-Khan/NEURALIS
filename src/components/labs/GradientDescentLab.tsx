@@ -174,7 +174,7 @@ export default function GradientDescentLab() {
       </div>
     </div>
     <Scatter aria="Value of the objective along your trajectory on a logarithmic scale" series={[{ name: 'log10(f(θ_k) − f(θ*))', color: LAB_COL[0], pts: conv, kind: 'line' }]}
-      xLabel="iteration k" yLabel="log10 gap to the minimum" width={520} height={200} yMin={-16} />
+      xMin={0} xLabel="iteration k" yLabel="log10 gap to the minimum" width={520} height={200} yMin={-16} />
     <p className="edu-caption" style={{ textAlign: 'left' }}>A straight line on this log plot is linear convergence; a staircase-shaped slope reveals that different eigendirections are being reduced at different rates. With the optimal step the slope equals log10((κ−1)/(κ+1)). {Number.isFinite(userKappa) ? `Here (κ−1)/(κ+1) ≈ ${num(optKappa, 3)} and √κ ≈ ${num(userKappa, 2)}.` : ''}</p>
   </LabShell>
 }
