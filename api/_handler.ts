@@ -1,10 +1,10 @@
-import{DEFAULTS,EMPTY_CMS,sanitize,sanitizeCms,type Content,type CmsOverrides,validateCmsGuides}from'./_schema.js'
+import{DEFAULTS,EMPTY_CMS,reconcileStats,sanitize,sanitizeCms,type Content,type CmsOverrides,validateCmsGuides}from'./_schema.js'
 export interface Doc{draft:Content;published:Content;cmsDraft:CmsOverrides;cmsPublished:CmsOverrides;history:{at:string;content:Content;cms?:CmsOverrides}[]}
 export interface Store{read():Promise<Doc|null>;write(doc:Doc):Promise<void>}
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{'content-type':'application/json','cache-control':'no-store'}})
 function equal(a:string,b:string){let d=a.length^b.length;for(let i=0;i<b.length;i++)d|=b.charCodeAt(i)^(a.charCodeAt(i)||0);return d===0}
 function allowed(req:Request,token?:string,user?:string,pass?:string){const h=req.headers.get('authorization')??'';if(token&&token.length>=24&&equal(h,'Bearer '+token))return true;return!!user&&!!pass&&equal(h,'Basic '+btoa(user+':'+pass))}
-function migrate(raw:Doc|null):Doc{if(!raw)return{draft:DEFAULTS,published:DEFAULTS,cmsDraft:EMPTY_CMS,cmsPublished:EMPTY_CMS,history:[]};return{...raw,draft:sanitize(raw.draft),published:sanitize(raw.published),cmsDraft:sanitizeCms(raw.cmsDraft),cmsPublished:sanitizeCms(raw.cmsPublished),history:Array.isArray(raw.history)?raw.history:[]}}
+function migrate(raw:Doc|null):Doc{if(!raw)return{draft:DEFAULTS,published:DEFAULTS,cmsDraft:EMPTY_CMS,cmsPublished:EMPTY_CMS,history:[]};return{...raw,draft:reconcileStats(sanitize(raw.draft)),published:reconcileStats(sanitize(raw.published)),cmsDraft:sanitizeCms(raw.cmsDraft),cmsPublished:sanitizeCms(raw.cmsPublished),history:Array.isArray(raw.history)?raw.history:[]}}
 export async function handle(req:Request,store:Store|null,token?:string,user?:string,pass?:string):Promise<Response>{
  const draft=new URL(req.url).searchParams.has('draft')
  if(req.method==='GET'&&!draft){try{const d=migrate(await store?.read()??null);return json({published:d.published,cmsPublished:d.cmsPublished})}catch{return json({published:DEFAULTS,cmsPublished:EMPTY_CMS})}}

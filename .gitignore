@@ -11,3 +11,7 @@ dist-verify/
 # local verification build outputs
 dist-sig/
 dist-perf/
+
+# local parity verification build outputs
+dist-check/
+dist-parity/

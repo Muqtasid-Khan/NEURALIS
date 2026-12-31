@@ -152,6 +152,22 @@
     "path": "/galaxy/artifacts/face-demo"
   },
   {
+    "gid": "artifacts",
+    "pid": "dactylovox",
+    "title": "DactyloVox — Gesture-to-Speech Communication",
+    "galaxy": "Digital Artifacts Galaxy",
+    "lab": true,
+    "path": "/galaxy/artifacts/dactylovox"
+  },
+  {
+    "gid": "artifacts",
+    "pid": "fmcg-demand",
+    "title": "FMCG Demand Intelligence & Replenishment",
+    "galaxy": "Digital Artifacts Galaxy",
+    "lab": true,
+    "path": "/galaxy/artifacts/fmcg-demand"
+  },
+  {
     "gid": "mathematics",
     "pid": "linear-algebra",
     "title": "Linear Algebra",
@@ -646,6 +662,14 @@
     "galaxy": "Applications & Semester Project Galaxy",
     "lab": true,
     "path": "/galaxy/applications/semester-project"
+  },
+  {
+    "gid": "applications",
+    "pid": "predictive-maintenance",
+    "title": "Predictive Maintenance Intelligence",
+    "galaxy": "Applications & Semester Project Galaxy",
+    "lab": true,
+    "path": "/galaxy/applications/predictive-maintenance"
   },
   {
     "gid": "python",
