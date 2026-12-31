@@ -2,7 +2,15 @@ import { chromium } from 'playwright'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 
 const base = 'http://127.0.0.1:5173'
-const routes = JSON.parse(readFileSync('scripts/routes.json', 'utf8'))
+// Routes come straight from the registry so the walkthrough can never fall behind the universe
+// (the old scripts/routes.json snapshot still listed 97 planets after three were added).
+const universe = readFileSync('src/data/universe.ts', 'utf8')
+const routes = []
+for (const g of universe.matchAll(/\{ id: '([^']+)', n: \d+, title: '([^']+)', short: '([^']+)', color: '[^']+',\s*\n\s*purpose: '([^']+)',\s*\n\s*planets: \[([\s\S]*?)\]\s*\}/g)) {
+  for (const p of g[5].matchAll(/P\('([^']+)',\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)"),\s*(?:'((?:\\.|[^'])*)'|"((?:\\.|[^"])*)")(?:,\s*'([^']+)')?\)/g)) {
+    routes.push({ gid: g[1], pid: p[1], title: (p[2] ?? p[3]).replace(/\\'/g, "'"), galaxy: g[2], lab: Boolean(p[6]), path: '/galaxy/' + g[1] + '/' + p[1] })
+  }
+}
 mkdirSync('.artifacts', { recursive: true })
 
 const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
