@@ -30,7 +30,7 @@ export default function Hud({ crumbs, indexTitle, items, activeId, onItem, reduc
       </div>
       <AnimatePresence>{open && (
         <motion.aside id="hud-index" key="idx" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: reduced ? 0 : 0.22 }}
-          className="absolute right-3 sm:right-4 z-20 w-[min(18rem,calc(100vw-1.5rem))] max-h-[62vh] overflow-y-auto rounded-md p-2 text-sm" style={{ top: 'calc(max(0.9rem, env(safe-area-inset-top)) + 2.6rem)', background: 'rgba(3,8,15,.86)', border: '1px solid rgba(160,185,210,.18)' }}>
+          className="ns-hud-panel ns-cosmic-panel absolute right-3 sm:right-4 z-20 w-[min(18rem,calc(100vw-1.5rem))] max-h-[62vh] overflow-y-auto rounded-md p-2 text-sm" style={{ top: 'calc(max(0.9rem, env(safe-area-inset-top)) + 2.6rem)' }}>
           <ul>{items.map(it => (
             <li key={it.id}><button onClick={() => { onItem(it.id); setOpen(false) }} aria-current={activeId === it.id}
               className="w-full text-left px-2 py-2.5 sm:py-1.5 rounded flex items-baseline gap-2 hover:bg-white/10" style={activeId === it.id ? { background: 'rgba(255,255,255,.08)' } : undefined}>
@@ -49,7 +49,7 @@ interface PanelProps { id: string; eyebrow: ReactNode; title: string; color?: st
 export function InfoPanel({ id, eyebrow, title, color, text, chosen, action, onAction, idle, reduced }: PanelProps) {
   return (
     <motion.section key={id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.28 }}
-      className="absolute z-10 inset-x-0 bottom-0 sm:inset-x-auto sm:left-6 sm:bottom-6 sm:max-w-sm info-fade pointer-events-auto" role="status" aria-live="polite"
+      className="info-panel info-fade ns-cosmic-panel absolute z-10 inset-x-0 bottom-0 sm:inset-x-auto sm:left-6 sm:bottom-6 sm:max-w-sm pointer-events-auto" role="status" aria-live="polite"
       style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
       <div className="text-[10px] sm:text-[11px] font-mono tracking-[.18em] uppercase" style={{ color: 'var(--muted)' }}>{eyebrow}</div>
       <h2 className="font-display text-2xl sm:text-3xl mt-1 hud-text" style={color ? { color } : undefined}>{title}</h2>
