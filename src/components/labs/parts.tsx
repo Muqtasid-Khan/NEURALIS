@@ -76,7 +76,7 @@ export function Scatter({ series, xLabel, yLabel, width = 520, height = 320, lin
   const yt = Array.from({ length: 4 }, (_, i) => y0 + (i / 3) * (y1 - y0))
   const f = (v: number) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2))
   const style = square ? { maxWidth: 420, margin: '0 auto' } : undefined
-  return <figure className="edu-fig" style={{ margin: '0.6rem 0' }}>
+  return <figure className="edu-fig" data-float="chart" style={{ margin: '0.6rem 0' }}>
     <div dir="ltr" style={style}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} className="w-full h-auto edu-chart">
         {yt.map((v, i) => <g key={'y' + i}>{sy(v) >= T - 0.5 && sy(v) <= H - B + 0.5 && <line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="var(--line)" />}<text x={L - 6} y={Math.min(H - B - 2, Math.max(T + 10, sy(v) + 4))} textAnchor="end" className="ct">{f(v)}</text></g>)}
@@ -85,7 +85,7 @@ export function Scatter({ series, xLabel, yLabel, width = 520, height = 320, lin
         {lines.map((l, i) => <line key={'l' + i} x1={sx(l.a.x)} y1={sy(l.a.y)} x2={sx(l.b.x)} y2={sy(l.b.y)} stroke={l.color ?? '#F5F3EC'} strokeWidth={l.width ?? 1.6} strokeDasharray={l.dash?.join(' ')} />)}
         {series.map((s, i) => {
           const c = s.color ?? LAB_COL[i % LAB_COL.length]
-          if (s.kind === 'line') return <polyline key={i} fill="none" stroke={c} strokeWidth={2.4} strokeDasharray={s.dashed ? '6 5' : undefined} strokeLinejoin="round" points={s.pts.map(p => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ')} />
+          if (s.kind === 'line') return <polyline key={i} className={s.dashed ? undefined : 'ns-series-line'} pathLength={s.dashed ? undefined : 1} fill="none" stroke={c} strokeWidth={2.4} strokeDasharray={s.dashed ? '6 5' : undefined} strokeLinejoin="round" points={s.pts.map(p => `${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ')} />
           return <g key={i}>{s.pts.map((p, j) => <circle key={j} cx={sx(p.x)} cy={sy(p.y)} r={s.r ?? 3.4} fill={c} opacity={0.88} />)}</g>
         })}
         <text x={(L + W - R) / 2} y={H - 6} textAnchor="middle" className="cl">{xLabel}</text>
@@ -104,14 +104,14 @@ export function Bars({ items, yLabel, width = 520, height = 220, aria, max }: { 
   const sy = (v: number) => H - B - (v / hi) * (H - T - B)
   const ticks = Array.from({ length: 4 }, (_, i) => (i / 3) * hi)
   const tf = (v: number) => (Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(1) : v.toFixed(2))
-  return <figure className="edu-fig" style={{ margin: '0.6rem 0' }}>
+  return <figure className="edu-fig" data-float="chart" style={{ margin: '0.6rem 0' }}>
     <div dir="ltr">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria} className="w-full h-auto edu-chart">
         {ticks.map((v, i) => <g key={i}><line x1={L} x2={W - R} y1={sy(v)} y2={sy(v)} stroke="var(--line)" /><text x={L - 6} y={sy(v) + 4} textAnchor="end" className="ct">{tf(v)}</text></g>)}
         {items.map((it, i) => {
           const x = L + i * bw + bw * 0.15, w = bw * 0.7
           return <g key={i}>
-            <rect x={x} y={sy(it.value)} width={w} height={Math.max(0, H - B - sy(it.value))} fill={it.color ?? LAB_COL[i % LAB_COL.length]} opacity={0.88} rx={2} />
+            <rect className="ns-bar" style={{ '--j': i } as React.CSSProperties} x={x} y={sy(it.value)} width={w} height={Math.max(0, H - B - sy(it.value))} fill={it.color ?? LAB_COL[i % LAB_COL.length]} opacity={0.88} rx={2} />
             <text x={L + (i + 0.5) * bw} y={H - B + 14} textAnchor="middle" className="ct">{it.label}</text>
             <text x={L + (i + 0.5) * bw} y={Math.max(T + 8, sy(it.value) - 4)} textAnchor="middle" className="ct">{Number.isInteger(it.value) ? it.value : it.value.toFixed(2)}</text>
           </g>

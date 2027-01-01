@@ -1,0 +1,618 @@
+/* NOESITARA — Observatory motion & dimensional card system.
+   Loaded globally after the design tokens. Every animation is transform/opacity
+   based, pauses off-screen, and switches off with the app's motion preference. */
+
+:root {
+  --ns-card-hi: rgba(255, 255, 255, .085);
+  --ns-card-shadow: 0 18px 38px -26px rgba(0, 0, 0, .88), 0 2px 6px rgba(0, 0, 0, .22);
+  --ns-card-shadow-hover: 0 30px 56px -28px rgba(0, 0, 0, .95), 0 4px 12px rgba(0, 0, 0, .26);
+}
+:root[data-theme='light'] {
+  --ns-card-hi: rgba(255, 255, 255, .82);
+  --ns-card-shadow: 0 18px 36px -26px rgba(37, 28, 16, .26), 0 2px 6px rgba(37, 28, 16, .06);
+  --ns-card-shadow-hover: 0 28px 48px -26px rgba(37, 28, 16, .34), 0 4px 12px rgba(37, 28, 16, .08);
+}
+
+/* Graph and workbench containers keep their own width; they never tilt. */
+.pw-content :is(.pw-visual-frame, .pw-world-model, .pw-live-visual) { min-width: 0; border-radius: 12px; }
+.pw-content :is(.pw-visual-frame, .pw-world-model, .pw-live-visual) svg { max-width: 100%; height: auto; }
+.pw-env > summary { cursor: pointer; padding: 12px 14px; font-size: 13px; }
+
+/* ── Shared card surface ──────────────────────────────────────────── */
+.pw-content [data-float],
+.edu [data-float],
+.ns-decision[data-float] {
+  --ns-accent: var(--pw-accent, var(--accent, #c9a66b));
+  --rx: 0deg; --ry: 0deg; --lift: 0px;
+  --mx: 50%; --my: 50%;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow);
+  transition: box-shadow .35s ease, border-color .3s ease;
+}
+
+.pw-content [data-float="formula"],
+.edu [data-float="formula"],
+.pw-content [data-float="decision"],
+.ns-decision[data-float] { --ns-accent: var(--accent, #c9a66b); }
+
+.pw-content [data-float="resource"] { --ns-accent: var(--accent-2, #70b8ad); }
+.pw-content [data-float="path"] { --ns-accent: var(--pw-accent, var(--accent-2, #70b8ad)); }
+.pw-content [data-float="cosmic"] { --ns-accent: var(--pw-accent, var(--accent-2, #70b8ad)); }
+
+/* Soft pointer spotlight; only paints while the card is hovered/tilted. */
+.pw-content [data-float]:not(.ns-decision)::before,
+.edu [data-float]:not(.ns-decision)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--mx) var(--my), color-mix(in srgb, var(--ns-accent) 15%, transparent), transparent 64%);
+  transition: opacity .35s ease;
+}
+@media (hover: hover) {
+  .pw-content [data-float]:not(.ns-decision):hover::before,
+  .edu [data-float]:not(.ns-decision):hover::before { opacity: 1; }
+}
+.pw-content [data-float][data-tilting="true"]:not(.ns-decision)::before,
+.edu [data-float][data-tilting="true"]:not(.ns-decision)::before { opacity: 1; }
+
+/* ── Entrance, float and pointer tilt ─────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .pw-content [data-float][data-motion="pending"],
+  html[data-motion="on"] .edu [data-float][data-motion="pending"],
+  html[data-motion="on"] .ns-decision[data-float][data-motion="pending"] {
+    opacity: 0;
+    scale: .98;
+    filter: blur(3px);
+  }
+  html[data-motion="on"] .pw-content [data-float][data-motion="in"],
+  html[data-motion="on"] .edu [data-float][data-motion="in"],
+  html[data-motion="on"] .ns-decision[data-float][data-motion="in"] {
+    opacity: 1;
+    scale: 1;
+    filter: none;
+    transition:
+      opacity .62s cubic-bezier(.22, .8, .24, 1) calc(var(--i, 0) * 45ms),
+      scale .62s cubic-bezier(.22, .8, .24, 1) calc(var(--i, 0) * 45ms),
+      filter .5s ease calc(var(--i, 0) * 45ms),
+      box-shadow .35s ease, border-color .3s ease;
+  }
+
+  /* Pointer tilt is opt-in while the pointer is over a tiltable card. */
+  html[data-motion="on"] .pw-content [data-float][data-tilting="true"],
+  html[data-motion="on"] .edu [data-float][data-tilting="true"],
+  html[data-motion="on"] .ns-decision[data-float][data-tilting="true"] {
+    transform: perspective(1100px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift));
+    transition: transform .09s linear, box-shadow .35s ease, border-color .3s ease;
+    will-change: transform;
+  }
+  html[data-motion="on"] .pw-content [data-float][data-tilting="true"]:not(.ns-decision)::before,
+  html[data-motion="on"] .edu [data-float][data-tilting="true"]:not(.ns-decision)::before { opacity: 1; }
+
+  /* Knowledge cards breathe very gently. Only on-screen cards animate. */
+  @keyframes ns-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -4px; }
+  }
+  html[data-motion="on"] .pw-content [data-float="knowledge"][data-motion="in"][data-onscreen="true"] {
+    animation: ns-float var(--ns-float-dur, 9s) ease-in-out calc(var(--i, 0) * -1.2s) infinite;
+  }
+  .pw-content [data-float="knowledge"]:nth-child(2n) { --ns-float-dur: 10.5s; }
+  .pw-content [data-float="knowledge"]:nth-child(3n) { --ns-float-dur: 8.2s; }
+
+  /* Application cards enter with a restrained perspective turn. */
+  @keyframes ns-enter-app {
+    from { rotate: x 6deg; opacity: 0; scale: .96; }
+    to { rotate: x 0deg; opacity: 1; scale: 1; }
+  }
+  html[data-motion="on"] .pw-content [data-float="application"][data-motion="in"],
+  html[data-motion="on"] .edu [data-float="application"][data-motion="in"] {
+    animation: ns-enter-app .85s cubic-bezier(.2, .8, .2, 1) calc(var(--i, 0) * 45ms) both;
+  }
+
+  /* Cosmic panels drift in from a shallow orbit. */
+  @keyframes ns-enter-cosmic {
+    from { rotate: y -4deg; opacity: 0; scale: .98; }
+    to { rotate: y 0deg; opacity: 1; scale: 1; }
+  }
+  html[data-motion="on"] .pw-content [data-float="cosmic"][data-motion="in"] {
+    animation: ns-enter-cosmic 1s cubic-bezier(.2, .8, .2, 1) both;
+  }
+
+  /* Formula cards reveal with a single illuminated sweep. */
+  @keyframes ns-sheen {
+    0% { translate: -120% 0; opacity: 0; }
+    22% { opacity: 1; }
+    100% { translate: 120% 0; opacity: 0; }
+  }
+}
+
+/* ── Knowledge cards ──────────────────────────────────────────────── */
+.pw-content [data-float="knowledge"] {
+  border-color: color-mix(in srgb, var(--ns-accent) 20%, var(--line, rgba(231, 216, 190, .14)));
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--panel, #0e1c28) 88%, var(--ns-accent) 5%), color-mix(in srgb, var(--panel, #0e1c28) 96%, var(--bg, #070f16)));
+}
+@media (hover: hover) {
+  .pw-content [data-float="knowledge"]:hover {
+    border-color: color-mix(in srgb, var(--ns-accent) 46%, var(--line, rgba(231, 216, 190, .14)));
+    box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+  }
+}
+.pw-content [data-float="knowledge"][data-tilting="true"] {
+  border-color: color-mix(in srgb, var(--ns-accent) 46%, var(--line, rgba(231, 216, 190, .14)));
+  box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+}
+
+/* Deep-dive notes and side notes: layered, but no permanent float. */
+.pw-content [data-float="note"] {
+  border-color: var(--line, rgba(231, 216, 190, .14));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel, #0e1c28) 94%, var(--bg, #070f16)), var(--panel, #0e1c28));
+}
+@media (hover: hover) {
+  .pw-content [data-float="note"]:hover {
+    border-color: color-mix(in srgb, var(--ns-accent) 38%, var(--line, rgba(231, 216, 190, .14)));
+    box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+  }
+}
+
+/* ── Formula cards ────────────────────────────────────────────────── */
+.pw-content [data-float="formula"],
+.edu [data-float="formula"] {
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--accent, #c9a66b) 30%, var(--line, rgba(231, 216, 190, .14)));
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent, #c9a66b) 10%, transparent), transparent 58%),
+    linear-gradient(155deg, color-mix(in srgb, var(--panel, #0e1c28) 88%, var(--bg, #070f16)), color-mix(in srgb, var(--panel, #0e1c28) 95%, var(--bg, #070f16)));
+  box-shadow: inset 3px 0 0 -1px color-mix(in srgb, var(--accent, #c9a66b) 58%, transparent), inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow);
+}
+.pw-content [data-float="formula"]::after,
+.edu [data-float="formula"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(105deg, transparent 30%, color-mix(in srgb, var(--accent, #c9a66b) 16%, transparent) 46%, transparent 62%);
+  translate: -120% 0;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .pw-content [data-float="formula"][data-motion="in"]::after,
+  html[data-motion="on"] .edu [data-float="formula"][data-motion="in"]::after {
+    animation: ns-sheen 1.5s cubic-bezier(.2, .7, .2, 1) calc(.2s + var(--i, 0) * 45ms) both;
+  }
+}
+@media (hover: hover) {
+  .pw-content [data-float="formula"]:hover,
+  .edu [data-float="formula"]:hover {
+    border-color: color-mix(in srgb, var(--accent, #c9a66b) 58%, var(--line, rgba(231, 216, 190, .14)));
+    box-shadow: inset 3px 0 0 -1px var(--accent, #c9a66b), inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+  }
+}
+.pw-content [data-float="formula"] .pw-card-label,
+.edu [data-float="formula"] .edu-eqlabel { position: relative; z-index: 1; }
+.pw-content [data-float="formula"] p,
+.edu [data-float="formula"] .edu-eqscroll { position: relative; z-index: 1; }
+
+/* ── Application cards and labs ───────────────────────────────────── */
+.pw-content [data-float="application"],
+.edu [data-float="application"] {
+  border-color: color-mix(in srgb, var(--pw-accent, var(--accent, #c9a66b)) 30%, var(--line, rgba(231, 216, 190, .14)));
+  background:
+    radial-gradient(90% 100% at 100% 0%, color-mix(in srgb, var(--pw-accent, var(--accent, #c9a66b)) 12%, transparent), transparent 62%),
+    linear-gradient(155deg, color-mix(in srgb, var(--panel, #0e1c28) 90%, var(--bg, #070f16)), var(--panel, #0e1c28));
+}
+.pw-content [data-float="application"]::after {
+  content: "";
+  position: absolute;
+  top: 0; left: 22px; right: 22px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ns-accent) 65%, transparent), transparent);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .pw-content [data-float="application"]:hover,
+  .edu [data-float="application"]:hover {
+    border-color: color-mix(in srgb, var(--ns-accent) 58%, var(--line, rgba(231, 216, 190, .14)));
+    box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+  }
+}
+.pw-content [data-float="application"][data-tilting="true"] {
+  border-color: color-mix(in srgb, var(--ns-accent) 58%, var(--line, rgba(231, 216, 190, .14)));
+  box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+}
+.edu [data-float="application"] { border-radius: 10px; }
+
+/* ── Decision boxes ───────────────────────────────────────────────── */
+.ns-decision[data-float] {
+  position: relative;
+  overflow: hidden;
+  padding: 15px 16px 15px 18px;
+  border: 1px solid color-mix(in srgb, #e3c48e 46%, transparent);
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 160% at 0% 0%, rgba(201, 166, 107, .18), transparent 56%),
+    linear-gradient(135deg, #112431 0%, #0b1a26 58%, #0d2029 100%);
+  color: #f6ead4;
+  box-shadow: inset 0 1px 0 rgba(246, 234, 212, .14), 0 22px 46px -28px rgba(0, 0, 0, .95);
+}
+.ns-decision[data-float]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(180deg, #f0dfc0, #c9a66b 46%, #70b8ad);
+  pointer-events: none;
+}
+.ns-decision[data-float]::after {
+  content: "";
+  position: absolute;
+  top: 9px; right: 9px;
+  width: 16px; height: 16px;
+  border-top: 1px solid rgba(227, 196, 142, .62);
+  border-right: 1px solid rgba(227, 196, 142, .62);
+  pointer-events: none;
+}
+.ns-decision[data-float] > * { position: relative; z-index: 1; }
+.ns-decision-kicker {
+  display: flex; align-items: center; gap: 8px;
+  margin: 0;
+  font-family: var(--font-mono, 'IBM Plex Mono', monospace);
+  font-size: 10px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #e3c48e;
+}
+.ns-decision-signal {
+  width: 7px; height: 7px; flex: none; border-radius: 50%;
+  background: #f0dfc0;
+  box-shadow: 0 0 0 4px rgba(201, 166, 107, .16), 0 0 14px rgba(201, 166, 107, .55);
+}
+.ns-decision-text {
+  margin: 7px 0 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #f6ead4;
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  .ns-decision[data-float]:hover {
+    border-color: rgba(227, 196, 142, .78);
+    box-shadow: inset 0 1px 0 rgba(246, 234, 212, .2), 0 28px 54px -28px rgba(0, 0, 0, 1), 0 0 28px -14px rgba(201, 166, 107, .5);
+  }
+}
+.ns-decision[data-float][data-tilting="true"] {
+  border-color: rgba(227, 196, 142, .78);
+  box-shadow: inset 0 1px 0 rgba(246, 234, 212, .2), 0 28px 54px -28px rgba(0, 0, 0, 1), 0 0 28px -14px rgba(201, 166, 107, .5);
+}
+
+/* ── Metrics and roadmap cards ────────────────────────────────────── */
+.pw-content [data-float="path"] {
+  border-color: var(--line, rgba(231, 216, 190, .14));
+  background: linear-gradient(160deg, color-mix(in srgb, var(--panel, #0e1c28) 93%, var(--bg, #070f16)), var(--panel, #0e1c28));
+}
+@media (hover: hover) {
+  .pw-content [data-float="path"]:hover {
+    border-color: color-mix(in srgb, var(--ns-accent) 44%, var(--line, rgba(231, 216, 190, .14)));
+    box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+  }
+}
+.pw-content [data-float="path"][data-tilting="true"] {
+  border-color: color-mix(in srgb, var(--ns-accent) 44%, var(--line, rgba(231, 216, 190, .14)));
+  box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+}
+
+/* ── Resource cards ───────────────────────────────────────────────── */
+.pw-content [data-float="resource"] {
+  position: relative;
+  overflow: hidden;
+  border-color: var(--line, rgba(231, 216, 190, .14));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--panel, #0e1c28) 92%, var(--accent-2, #70b8ad) 4%), color-mix(in srgb, var(--panel, #0e1c28) 92%, var(--bg, #070f16)));
+}
+.pw-content [data-float="resource"] i {
+  transition: transform .25s ease, color .25s ease;
+}
+@media (hover: hover) {
+  .pw-content [data-float="resource"]:hover {
+    border-color: color-mix(in srgb, var(--accent-2, #70b8ad) 55%, var(--line, rgba(231, 216, 190, .14)));
+    box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+  }
+  .pw-content [data-float="resource"]:hover i {
+    transform: translate(3px, -2px);
+    color: var(--text, #f4efe4);
+  }
+}
+.pw-content [data-float="resource"][data-tilting="true"] {
+  border-color: color-mix(in srgb, var(--accent-2, #70b8ad) 55%, var(--line, rgba(231, 216, 190, .14)));
+  box-shadow: inset 0 1px 0 var(--ns-card-hi), var(--ns-card-shadow-hover);
+}
+@media (hover: none) {
+  .pw-content [data-float="knowledge"]:active,
+  .pw-content [data-float="resource"]:active,
+  .pw-content [data-float="path"]:active,
+  .pw-content [data-float="application"]:active,
+  .ns-decision[data-float]:active { scale: .985; }
+}
+
+/* ── Charts and visualisations: depth without motion of the graph ─── */
+.pw-content [data-float="chart"],
+.edu [data-float="chart"] {
+  border-color: var(--line, rgba(231, 216, 190, .14));
+  background:
+    linear-gradient(150deg, color-mix(in srgb, #07131d 92%, var(--pw-accent, #4f9e96) 8%), #0b1c29);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 18px 36px -26px rgba(0, 0, 0, .9);
+}
+.edu [data-float="chart"] { border-radius: 10px; }
+@media (hover: hover) {
+  .pw-content [data-float="chart"]:hover,
+  .edu [data-float="chart"]:hover {
+    border-color: color-mix(in srgb, var(--pw-accent, var(--accent-2, #70b8ad)) 42%, var(--line, rgba(231, 216, 190, .14)));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 24px 44px -26px rgba(0, 0, 0, .95);
+  }
+}
+.pw-content [data-float="chart"] svg,
+.edu [data-float="chart"] svg { max-width: 100%; height: auto; }
+
+@keyframes ns-draw { to { stroke-dashoffset: 0; } }
+@keyframes ns-bar-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ns-dot-in { from { opacity: 0; scale: .2; } to { opacity: .85; scale: 1; } }
+.edu .ns-dot, .pw-content .ns-dot { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] :is(.edu, .pw-content) [data-float="chart"][data-motion="in"] .ns-series-line {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: ns-draw 1.05s cubic-bezier(.3, .7, .2, 1) calc(.16s + var(--i, 0) * 50ms) forwards;
+  }
+  html[data-motion="on"] :is(.edu, .pw-content) [data-float="chart"][data-motion="in"] .ns-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: ns-bar-grow .7s cubic-bezier(.2, .8, .2, 1) calc(.12s + var(--j, 0) * 36ms) both;
+  }
+  html[data-motion="on"] :is(.edu, .pw-content) [data-float="chart"][data-motion="in"] .ns-dot {
+    animation: ns-dot-in .55s cubic-bezier(.2, .8, .2, 1) calc(.2s + var(--j, 0) * 10ms) both;
+  }
+}
+
+/* ── Cosmic / planet panels ───────────────────────────────────────── */
+.pw-content [data-float="cosmic"] {
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--ns-accent) 26%, var(--line, rgba(231, 216, 190, .14)));
+  background:
+    radial-gradient(110% 100% at 100% 0%, color-mix(in srgb, var(--ns-accent) 14%, transparent), transparent 58%),
+    linear-gradient(160deg, color-mix(in srgb, var(--panel, #0e1c28) 90%, var(--bg, #070f16)), var(--panel, #0e1c28));
+}
+.pw-content [data-float="cosmic"]::after {
+  content: "";
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 70%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .55;
+  background:
+    radial-gradient(1.5px 1.5px at 18% 34%, rgba(246, 234, 212, .8) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 64% 22%, rgba(246, 234, 212, .6) 50%, transparent 52%),
+    radial-gradient(1px 1px at 82% 58%, rgba(143, 201, 191, .8) 50%, transparent 52%),
+    radial-gradient(1px 1px at 42% 72%, rgba(246, 234, 212, .5) 50%, transparent 52%);
+  background-size: 220px 160px, 180px 140px, 260px 180px, 150px 120px;
+  animation: ns-drift 26s linear infinite;
+}
+@keyframes ns-drift {
+  from { translate: 0 0; }
+  to { translate: -22px 10px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .pw-content [data-float="cosmic"][data-motion="in"][data-onscreen="true"]::after { animation-play-state: running; }
+  html[data-motion="on"] .pw-content [data-float="cosmic"]::after { animation-play-state: paused; }
+}
+.pw-content [data-float="cosmic"] > * { position: relative; z-index: 1; }
+
+/* HUD info panel and galaxy/planet index panels */
+.ns-cosmic-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(231, 216, 190, .2);
+  background:
+    radial-gradient(120% 130% at 0% 100%, rgba(18, 48, 64, .86), rgba(4, 12, 19, .78) 62%, rgba(4, 12, 19, .58));
+  box-shadow: inset 0 1px 0 rgba(246, 234, 212, .12), 0 24px 54px -28px rgba(0, 0, 0, .9);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.ns-cosmic-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .5;
+  background:
+    radial-gradient(1.5px 1.5px at 14% 22%, rgba(246, 234, 212, .85) 50%, transparent 52%),
+    radial-gradient(1px 1px at 72% 14%, rgba(246, 234, 212, .55) 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 88% 66%, rgba(143, 201, 191, .75) 50%, transparent 52%),
+    radial-gradient(1px 1px at 38% 82%, rgba(246, 234, 212, .5) 50%, transparent 52%);
+  background-size: 210px 150px, 160px 130px, 250px 180px, 140px 110px;
+}
+.ns-cosmic-panel > * { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-motion="on"] .ns-cosmic-panel::before { animation: ns-drift 30s linear infinite; }
+  html[data-motion="on"] .info-panel.ns-cosmic-panel { animation: ns-panel-breathe 8s ease-in-out infinite; }
+}
+@keyframes ns-panel-breathe {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+.info-panel.ns-cosmic-panel { padding: 1rem 1.2rem 1rem; border-radius: 12px; }
+@media (min-width: 640px) { .info-panel.ns-cosmic-panel { padding: 1rem 1.25rem 1.1rem; } }
+.ns-hud-panel {
+  border-radius: 10px;
+  background: rgba(4, 12, 19, .9);
+  border-color: rgba(231, 216, 190, .2);
+  padding: 6px;
+}
+/* Compound selectors outrank the legacy .info-fade panel and utility classes. */
+.info-panel.ns-cosmic-panel,
+.ns-hud-panel.ns-cosmic-panel {
+  background:
+    radial-gradient(120% 130% at 0% 100%, rgba(18, 48, 64, .94), rgba(4, 12, 19, .92) 62%, rgba(4, 12, 19, .8));
+  border-color: rgba(231, 216, 190, .22);
+  box-shadow: inset 0 1px 0 rgba(246, 234, 212, .14), 0 24px 54px -28px rgba(0, 0, 0, .95);
+}
+.ns-hud-panel.ns-cosmic-panel { border-radius: 10px; padding: 6px; }
+.ns-hud-panel button { border-radius: 6px; }
+.ns-hud-panel button:hover { background: rgba(231, 216, 190, .08); }
+.ns-hud-panel button[aria-current="true"] { background: rgba(201, 166, 107, .14); box-shadow: inset 2px 0 0 rgba(201, 166, 107, .7); }
+
+/* Planet contents panel */
+.pc .pc-panel {
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    radial-gradient(100% 100% at 100% 0%, rgba(79, 158, 150, .1), transparent 58%),
+    color-mix(in srgb, var(--panel, #0e1c28) 96%, #07111c);
+  box-shadow: inset 0 1px 0 rgba(246, 234, 212, .1), 0 28px 64px rgba(0, 0, 0, .5);
+}
+.pc .pc-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent, #c9a66b) 65%, transparent), transparent);
+  pointer-events: none;
+}
+.pc .pc-panel > * { position: relative; z-index: 1; }
+.pc .pc-head { padding: 14px 14px 12px; }
+.pc .pc-fab {
+  border-radius: 7px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 14px 30px -14px rgba(0, 0, 0, .7);
+  transition: border-color .2s, color .2s, background .2s, box-shadow .25s, translate .25s;
+}
+@media (hover: hover) {
+  .pc .pc-fab:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 18px 34px -14px rgba(0, 0, 0, .78); }
+}
+.planet-atmosphere-toggle {
+  border-radius: 6px;
+  transition: border-color .2s, color .2s, background .2s, box-shadow .25s, translate .25s;
+}
+@media (hover: hover) {
+  .planet-atmosphere-toggle:hover { box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .7); }
+}
+
+/* ── Buttons, links and micro-interactions ────────────────────────── */
+.pw-primary, .pw-secondary, .ns-btn, .landing-enter, .hud-btn, .ns-tool, .ns-link {
+  -webkit-tap-highlight-color: transparent;
+}
+.pw-primary, .pw-secondary, .ns-btn { position: relative; overflow: hidden; }
+.pw-primary::after, .ns-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 34%, rgba(255, 255, 255, .28) 50%, transparent 66%);
+  translate: -130% 0;
+  transition: translate .55s cubic-bezier(.2, .7, .2, 1);
+}
+@media (hover: hover) {
+  .pw-primary:hover::after, .ns-btn-primary:hover::after { translate: 130% 0; }
+}
+.pw-primary:active, .pw-secondary:active, .ns-btn:active, .hud-btn:active, .ns-tool:active, .ns-audio-main:active, .ns-audio-more:active { scale: .97; }
+.pw-primary, .pw-secondary, .ns-btn, .hud-btn, .ns-tool { transition: border-color .2s, background .2s, color .2s, box-shadow .25s, scale .15s, transform .2s; }
+.pw-primary { box-shadow: 0 10px 26px -12px rgba(201, 166, 107, .45); }
+@media (hover: hover) {
+  .pw-primary:hover { box-shadow: 0 14px 32px -12px rgba(201, 166, 107, .6); }
+}
+.ns-path-links a { transition: border-color .2s, background .2s, transform .2s, box-shadow .25s; }
+@media (hover: hover) {
+  .ns-path-links a:hover { transform: translateY(-2px); box-shadow: 0 10px 22px -16px rgba(0, 0, 0, .8); }
+}
+
+/* ── Footer: always above weather, safe-area aware, readable on phones ─ */
+footer.pw-footer {
+  position: relative;
+  z-index: 8;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+.pw-footer a {
+  background-image: linear-gradient(90deg, #8fc9bf, #8fc9bf);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0 1px;
+  transition: color .2s, background-size .25s ease;
+}
+@media (hover: hover) {
+  .pw-footer a:hover { background-size: 100% 1px; }
+}
+.pw-footer-grid nav { min-width: 0; }
+.pw-footer-grid li { min-width: 0; overflow-wrap: anywhere; }
+.pw-footer-strip { row-gap: 5px; }
+@media (max-width: 640px) {
+  footer.pw-footer { padding: 16px 14px calc(12px + env(safe-area-inset-bottom)); }
+  .pw-footer-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; }
+  .pw-footer-brand { grid-column: 1 / -1; }
+  .pw-footer-grid nav:last-child { grid-column: 1 / -1; }
+  footer.pw-footer .pw-footer-about, footer.pw-footer .pw-footer-motto { display: block; }
+  .pw-footer-motto { margin-top: 6px; font-size: 11px; }
+  .pw-footer-about { margin-top: 4px; font-size: 10.5px; line-height: 1.6; color: #bdb6a8; }
+  .pw-footer-lockup { gap: 12px; margin-bottom: 4px; }
+  .pw-footer-logo { width: 54px; height: 54px; }
+  .pw-footer .pw-footer-title { font-size: 25px; }
+  .pw-footer h2 { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 5px; }
+  .pw-footer a { padding: 4px 0; }
+  .pw-footer-strip { margin-top: 14px; padding-top: 10px; font-size: 10px; justify-content: flex-start; gap: 4px 14px; }
+}
+@media (max-width: 350px) {
+  .pw-footer-grid { gap: 12px 10px; }
+  .pw-footer { font-size: 11px; }
+  .pw-footer .pw-footer-title { font-size: 22px; }
+}
+
+/* Mobile nav and audio panel: keep the sticky chrome compact and legible. */
+@media (max-width: 520px) {
+  .ns-nav-inner { padding-left: 12px; padding-right: 12px; }
+  .ns-tool { min-height: 36px; }
+  .ns-audio-panel { box-shadow: inset 0 1px 0 rgba(246, 234, 212, .1), 0 26px 60px rgba(0, 0, 0, .55); }
+}
+@media (max-width: 640px) {
+  /* Clearance for the fixed Planet Contents / atmosphere controls on first screen. */
+  .pw-hero { padding-bottom: 72px; }
+}
+@media (max-width: 380px) {
+  .pw-hero { padding-bottom: 68px; }
+}
+
+/* ── Reduced motion: the app toggle and OS preference both flatten everything */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion="off"] [data-float] {
+  opacity: 1 !important;
+  scale: 1 !important;
+  filter: none !important;
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pw-content [data-float],
+  .edu [data-float],
+  .ns-decision[data-float] {
+    opacity: 1 !important;
+    scale: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    translate: none !important;
+    rotate: none !important;
+  }
+}

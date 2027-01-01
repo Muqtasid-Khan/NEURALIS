@@ -192,7 +192,7 @@ export default function ConceptProbe({ planetId, def, accent }: { planetId: stri
   }, [def, vals, kernel, accent])
 
   const config = def.config ?? {}
-  return <div className="pw-probe" data-probe={def.engine} data-planet={planetId}>
+  return <div className="pw-probe" data-probe={def.engine} data-planet={planetId} data-float="chart">
     <div className="pw-visual-top"><span>{def.title.toUpperCase()}</span><span>COMPUTED LIVE · SEEDED DATA</span></div>
     {(meta.list.length > 0 || def.engine === 'conv') && <div className="pw-probe-controls">
       {meta.list.map(c => <label key={c.key}><span>{c.label}</span><input type="range" min={c.min} max={c.max} step={c.step} value={vals[c.key]} onChange={e => set(c.key, Number(e.target.value))} /><output>{c.fmt ? c.fmt(vals[c.key]) : c.step < 1 ? f2(vals[c.key]) : String(Math.round(vals[c.key]))}</output></label>)}

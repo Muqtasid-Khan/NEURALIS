@@ -5,6 +5,7 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 @import './styles/premium.css';
+@import './styles/motion.css';
 @tailwind base; @tailwind components; @tailwind utilities;
 
 .grid-bg { background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px); background-size:48px 48px; }

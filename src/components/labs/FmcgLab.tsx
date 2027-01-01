@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   CALENDAR, FMCG_SKUS, HISTORY_DAYS, MODEL_IDS, MODEL_LABELS, SCORE_WEIGHTS, aggregate, defaultWhatIf, historyFor,
   planReplenishment, pkr, skuById, zForService,
@@ -24,7 +24,7 @@ function Slider({ label, value, min, max, step, display, onChange, hint }: { lab
 
 function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+    <div className="rounded-xl border border-white/10 bg-white/[.03] p-3" data-float="metric">
       <p className="text-[10px] uppercase tracking-[.16em] text-white/45">{label}</p>
       <p className="mt-1 text-xl font-semibold text-white" style={tone ? { color: tone } : undefined}>{value}</p>
       {sub && <p className="mt-0.5 text-[11px] leading-4 text-white/50">{sub}</p>}
@@ -34,7 +34,7 @@ function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: 
 
 function Card({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
+    <div className="rounded-2xl border border-white/10 bg-black/20 p-5" data-float="chart">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h3 className="text-lg font-semibold text-white">{title}</h3>{subtitle && <p className="mt-1 max-w-2xl text-xs leading-5 text-white/50">{subtitle}</p>}</div>
         {right}
@@ -69,8 +69,8 @@ function DemandChart({ plan, history, horizon }: { plan: ReplenishmentPlan; hist
       {histCal.map((d, i) => d.promo ? <line key={d.iso} x1={x(i)} y1={H - B} x2={x(i)} y2={H - B + 5} stroke="#f2d27a" strokeWidth="2" /> : null)}
       {fc.map((p, i) => p.promo ? <line key={p.iso} x1={x(base + i)} y1={H - B} x2={x(base + i)} y2={H - B + 5} stroke="#f2d27a" strokeWidth="2" /> : null)}
       <polygon points={band} fill={ACCENT} opacity=".14" />
-      <path d={histPath} fill="none" stroke="#c6d6e2" strokeWidth="1.4" opacity=".85" />
-      <path d={meanPath} fill="none" stroke={ACCENT} strokeWidth="2.2" />
+      <path className="ns-series-line" pathLength={1} d={histPath} fill="none" stroke="#c6d6e2" strokeWidth="1.4" opacity=".85" />
+      <path className="ns-series-line" pathLength={1} d={meanPath} fill="none" stroke={ACCENT} strokeWidth="2.2" />
       <line x1={x(base)} y1={T} x2={x(base)} y2={H - B} stroke="#ffffff" strokeOpacity=".28" strokeDasharray="3 4" />
       <text x={x(base) + 5} y={T + 10} fontSize="9" fill="#b9c8d4">today → forecast</text>
       <text x={L} y={H - 8} fontSize="9" fill="#8fa3b3">last 56 days actual</text>
@@ -91,7 +91,7 @@ function WeeklyBars({ plan }: { plan: ReplenishmentPlan }) {
       {weeks.map((w, i) => {
         const cx = L + bw * i + bw / 2
         return <g key={w.iso}>
-          <rect x={cx - bw * 0.3} y={y(w.mean)} width={bw * 0.6} height={Math.max(1, y(0) - y(w.mean))} rx="2" fill={w.promoDays > 0 ? '#f2d27a' : ACCENT} opacity={w.promoDays > 0 ? 0.78 : 0.7} />
+          <rect className="ns-bar" style={{ '--j': i } as CSSProperties} x={cx - bw * 0.3} y={y(w.mean)} width={bw * 0.6} height={Math.max(1, y(0) - y(w.mean))} rx="2" fill={w.promoDays > 0 ? '#f2d27a' : ACCENT} opacity={w.promoDays > 0 ? 0.78 : 0.7} />
           <line x1={cx} y1={y(w.lo95)} x2={cx} y2={y(w.hi95)} stroke="#ffffff" strokeOpacity=".5" strokeWidth="1" />
           <line x1={cx - 3} y1={y(w.hi95)} x2={cx + 3} y2={y(w.hi95)} stroke="#ffffff" strokeOpacity=".5" />
           <text x={cx} y={H - 18} textAnchor="middle" fontSize="8.5" fill="#8fa3b3">{w.label}</text>
@@ -117,7 +117,7 @@ function StockChart({ plan }: { plan: ReplenishmentPlan }) {
       <text x={L + 4} y={y(plan.reorderPoint) - 4} fontSize="9" fill="#ffab7a">reorder point {fmt(plan.reorderPoint)}</text>
       <line x1={L} y1={y(plan.orderUpTo)} x2={W - R} y2={y(plan.orderUpTo)} stroke="#7fe0b0" strokeDasharray="2 4" strokeWidth="1.2" />
       <text x={L + 4} y={y(plan.orderUpTo) - 4} fontSize="9" fill="#7fe0b0">order-up-to {fmt(plan.orderUpTo)}</text>
-      <path d={line} fill="none" stroke={ACCENT} strokeWidth="2.2" />
+      <path className="ns-series-line" pathLength={1} d={line} fill="none" stroke={ACCENT} strokeWidth="2.2" />
       {arrival >= 0 && <g><line x1={x(arrival)} y1={T} x2={x(arrival)} y2={H - B} stroke="#ffffff" strokeOpacity=".3" strokeDasharray="3 3" /><text x={x(arrival) + 4} y={T + 10} fontSize="9" fill="#c8d6e2">arrival day {arrival}: +{fmt(pts[arrival].incoming)}</text></g>}
       <text x={L} y={H - 8} fontSize="9" fill="#8fa3b3">projected on-hand stock · day 0 = today · lead time {plan.whatIf.leadTimeDays} d · review {plan.whatIf.reviewPeriodDays} d</text>
     </svg>
@@ -195,9 +195,9 @@ export default function FmcgLab() {
             <p className="mt-1 text-lg font-semibold" style={{ color: plan.expiryRisk > 0.25 ? '#ffab7a' : plan.expiryRisk > 0.1 ? '#f2d27a' : '#7fe0b0' }}>{pct(plan.expiryRisk)}</p>
             <p className="text-[11px] leading-4 text-white/45">P(shelf-life demand below on-hand {fmt(whatIf.onHand)}) · excess above S: {fmt(plan.excess)} units</p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3">
-            <p className="text-[10px] uppercase tracking-[.16em] text-white/45">Recommended action</p>
-            <p className="mt-1 text-sm leading-5 text-white/85">{plan.recommendation}</p>
+          <div className="ns-decision" data-float="decision" role="note" aria-label="Recommended action">
+            <p className="ns-decision-kicker"><span className="ns-decision-signal" aria-hidden="true" />Recommended action</p>
+            <p className="ns-decision-text">{plan.recommendation}</p>
           </div>
         </div>
       </div>

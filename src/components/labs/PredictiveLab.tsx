@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import {
   DEGRADED_WEAR, SENSORS, UNITS, defaultWhatIf, planMaintenance, unitById,
   type MaintenancePlan, type WhatIf,
@@ -21,7 +21,7 @@ function Slider({ label, value, min, max, step, display, onChange, hint }: { lab
 
 function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: string }) {
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[.03] p-3">
+    <div className="rounded-xl border border-white/10 bg-white/[.03] p-3" data-float="metric">
       <p className="text-[10px] uppercase tracking-[.16em] text-white/45">{label}</p>
       <p className="mt-1 text-xl font-semibold text-white" style={tone ? { color: tone } : undefined}>{value}</p>
       {sub && <p className="mt-0.5 text-[11px] leading-4 text-white/50">{sub}</p>}
@@ -31,7 +31,7 @@ function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: 
 
 function Card({ title, subtitle, right, children }: { title: string; subtitle?: string; right?: ReactNode; children: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-black/20 p-5">
+    <div className="rounded-2xl border border-white/10 bg-black/20 p-5" data-float="chart">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div><h3 className="text-lg font-semibold text-white">{title}</h3>{subtitle && <p className="mt-1 max-w-2xl text-xs leading-5 text-white/50">{subtitle}</p>}</div>
         {right}
@@ -58,8 +58,8 @@ function HealthChart({ plan }: { plan: MaintenancePlan }) {
       {[0, 25, 50, 75, 100].map(v => <g key={v}><line x1={L} y1={y(v)} x2={W - R} y2={y(v)} stroke="#ffffff" strokeOpacity=".07" /><text x={L - 6} y={y(v) + 3} textAnchor="end" fontSize="9" fill="#8fa3b3">{v}</text></g>)}
       <line x1={L} y1={y(50)} x2={W - R} y2={y(50)} stroke="#f2d27a" strokeDasharray="4 4" strokeOpacity=".55" />
       <text x={L + 4} y={y(50) - 4} fontSize="9" fill="#f2d27a">watch zone below 50</text>
-      <path d={line} fill="none" stroke={ACCENT} strokeWidth="2" />
-      {flagged.map(r => <circle key={r.day} cx={x(r.day)} cy={y(r.health)} r="2.6" fill="#ffab7a"><title>{`Day ${r.day}: anomaly z = ${r.z.toFixed(1)}`}</title></circle>)}
+      <path className="ns-series-line" pathLength={1} d={line} fill="none" stroke={ACCENT} strokeWidth="2" />
+      {flagged.map((r, k) => <circle key={r.day} className="ns-dot" style={{ '--j': Math.min(30, k) } as CSSProperties} cx={x(r.day)} cy={y(r.health)} r="2.6" fill="#ffab7a"><title>{`Day ${r.day}: anomaly z = ${r.z.toFixed(1)}`}</title></circle>)}
       <text x={L} y={H - 8} fontSize="9" fill="#8fa3b3">health index HI(t) = 100·(1 − D(t)/D_fail) · orange dots = anomaly alerts · day {series[0].day} → {series[n - 1].day}</text>
     </svg>
   )
@@ -89,7 +89,7 @@ function RulChart({ plan }: { plan: MaintenancePlan }) {
       <line x1={x(now)} y1={T} x2={x(now)} y2={H - B} stroke="#ffffff" strokeOpacity=".3" strokeDasharray="3 3" />
       <text x={x(now) - 4} y={T + 10} textAnchor="end" fontSize="9" fill="#c8d6e2">today (day {now})</text>
       <path d={fitLine} fill="none" stroke="#f2d27a" strokeWidth="1.6" strokeDasharray="5 4" />
-      <path d={hist} fill="none" stroke={ACCENT} strokeWidth="2" />
+      <path className="ns-series-line" pathLength={1} d={hist} fill="none" stroke={ACCENT} strokeWidth="2" />
       {tFail !== null && tFail <= end && <g>
         <circle cx={x(tFail)} cy={y(plan.whatIf.dFail)} r="4" fill="#ffab7a" />
         <text x={Math.min(W - R - 4, x(tFail) + 6)} y={y(plan.whatIf.dFail) + 14} textAnchor="end" fontSize="9" fill="#ffab7a">projected crossing · RUL {rul.rul.toFixed(1)} d</text>
@@ -113,10 +113,10 @@ function CostChart({ plan }: { plan: MaintenancePlan }) {
       {d.deferOnly ? <text x={(L + W) / 2} y={H / 2} textAnchor="middle" fontSize="11" fill="#9fb2c2">No wear trend detected — every day of deferral is cheaper.</text> : <>
         <line x1={L} y1={y(d.runToFailureCostPerDay)} x2={W - R} y2={y(d.runToFailureCostPerDay)} stroke="#ffab7a" strokeDasharray="5 4" strokeWidth="1.2" />
         <text x={W - R} y={y(d.runToFailureCostPerDay) - 5} textAnchor="end" fontSize="9" fill="#ffab7a">run-to-failure {money(d.runToFailureCostPerDay)}/day</text>
-        <path d={line} fill="none" stroke={ACCENT} strokeWidth="2.2" />
+        <path className="ns-series-line" pathLength={1} d={line} fill="none" stroke={ACCENT} strokeWidth="2.2" />
         {opt && <g>
           <line x1={x(opt.day)} y1={T} x2={x(opt.day)} y2={H - B} stroke="#7fe0b0" strokeOpacity=".5" strokeDasharray="3 3" />
-          <circle cx={x(opt.day)} cy={y(opt.costPerDay)} r="4.5" fill="#7fe0b0" />
+          <circle className="ns-dot" style={{ '--j': 8 } as CSSProperties} cx={x(opt.day)} cy={y(opt.costPerDay)} r="4.5" fill="#7fe0b0" />
           <text x={Math.min(W - R, x(opt.day) + 8)} y={T + 12} fontSize="9" fill="#7fe0b0">optimal day {opt.day} · {money(opt.costPerDay)}/day</text>
         </g>}
       </>}
@@ -166,9 +166,9 @@ export default function PredictiveLab() {
           <Kpi label="Cost per operating day" value={plan.decision.deferOnly ? '—' : money(plan.decision.optimalCostPerDay)} sub={plan.decision.deferOnly ? 'routine monitoring' : `run-to-failure ${money(plan.decision.runToFailureCostPerDay)}`} />
           <Kpi label="Anomaly alerts" value={`${plan.anomaly.flagged} d`} sub={`precision ${pct(plan.anomaly.precision)} · recall ${pct(plan.anomaly.recall)}`} />
         </div>
-        <div className="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
-          <p className="text-[10px] uppercase tracking-[.16em] text-white/45">Recommended action</p>
-          <p className="mt-1 text-sm leading-6 text-white/85">{plan.recommendation}</p>
+        <div className="ns-decision" data-float="decision" role="note" aria-label="Recommended action">
+          <p className="ns-decision-kicker"><span className="ns-decision-signal" aria-hidden="true" />Recommended action</p>
+          <p className="ns-decision-text">{plan.recommendation}</p>
         </div>
       </div>
 
