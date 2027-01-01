@@ -60,7 +60,7 @@ export default function WorldSection({ biomeId, kind, weatherLabel, family, acce
       <span className="pw-section-tag">{weatherLabel.toUpperCase()} · {KIND_LABEL[kind].toUpperCase()}</span>
     </div>
     <div className="pw-world-grid">
-      <article className="pw-world-card">
+      <article className="pw-world-card" data-float="cosmic">
         <span className="pw-card-label">BIOME DOSSIER</span>
         <h3>{biome.label}</h3>
         <p className="pw-world-summary">{biome.summary}</p>
@@ -74,7 +74,7 @@ export default function WorldSection({ biomeId, kind, weatherLabel, family, acce
         <p className="pw-world-link"><b>WHY THIS WORLD FOR THIS TOPIC</b>{biome.link}</p>
       </article>
       <details className="pw-env"><summary>Explore this planet’s environment (an energy-balance climate model, separate from the lesson)</summary>
-      <div className="pw-world-model" data-world-model={biomeId}>
+      <div className="pw-world-model" data-world-model={biomeId} data-float="chart">
         <div className="pw-visual-top"><span>CLIMATE RESPONSE MODEL</span><span>COMPUTED · ENERGY BALANCE</span></div>
         <svg viewBox="0 0 420 250" role="img" aria-label={`Climate model for ${biome.label}: mean surface temperature ${m.tSurface.toFixed(0)} kelvin`} className="pw-plot">
           <defs>

@@ -8,8 +8,6 @@ import { probeFor } from '../../data/conceptProbes'
 import PlanetHero from './PlanetHero'
 import ConceptProbe from './ConceptProbe'
 import WorldSection from './WorldSection'
-import './float3d.css'
-import { bindTilt } from './tilt'
 import './planet.css'
 
 type Props = {
@@ -58,19 +56,19 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
     </section>
 
     <div className="pw-layout">
-      <div ref={bindTilt} className="pw-content">
+      <div className="pw-content">
         <section id="overview" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">01 / ORIENTATION</span><h2>Enter the subject</h2></div><span className="pw-section-tag">THE BIG PICTURE</span></div>
           <div className="pw-overview-grid">
-            <article className="pw-feature-card pw-feature-main"><span className="pw-card-label">THE QUESTION</span><h3>{knowledge.question}</h3><p>{knowledge.concept}</p></article>
-            <article className="pw-feature-card"><span className="pw-card-label">WHY IT MATTERS</span><p>{planet.blurb} The goal is to understand not only what the method does, but why it works, when it is useful and where it can fail.</p></article>
+            <article className="pw-feature-card pw-feature-main" data-float="knowledge"><span className="pw-card-label">THE QUESTION</span><h3>{knowledge.question}</h3><p>{knowledge.concept}</p></article>
+            <article className="pw-feature-card" data-float="knowledge"><span className="pw-card-label">WHY IT MATTERS</span><p>{planet.blurb} The goal is to understand not only what the method does, but why it works, when it is useful and where it can fail.</p></article>
           </div>
           <div id="visual" className="pw-visual-grid">
             <div>
               <div className="pw-section-head compact"><div><span className="pw-overline">LIVE VISUAL LABORATORY</span><h3>Change inputs. See the model respond.</h3></div></div>
-              {Lab ? <div className="pw-live-visual"><Lab /></div> : probe ? <div className="pw-live-visual"><ConceptProbe planetId={planet.id} def={probe} accent={color} /></div> : <div className="pw-visual-frame"><p className="pw-visual-note">A computed workbench for this planet is being authored.</p></div>}
+              {Lab ? <div className="pw-live-visual"><Lab /></div> : probe ? <div className="pw-live-visual"><ConceptProbe planetId={planet.id} def={probe} accent={color} /></div> : <div className="pw-visual-frame" data-float="chart"><p className="pw-visual-note">A computed workbench for this planet is being authored.</p></div>}
             </div>
-            <aside className="pw-side-note"><span className="pw-card-label">EXPERIMENT METHOD</span><ol><li><b>Set parameters</b><span>Change the model's inputs, data or hyperparameters.</span></li><li><b>Observe the graph</b><span>Watch the plotted points, boundaries, curves or clusters update.</span></li><li><b>Inspect metrics</b><span>Compare computed outputs and evaluation measures.</span></li><li><b>Explain the result</b><span>Connect what changed to the underlying mathematics.</span></li></ol></aside>
+            <aside className="pw-side-note" data-float="knowledge"><span className="pw-card-label">EXPERIMENT METHOD</span><ol><li><b>Set parameters</b><span>Change the model's inputs, data or hyperparameters.</span></li><li><b>Observe the graph</b><span>Watch the plotted points, boundaries, curves or clusters update.</span></li><li><b>Inspect metrics</b><span>Compare computed outputs and evaluation measures.</span></li><li><b>Explain the result</b><span>Connect what changed to the underlying mathematics.</span></li></ol></aside>
           </div>
         </section>
 
@@ -78,11 +76,11 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
 
         <section id="foundations" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">03 / THEORY</span><h2>Mathematical foundations</h2></div><span className="pw-section-tag">FORMAL STRUCTURE</span></div>
-          <div className="pw-math-card"><span className="pw-card-label">CORE MATHEMATICS</span><p>{knowledge.mathematics}</p><small>Notation is topic-specific. Read each symbol alongside the assumptions and definitions in the study chapters.</small></div>
+          <div className="pw-math-card" data-float="formula"><span className="pw-card-label">CORE MATHEMATICS</span><p>{knowledge.mathematics}</p><small>Notation is topic-specific. Read each symbol alongside the assumptions and definitions in the study chapters.</small></div>
           <div className="pw-deep-grid">
-            <article><span className="pw-card-label">WORKED INVESTIGATION</span><p>{knowledge.workedExample}</p></article>
-            <article><span className="pw-card-label">VALIDATION & DIAGNOSTICS</span><p>{knowledge.validation}</p></article>
-            <article><span className="pw-card-label">LIMITATIONS & RESPONSIBLE USE</span><p>{knowledge.limitation}</p></article>
+            <article data-float="note"><span className="pw-card-label">WORKED INVESTIGATION</span><p>{knowledge.workedExample}</p></article>
+            <article data-float="note"><span className="pw-card-label">VALIDATION & DIAGNOSTICS</span><p>{knowledge.validation}</p></article>
+            <article data-float="note"><span className="pw-card-label">LIMITATIONS & RESPONSIBLE USE</span><p>{knowledge.limitation}</p></article>
           </div>
         </section>
 
@@ -93,7 +91,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
 
         <section id="pathway" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">05 / LEARNING ARCHITECTURE</span><h2>The learning pathway</h2></div><span className="pw-section-tag">{units.length} STAGES</span></div>
-          <div className="pw-path-grid">{units.map((unit, i) => <article className="pw-path-card" key={unit.id}>
+          <div className="pw-path-grid">{units.map((unit, i) => <article className="pw-path-card" data-float="path" key={unit.id}>
             <div className="pw-path-top"><span>{String(i + 1).padStart(2, '0')}</span><i>{unit.focus}</i></div>
             <h3>{unit.title.replace(planet.title + ': ', '')}</h3><p>{unit.explanation}</p>
             <div className="pw-path-formula"><span>RELATIONSHIP</span><code>{unit.formula}</code></div>
@@ -103,7 +101,7 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
 
         <section id="practice" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">06 / APPLICATION</span><h2>Practical laboratory</h2></div><span className="pw-section-tag">LEARN BY DOING</span></div>
-          <div className="pw-practical-card"><div><span className="pw-card-label">BUILD / REPRODUCE</span><h3>Turn the concept into a working artifact</h3><p>{knowledge.practicalArtifact}</p><p className="pw-practical-hint">A proper practical should expose its inputs, parameters, outputs, evaluation and failure cases—not just display a result.</p></div>
+          <div className="pw-practical-card" data-float="application"><div><span className="pw-card-label">BUILD / REPRODUCE</span><h3>Turn the concept into a working artifact</h3><p>{knowledge.practicalArtifact}</p><p className="pw-practical-hint">A proper practical should expose its inputs, parameters, outputs, evaluation and failure cases—not just display a result.</p></div>
             {Lab ? <div className="pw-lab-empty"><span>LIVE EXPERIMENT</span><b>Open the visual laboratory above</b><small>The interactive controls, computed graph and live metrics are shown in the Visual Laboratory section. Use them to test the model, then return here to connect your observations to the practical artifact.</small></div> : <div className="pw-lab-empty pw-protocol"><span>PRACTICAL PROTOCOL</span><b>Build, test and stress the artifact</b><ol><li><b>Build</b><span>{knowledge.practicalArtifact}</span></li><li><b>Check</b><span>{knowledge.validation}</span></li><li><b>Stress</b><span>{knowledge.limitation}</span></li></ol><button type="button" className="pw-probe-reset" onClick={() => scrollToSection('visual')}>Open the concept workbench ↑</button></div>}
           </div>
         </section>
@@ -111,12 +109,12 @@ export default function PlanetExperience({ galaxy, planet, knowledge, units, sou
         <section id="resources" className="pw-section">
           <div className="pw-section-head"><div><span className="pw-overline">07 / RESEARCH ECOSYSTEM</span><h2>References, repositories & open resources</h2></div><span className="pw-section-tag">SOURCE TRAIL</span></div>
           <p className="pw-resource-intro">Start with the topic-specific references curated for this planet. The discovery links search public indexes; individual results should be evaluated for quality, reproducibility, licence and relevance.</p>
-          <div className="pw-resource-grid">{sourceList.map(source => <a className="pw-resource-card" href={source.url} target="_blank" rel="noreferrer" key={source.url}><span>{source.publisher}</span><b>{source.label}</b><i>Open source ↗</i></a>)}</div>
+          <div className="pw-resource-grid">{sourceList.map(source => <a className="pw-resource-card" data-float="resource" href={source.url} target="_blank" rel="noreferrer" key={source.url}><span>{source.publisher}</span><b>{source.label}</b><i>Open source ↗</i></a>)}</div>
           <div className="pw-open-grid">
-            <a href={github} target="_blank" rel="noreferrer"><span>01 / CODE</span><b>Public GitHub repositories</b><i>Find implementations and notebooks ↗</i></a>
-            <a href={scholar} target="_blank" rel="noreferrer"><span>02 / PAPERS</span><b>Google Scholar literature</b><i>Find papers, citations and surveys ↗</i></a>
-            <a href={arxiv} target="_blank" rel="noreferrer"><span>03 / PREPRINTS</span><b>arXiv research archive</b><i>Explore open research ↗</i></a>
-            <a href={kaggle} target="_blank" rel="noreferrer"><span>04 / DATA</span><b>Kaggle datasets & notebooks</b><i>Explore public artifacts ↗</i></a>
+            <a data-float="resource" href={github} target="_blank" rel="noreferrer"><span>01 / CODE</span><b>Public GitHub repositories</b><i>Find implementations and notebooks ↗</i></a>
+            <a data-float="resource" href={scholar} target="_blank" rel="noreferrer"><span>02 / PAPERS</span><b>Google Scholar literature</b><i>Find papers, citations and surveys ↗</i></a>
+            <a data-float="resource" href={arxiv} target="_blank" rel="noreferrer"><span>03 / PREPRINTS</span><b>arXiv research archive</b><i>Explore open research ↗</i></a>
+            <a data-float="resource" href={kaggle} target="_blank" rel="noreferrer"><span>04 / DATA</span><b>Kaggle datasets & notebooks</b><i>Explore public artifacts ↗</i></a>
           </div>
           <p className="pw-source-note">Discovery links are search entry points, not endorsements of every result. NOESITARA will distinguish verified, topic-specific papers, repositories, datasets and teaching notes from general search results as each planet's research library is curated.</p>
         </section>

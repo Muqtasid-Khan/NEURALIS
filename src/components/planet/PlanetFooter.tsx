@@ -25,10 +25,15 @@ export default function PlanetFooter({ galaxy }: { galaxy: Galaxy }) {
     window.addEventListener('resize', lift)
     const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(lift)
     ro?.observe(document.body)
+    // Also react when the footer itself enters or leaves the viewport, so layout shifts and
+    // restored scroll positions keep the floating controls clear of it without a scroll event.
+    const io = typeof IntersectionObserver === 'undefined' ? undefined : new IntersectionObserver(lift, { threshold: [0, 0.2, 0.4, 0.6, 0.8, 1] })
+    io?.observe(el)
     return () => {
       window.removeEventListener('scroll', lift)
       window.removeEventListener('resize', lift)
       ro?.disconnect()
+      io?.disconnect()
       root.style.removeProperty('--footer-lift')
     }
   }, [])

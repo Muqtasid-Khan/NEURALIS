@@ -5,6 +5,7 @@ import LandingPage from './pages/LandingPage'
 import CustomCursor from './components/CustomCursor'
 import { GALAXIES, galaxyById } from './data/universe'
 import { setReducedMotion, useReducedMotion } from './state/prefs'
+import { useObservatoryMotion } from './ui/observatoryMotion'
 // Older section addresses open the planet or galaxy that now holds that material.
 const MOVED: Record<string, string> = {
   foundations: '/galaxy/mathematics', 'data-lab': '/galaxy/data-science/preprocessing', gallery: '/galaxy/visualization/plot-gallery',
@@ -39,6 +40,7 @@ function RouteLoader() {
 export default function App() {
   const c = useContent()
   const reduced = useReducedMotion(), { pathname } = useLocation()
+  useObservatoryMotion(reduced)
   useEffect(() => {
     const [, area, gid, pid] = pathname.split('/')
     const g = area === 'galaxy' ? galaxyById(gid ?? '') : undefined

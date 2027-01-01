@@ -15,3 +15,7 @@ dist-perf/
 # local parity verification build outputs
 dist-check/
 dist-parity/
+
+# local motion verification artifacts
+.audit/
+dist-visual/
